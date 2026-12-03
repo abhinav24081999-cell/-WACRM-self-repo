@@ -3369,8 +3369,8 @@
   "MetaApp": {
     "title": "내 Meta 앱",
     "description": "내 Meta 앱을 연결하세요. WACRM이 인스턴트 양식 리드와 WhatsApp 클릭 광고 리드를 받고, 유효 리드와 전환됨 단계를 Meta로 다시 보냅니다.",
-    "webhookTitle": "리드 웹훅",
-    "webhookHelp": "Meta 앱에서 아래 값으로 페이지 웹훅을 추가한 뒤, 아래에 페이지 정보를 저장하고 페이지를 구독하세요.",
+    "webhookTitle": "Meta 웹훅",
+    "webhookHelp": "Meta 앱의 모든 제품(WhatsApp, 페이지(Messenger 및 인스턴트 양식), Instagram)에 이 URL과 확인 토큰 하나를 사용하세요. 아래 필드를 선택한 뒤, 페이지 정보를 저장하고 페이지를 구독하세요.",
     "callbackUrl": "콜백 URL",
     "verifyToken": "확인 토큰",
     "verifyTokenAfterSave": "처음 저장할 때 생성됩니다",

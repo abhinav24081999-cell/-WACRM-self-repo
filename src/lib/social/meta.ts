@@ -20,6 +20,17 @@ export function connectionFor(channel: SocialChannel) {
   return { channel, workspaceId, accountId, accountLabel, accessToken, appSecret, verifyToken }
 }
 
+export type SocialConnection = NonNullable<ReturnType<typeof connectionFor>>
+
+/**
+ * The Instagram or Messenger account a workspace receives messages for. Until workspaces store their
+ * own social connections, this is the deployment's connection when it belongs to this workspace.
+ */
+export async function socialConnectionFor(accountId: string, channel: SocialChannel): Promise<SocialConnection | null> {
+  const connection = connectionFor(channel)
+  return connection?.workspaceId === accountId ? connection : null
+}
+
 export function validSignature(body: string, signature: string | null, secret: string) {
   if (!signature || !/^sha256=[0-9a-f]{64}$/.test(signature)) return false
   const actual = Buffer.from(signature.slice(7), 'hex')

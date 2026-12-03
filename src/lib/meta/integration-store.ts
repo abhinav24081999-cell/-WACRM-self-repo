@@ -134,3 +134,26 @@ export async function listMetaIntegrationAccounts() {
   if (error) throw error
   return (data ?? []).map(row => row.account_id)
 }
+
+export type WebhookKind = 'whatsapp' | 'social' | 'leads'
+
+/** Records that a verified webhook of this kind arrived. Writes at most once a minute per kind. */
+export async function markWebhookReceived(accountId: string, kind: WebhookKind) {
+  const column = `${kind}_webhook_at`
+  const now = new Date()
+  const { error } = await supabaseAdmin().from('meta_lead_integrations').update({ [column]: now.toISOString() })
+    .eq('account_id', accountId)
+    .or(`${column}.is.null,${column}.lt.${new Date(now.getTime() - 60_000).toISOString()}`)
+  if (error) throw error
+}
+
+/** The WhatsApp phone numbers and business accounts a workspace has connected. */
+export async function readWhatsAppAssets(accountId: string) {
+  const { data, error } = await supabaseAdmin().from('whatsapp_config').select('phone_number_id,waba_id')
+    .eq('account_id', accountId).returns<{ phone_number_id: string | null; waba_id: string | null }[]>()
+  if (error) throw error
+  return {
+    phoneNumberIds: new Set((data ?? []).flatMap(row => row.phone_number_id ? [row.phone_number_id] : [])),
+    wabaIds: new Set((data ?? []).flatMap(row => row.waba_id ? [row.waba_id] : [])),
+  }
+}

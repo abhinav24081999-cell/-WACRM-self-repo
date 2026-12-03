@@ -51,9 +51,17 @@ again after saving.
 1. Save the app ID and app secret (Meta for Developers → App settings →
    Basic) and use **Check connection** to confirm them. One Meta app serves
    one workspace; WACRM refuses an app ID another workspace already uses.
-   Then save the Facebook Page ID and Page access token. WACRM shows a
-   callback URL (`/api/meta/leads/webhook/<workspace id>`) and a verify token.
-   Add them as a Page webhook with the `leadgen` field in the Meta app.
+   Then save the Facebook Page ID and Page access token. WACRM shows one
+   callback URL (`/api/meta/webhook/<workspace id>`) and a verify token. Use
+   them for every product of the Meta app:
+   - WhatsApp (`whatsapp_business_account`): `messages`
+   - Page: `messages`, `messaging_postbacks`, `messaging_referrals`, `leadgen`
+   - Instagram: `messages`, `messaging_referral`
+
+   Each delivery is checked against this workspace's app secret, and only
+   this workspace's own WhatsApp numbers, Page and Instagram account are
+   processed. The older `/api/meta/leads/webhook/<workspace id>` URL keeps
+   working for lead forms.
 2. Click **Subscribe Page to leads**.
 3. For Instant Form conversions, save the CRM dataset ID, its Conversions API
    token and a Test Events code. WACRM adds automatic Qualified and Converted

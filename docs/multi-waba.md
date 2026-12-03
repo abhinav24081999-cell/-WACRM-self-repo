@@ -53,6 +53,17 @@ Constraints:
   handshake (`GET /api/whatsapp/webhook`) accepts any account's token.
   Using the same string in every account keeps this simple.
 
+## Recommended: each client's own app, per-workspace webhook
+
+When every client brings their own Meta App, no env change or redeploy is
+needed. The client saves their app ID and app secret in **Settings →
+Conversion feedback → Your Meta app**, then sets
+`https://<your host>/api/meta/webhook/<workspace id>` and the shown verify
+token as the callback for WhatsApp (`messages`), Page and Instagram.
+Deliveries there are checked with that workspace's own app secret only, and
+WhatsApp changes are kept only for the workspace's own phone number ID and
+WABA. Setup B below is the older env-based alternative.
+
 ## Setup B — WABAs under different Meta Apps
 
 Sometimes the WABAs cannot share an app: two clients each own their own

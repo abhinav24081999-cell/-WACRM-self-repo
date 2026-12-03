@@ -41,7 +41,7 @@ it('never returns saved secrets, only whether they exist', async () => {
   read.mockResolvedValue({ accountId: account, pageId: '42', appSecret: 'secret-value', pageAccessToken: 'page-token', verifyToken: 'verify', liveEnabled: false })
   const body = await (await GET(new Request('https://crm.example/api/meta/integration'))).json()
   expect(role).toHaveBeenCalledWith('admin')
-  expect(body.webhookUrl).toBe(`https://crm.example/api/meta/leads/webhook/${account}`)
+  expect(body.webhookUrl).toBe(`https://crm.example/api/meta/webhook/${account}`)
   expect(body.saved).toMatchObject({ appSecret: true, pageAccessToken: true, crmAccessToken: false })
   expect(body.whatsappBusinessAccountId).toBe('555')
   expect(JSON.stringify(body)).not.toMatch(/secret-value|page-token/)

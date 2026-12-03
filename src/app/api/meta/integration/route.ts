@@ -76,7 +76,7 @@ export async function GET(request: Request) {
     const { data: whatsapp } = await supabaseAdmin().from('whatsapp_config').select('waba_id')
       .eq('account_id', accountId).not('waba_id', 'is', null).limit(1).maybeSingle<{ waba_id: string }>()
     return Response.json({
-      webhookUrl: `${new URL(request.url).origin}/api/meta/leads/webhook/${accountId}`,
+      webhookUrl: `${new URL(request.url).origin}/api/meta/webhook/${accountId}`,
       verifyToken: row?.verifyToken ?? null,
       appId: row?.appId ?? null,
       appName: row?.appName ?? null,

@@ -33,6 +33,13 @@ const groups: { title: 'appTitle' | 'formsTitle' | 'crmTitle' | 'whatsappTitle';
   { title: 'whatsappTitle', fields: ['whatsappAccessToken', 'whatsappTestCode'] },
 ];
 
+// Every product of the client's app points at the same per-workspace callback URL.
+const webhookFields = [
+  ['whatsapp_business_account', 'messages'],
+  ['page', 'messages, messaging_postbacks, messaging_referrals, leadgen'],
+  ['instagram', 'messages, messaging_referral'],
+] as const;
+
 /** A workspace's own Meta app: Instant Form intake and the Conversions API destinations. */
 export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
   const t = useTranslations('MetaApp');
@@ -126,7 +133,9 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
           <dt className="text-muted-foreground">{t('verifyToken')}</dt>
           <dd className="break-all font-mono text-xs">{integration.verifyToken ?? t('verifyTokenAfterSave')}</dd>
           <dt className="text-muted-foreground">{t('fieldName')}</dt>
-          <dd className="font-mono text-xs">leadgen</dd>
+          <dd className="space-y-0.5 font-mono text-xs">
+            {webhookFields.map(([object, fields]) => <p key={object}>{object}: {fields}</p>)}
+          </dd>
         </dl>
       </div>
 
