@@ -21,8 +21,9 @@ opinions become yours.
 git clone https://github.com/<your-username>/wacrm.git
 cd wacrm
 
-cp .env.local.example .env.local   # fill in Supabase + Meta creds
-npm install
+# Create .env.local with Supabase + Meta creds; see
+# docs/architecture-and-operations.md#run-locally
+npm ci
 npm run dev
 ```
 
