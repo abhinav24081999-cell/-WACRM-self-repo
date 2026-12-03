@@ -9,7 +9,7 @@ export type CapiStage = "new" | "qualified" | "converted";
 /** Only these CRM stages are sent to Meta. Other stages stay in the CRM. */
 export type MetaStage = "qualified" | "converted";
 const stageRank: Record<MetaStage, number> = { qualified: 1, converted: 2 };
-export type CapiIssue = "credentials" | "identifiers" | "uncertain" | "delivery";
+export type CapiIssue = "credentials" | "identifiers" | "value" | "uncertain" | "delivery";
 export type CapiLabel = { status: CapiStatus; test: boolean; stage?: MetaStage; issue?: CapiIssue };
 export type CapiEventLabel = CapiLabel & {
   stage: MetaStage;
@@ -79,6 +79,7 @@ function issueFor(event: StoredCapiEvent): CapiIssue | undefined {
   if (!["failed", "retrying", "skipped"].includes(event.state)) return undefined;
   if (/credential|token|test_code|destination|not_configured|^meta_error_190$|^meta_http_40[13]$/.test(event.reason ?? "")) return "credentials";
   if (/identifiers|account_mismatch/.test(event.reason ?? "")) return "identifiers";
+  if (event.reason === "missing_purchase_value") return "value";
   return "delivery";
 }
 

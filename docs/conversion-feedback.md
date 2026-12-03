@@ -19,13 +19,21 @@ qualified, so Meta receives the stages in order.
 | Source | Milestones | Destination |
 | --- | --- | --- |
 | Meta Instant Forms | Qualified, Converted | Meta CRM dataset with the event names mapped to the advertiser's funnel |
-| WhatsApp (Click-to-WhatsApp), Instagram Direct, Messenger | Qualified | Channel-specific Meta dataset using `QualifiedLead` |
+| WhatsApp (Click-to-WhatsApp), Instagram Direct, Messenger | Qualified, Converted | Channel-specific Meta dataset using `QualifiedLead` and, for Converted, `Purchase` with the lead's deal value |
 | Google Lead Forms and Google-attributed website forms | Qualified, Converted | Google Ads conversion action IDs through Data Manager |
 
 Use distinct Google conversion action IDs for distinct milestones. Only use a
 Meta event in accordance with its actual business meaning. Negative outcomes
-stay in WACRM. The current lead editor does not capture a messaging purchase
-amount or currency, so Converted is available for Google and Meta Instant Forms.
+stay in WACRM.
+
+Meta accepts a converted chat only as a `Purchase`, which needs an amount and a
+currency. Enter the **Deal value** (and optionally the **Currency**; the
+workspace default is used otherwise) on the lead. A chat lead can't be marked
+Converted in the lead editor without it. If a lead is converted without a value,
+for example by an automation, its Purchase event is skipped, and the label shows
+*Converted: Skipped · Deal value missing*. Saving the value sends it. The amount
+is fixed when the event is queued, and a Purchase already sent is never sent
+again, because Meta does not deduplicate messaging events.
 
 ## Each workspace's own Meta app
 
@@ -42,8 +50,8 @@ again after saving.
    rules in Test mode.
 4. For Click-to-WhatsApp, connect WhatsApp first, then click **Find WhatsApp
    dataset**. WACRM finds or creates the WhatsApp Business Account's dataset,
-   uses the WhatsApp token unless another one is saved, and adds an automatic
-   Qualified rule.
+   uses the WhatsApp token unless another one is saved, and adds automatic
+   Qualified (`QualifiedLead`) and Converted (`Purchase`) rules.
 5. Check the Test Events in Events Manager, then turn on **Send live events**
    and switch the rules to **Live mode**.
 

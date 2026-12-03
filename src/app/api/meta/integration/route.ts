@@ -52,7 +52,10 @@ async function ensureDefaultRules(accountId: string, forms: boolean, whatsapp: b
       { source: 'meta_instant_form', stage: 'qualified', destination: 'Qualified Lead' },
       { source: 'meta_instant_form', stage: 'converted', destination: 'Converted' },
     ] : []),
-    ...(whatsapp ? [{ source: 'whatsapp', stage: 'qualified', destination: 'QualifiedLead' }] : []),
+    ...(whatsapp ? [
+      { source: 'whatsapp', stage: 'qualified', destination: 'QualifiedLead' },
+      { source: 'whatsapp', stage: 'converted', destination: 'Purchase' },
+    ] : []),
   ].map(rule => ({ ...rule, account_id: accountId, delivery: 'automatic', test_mode: !live }))
   if (!rows.length) return
   const { error } = await supabaseAdmin().from('conversion_feedback_rules')

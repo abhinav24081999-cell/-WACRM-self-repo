@@ -357,7 +357,8 @@
         "credentials": "Verifique a conexão ou as credenciais da Meta.",
         "identifiers": "Confira os identificadores da Meta do lead.",
         "uncertain": "Não foi possível confirmar a entrega à Meta.",
-        "delivery": "Revise o evento no histórico de conversões."
+        "delivery": "Revise o evento no histórico de conversões.",
+        "value": "Adicione o valor do negócio no lead. O evento é enviado ao salvar."
       },
       "stageStatus": "{stage}: {status}",
       "reasonCode": "Código: {reason}",
@@ -365,7 +366,8 @@
         "credentials": "Conexão com a Meta",
         "identifiers": "IDs do lead",
         "uncertain": "Não confirmado",
-        "delivery": "Erro de envio"
+        "delivery": "Erro de envio",
+        "value": "Valor ausente"
       },
       "metaOnlyHint": "Somente Qualificado e Convertido são enviados à Meta. As outras etapas ficam no CRM."
     },
@@ -738,7 +740,14 @@
         "referral_headline": "Título da referência",
         "meta_page_id": "ID da página da Meta",
         "landing_url": "URL da página de destino"
-      }
+      },
+      "dealValue": "Valor do negócio",
+      "dealCurrency": "Moeda",
+      "dealCurrencyDefault": "Padrão do espaço",
+      "dealValueHint": "Em leads do WhatsApp, Instagram e Messenger, Convertido é enviado à Meta como uma compra com este valor.",
+      "dealValueRequired": "Informe o valor do negócio para marcar este lead de chat como Convertido. A Meta precisa do valor.",
+      "dealValueInvalid": "Informe um valor válido.",
+      "dealCurrencyInvalid": "Use um código de moeda de 3 letras, como INR ou USD."
     },
     "detailView": {
       "tabs": {
@@ -3410,6 +3419,6 @@
       "meta_unreachable": "Não foi possível contatar a Meta. Tente novamente.",
       "meta_dataset_missing": "A Meta não retornou um conjunto de dados."
     },
-    "stagesHelp": "Somente Qualificado e Convertido são enviados à Meta, e leads de clique para o WhatsApp enviam apenas Qualificado. As outras etapas ficam no CRM."
+    "stagesHelp": "Somente Qualificado e Convertido são enviados à Meta. Um lead de chat convertido é enviado como compra com seu valor. As outras etapas ficam no CRM."
   }
 }

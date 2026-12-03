@@ -38,7 +38,7 @@ it("labels a reached, configured qualification as unsent, and leaves referrals w
     .toBeUndefined();
 });
 
-it("labels an unsent Instant Form conversion, and WhatsApp conversions stay in the CRM", () => {
+it("labels unsent Instant Form and WhatsApp conversions, and explains a missing deal value", () => {
   const form = {...lead, source: "meta_instant_form", meta_event_key: "meta_instant_form:42", status: "converted",
     lead_status_history: [{status: "converted"}], attribution: null};
   const formRule = {stages: {qualified: {test_mode: false}, converted: {test_mode: false}}};
@@ -47,10 +47,17 @@ it("labels an unsent Instant Form conversion, and WhatsApp conversions stay in t
     .toEqual({status: "not_sent", test: false, stage: "converted"});
   expect(inboxCapiLabel({...form, conversion_feedback_events: [qualified, {...qualified, id: "2", stage: "converted", destination: "Converted"}]}, formRule, false)?.latest)
     .toEqual({status: "accepted", test: false, stage: "converted"});
-  const whatsappRule = {messagingAccount: "123", stages: {qualified: {test_mode: false}}};
-  expect(inboxCapiLabel({...lead, status: "converted", lead_status_history: [{status: "converted"}], conversion_feedback_events: [event]}, whatsappRule, false)?.latest)
-    .toEqual({status: "accepted", test: false, stage: "qualified"});
-  expect(inboxCapiLabel({...lead, status: "converted", lead_status_history: [{status: "converted"}]}, whatsappRule, false)?.latest)
+  const converted = {...lead, status: "converted", lead_status_history: [{status: "converted"}]};
+  const whatsappRule = {messagingAccount: "123", stages: {qualified: {test_mode: false}, converted: {test_mode: false}}};
+  expect(inboxCapiLabel({...converted, conversion_feedback_events: [event]}, whatsappRule, false)?.latest)
+    .toEqual({status: "not_sent", test: false, stage: "converted"});
+  const purchase = {...event, id: "3", stage: "converted" as const, destination: "Purchase"};
+  expect(inboxCapiLabel({...converted, conversion_feedback_events: [event, {...purchase, state: "skipped", reason: "missing_purchase_value"}]}, whatsappRule, false)?.latest)
+    .toEqual({status: "skipped", test: false, stage: "converted", issue: "value"});
+  expect(inboxCapiLabel({...converted, conversion_feedback_events: [event, purchase]}, whatsappRule, false)?.latest)
+    .toEqual({status: "accepted", test: false, stage: "converted"});
+  // Without a Converted rule, a converted chat only reports Qualified.
+  expect(inboxCapiLabel(converted, {messagingAccount: "123", stages: {qualified: {test_mode: false}}}, false)?.latest)
     .toEqual({status: "not_sent", test: false, stage: "qualified"});
 });
 

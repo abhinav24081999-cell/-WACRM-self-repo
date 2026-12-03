@@ -82,14 +82,17 @@ it('subscribes the Page to leadgen with its own token', async () => {
   expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer page-token' } })
 })
 
-it('finds the WhatsApp dataset with the WhatsApp token and adds the Qualified rule', async () => {
+it('finds the WhatsApp dataset with the WhatsApp token and adds the Qualified and Purchase rules', async () => {
   waToken.mockResolvedValue('wa-token')
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ id: '999' })))
   const body = await (await POST(json('POST', { action: 'whatsapp_dataset' }))).json()
   expect(body).toEqual({ whatsappBusinessAccountId: '555', whatsappDatasetId: '999' })
   expect(waToken).toHaveBeenCalledWith(account, '555')
   expect(upsert.mock.calls[0][0]).toMatchObject({ whatsapp_business_account_id: '555', whatsapp_dataset_id: '999' })
-  expect(upsert.mock.calls[1][0]).toEqual([expect.objectContaining({ source: 'whatsapp', stage: 'qualified', destination: 'QualifiedLead' })])
+  expect(upsert.mock.calls[1][0]).toEqual([
+    expect.objectContaining({ source: 'whatsapp', stage: 'qualified', destination: 'QualifiedLead' }),
+    expect.objectContaining({ source: 'whatsapp', stage: 'converted', destination: 'Purchase' }),
+  ])
 })
 
 it('reports Meta errors without saving anything', async () => {

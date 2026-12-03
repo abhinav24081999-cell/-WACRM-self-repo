@@ -357,7 +357,8 @@
         "credentials": "Check the Meta connection or credentials.",
         "identifiers": "Check the lead’s Meta identifiers.",
         "uncertain": "Meta delivery could not be confirmed.",
-        "delivery": "Review the event in Conversion Feedback."
+        "delivery": "Review the event in Conversion Feedback.",
+        "value": "Add the deal value on the lead. The event is sent once it is saved."
       },
       "stageStatus": "{stage}: {status}",
       "reasonCode": "Code: {reason}",
@@ -365,7 +366,8 @@
         "credentials": "Meta connection",
         "identifiers": "Lead IDs",
         "uncertain": "Unconfirmed",
-        "delivery": "Delivery error"
+        "delivery": "Delivery error",
+        "value": "Deal value missing"
       },
       "metaOnlyHint": "Only Qualified and Converted are sent to Meta. Other stages stay in the CRM."
     },
@@ -738,7 +740,14 @@
         "referral_headline": "Referral headline",
         "meta_page_id": "Meta Page ID",
         "landing_url": "Landing page URL"
-      }
+      },
+      "dealValue": "Deal value",
+      "dealCurrency": "Currency",
+      "dealCurrencyDefault": "Workspace default",
+      "dealValueHint": "For WhatsApp, Instagram and Messenger leads, Converted is sent to Meta as a Purchase with this amount.",
+      "dealValueRequired": "Enter the deal value to mark this chat lead Converted. Meta needs the amount.",
+      "dealValueInvalid": "Enter a valid deal value.",
+      "dealCurrencyInvalid": "Use a 3-letter currency code, such as INR or USD."
     },
     "detailView": {
       "tabs": {
@@ -3410,6 +3419,6 @@
       "meta_unreachable": "Meta could not be reached. Try again.",
       "meta_dataset_missing": "Meta did not return a dataset."
     },
-    "stagesHelp": "Only Qualified and Converted are sent to Meta, and Click-to-WhatsApp leads send Qualified only. Every other stage stays in the CRM."
+    "stagesHelp": "Only Qualified and Converted are sent to Meta. A converted chat lead is sent as a Purchase with its deal value. Every other stage stays in the CRM."
   }
 }

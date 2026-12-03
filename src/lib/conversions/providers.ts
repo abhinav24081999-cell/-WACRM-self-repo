@@ -127,9 +127,14 @@ export function metaEventPayload(event: ConversionEvent) {
   const user_data = event.source === 'whatsapp' ? { whatsapp_business_account_id, ctwa_clid }
     : event.source === 'instagram_dm' ? { instagram_business_account_id: account_id, ig_sid: sender_id }
       : { page_id: account_id, page_scoped_user_id: sender_id }
+  // A messaging conversion is a Purchase, which Meta only accepts with its amount and currency.
+  const purchase = event.destination === 'Purchase'
+    ? { custom_data: { value: Number(event.identifiers.value), currency: event.identifiers.currency } }
+    : {}
   return {
     ...base, action_source: 'business_messaging', user_data,
     messaging_channel: event.source === 'instagram_dm' ? 'instagram' : event.source,
+    ...purchase,
   }
 }
 

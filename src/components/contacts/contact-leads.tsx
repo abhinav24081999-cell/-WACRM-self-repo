@@ -39,6 +39,8 @@ interface Lead {
   attribution: Record<string, unknown>;
   form_answers: { name: string; values: string[] }[];
   meta_event_key: string | null;
+  deal_value: number | null;
+  deal_currency: string | null;
   updated_at: string;
 }
 
@@ -57,7 +59,8 @@ interface ContactScope {
 
 const listPageSize = 25;
 const selectClass = 'h-8 w-full rounded-lg border border-input bg-background px-2 text-sm focus-visible:outline-ring';
-const leadColumns = 'id,title,status,source,source_detail,ads_platform,attribution,form_answers,meta_event_key,updated_at';
+const leadColumns = 'id,title,status,source,source_detail,ads_platform,attribution,form_answers,meta_event_key,deal_value,deal_currency,updated_at';
+const messagingSources: readonly string[] = ['whatsapp', 'instagram_dm', 'messenger'];
 
 export function ContactLeads({ accountId, contactId }: ContactScope) {
   const t = useTranslations('Contacts.leads');
@@ -183,8 +186,8 @@ function QueueLeadFeedback({ lead, onQueued }: { lead: Lead; onQueued: () => voi
   const selectId = useId();
   const google = (lead.source === 'google_lead_form' || lead.source === 'website_form') && lead.ads_platform === 'google';
   const messaging = ['whatsapp', 'instagram_dm', 'messenger'].includes(lead.source);
-  // Only Qualified and Converted reach the ad platforms. Messaging leads send Qualified only.
-  const stages = messaging ? ['qualified'] : ['qualified', 'converted'];
+  // Only Qualified and Converted reach the ad platforms.
+  const stages = ['qualified', 'converted'];
   const [stage, setStage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (!canQueue || (!google && !messaging && lead.source !== 'meta_instant_form')) return null;
@@ -244,8 +247,19 @@ function LeadForm({ accountId, contactId, lead, canEdit, onSaved, onBack }: Cont
       else if (typeof attribution[field] === 'string') delete attribution[field];
     }
 
+    const dealValue = value('deal_value');
+    const dealCurrency = value('deal_currency').toUpperCase();
+    // Meta reports a converted chat as a Purchase, which needs an amount.
+    if (value('status') === 'converted' && messagingSources.includes(value('source')) && !(Number(dealValue) > 0)) {
+      return setSaveError(t('dealValueRequired'));
+    }
+    if (dealValue && !(Number(dealValue) >= 0)) return setSaveError(t('dealValueInvalid'));
+    if (dealCurrency && !/^[A-Z]{3}$/.test(dealCurrency)) return setSaveError(t('dealCurrencyInvalid'));
+
     const changes = {
       title, attribution,
+      deal_value: dealValue ? Number(dealValue) : null,
+      deal_currency: dealCurrency || null,
       status: value('status'),
       source: value('source'),
       source_detail: value('source_detail') || null,
@@ -288,6 +302,19 @@ function LeadForm({ accountId, contactId, lead, canEdit, onSaved, onBack }: Cont
             </select>
           </div>
         </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-1">
+            <Label htmlFor={`${fieldId}-deal-value`}>{t('dealValue')}</Label>
+            <Input id={`${fieldId}-deal-value`} name="deal_value" type="number" min="0" step="0.01" inputMode="decimal"
+              defaultValue={lead?.deal_value ?? ''} />
+          </div>
+          <div className="min-w-0 space-y-1">
+            <Label htmlFor={`${fieldId}-deal-currency`}>{t('dealCurrency')}</Label>
+            <Input id={`${fieldId}-deal-currency`} name="deal_currency" maxLength={3} placeholder={t('dealCurrencyDefault')}
+              defaultValue={lead?.deal_currency ?? ''} className="uppercase" />
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">{t('dealValueHint')}</p>
         <div className="space-y-1">
           <Label htmlFor={`${fieldId}-source-detail`}>{t('sourceDetail')}</Label>
           <Input id={`${fieldId}-source-detail`} name="source_detail" defaultValue={lead?.source_detail ?? ''} maxLength={255} />

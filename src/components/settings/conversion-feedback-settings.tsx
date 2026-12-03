@@ -88,13 +88,14 @@ export function ConversionFeedbackSettings() {
   }, [accountId, canEdit, revision]);
 
   const messaging = rule.source !== 'meta_instant_form' && !isGoogle(rule.source);
-  // Only Qualified and Converted reach the ad platforms. Messaging channels send Qualified only.
-  const stages: Stage[] = messaging ? ['qualified'] : ['qualified', 'converted'];
+  // Only Qualified and Converted reach the ad platforms. A messaging conversion is a Purchase.
+  const stages: Stage[] = ['qualified', 'converted'];
+  const messagingEvent = rule.stage === 'converted' ? 'Purchase' : 'QualifiedLead';
 
   async function save(event: FormEvent) {
     event.preventDefault();
     if (!accountId || busy) return;
-    const destination = messaging ? 'QualifiedLead' : rule.destination.trim();
+    const destination = messaging ? messagingEvent : rule.destination.trim();
     const delivery = rule.delivery;
     setBusy(true);
     try {
@@ -159,7 +160,7 @@ export function ConversionFeedbackSettings() {
             <Label htmlFor="conversion-destination">{t(isGoogle(rule.source) ? 'googleAction' : 'metaEvent')}</Label>
             <Input id="conversion-destination" required readOnly={messaging}
               pattern={isGoogle(rule.source) ? '[1-9][0-9]{0,19}' : '[A-Za-z][A-Za-z0-9_ ]{0,79}'}
-              value={messaging ? 'QualifiedLead' : rule.destination}
+              value={messaging ? messagingEvent : rule.destination}
               onChange={event => setRule({ ...rule, destination: event.target.value })} />
           </div>
           <div className="space-y-1">

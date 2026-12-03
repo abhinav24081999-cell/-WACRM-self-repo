@@ -39,6 +39,18 @@ it('uses CRM and channel-specific Meta identifiers and preserves event timestamp
   })
 })
 
+it('sends a converted chat as a Purchase with its amount and currency', () => {
+  const purchase = metaEventPayload({ ...base, source: 'whatsapp', destination: 'Purchase',
+    identifiers: { whatsapp_business_account_id: '11', ctwa_clid: 'click', value: '2500.00', currency: 'INR' } })
+  expect(purchase).toMatchObject({
+    event_name: 'Purchase', action_source: 'business_messaging', messaging_channel: 'whatsapp',
+    user_data: { whatsapp_business_account_id: '11', ctwa_clid: 'click' }, custom_data: { value: 2500, currency: 'INR' },
+  })
+  expect(purchase.user_data).not.toHaveProperty('value')
+  expect(metaEventPayload({ ...base, source: 'whatsapp', identifiers: { whatsapp_business_account_id: '11', ctwa_clid: 'click' } }))
+    .not.toHaveProperty('custom_data')
+})
+
 it('sends Meta test events to the configured dataset and classifies throttling as retryable', async () => {
   const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ error: { code: 4 } }, { status: 400 }))
     .mockResolvedValueOnce(Response.json({ events_received: 1, fbtrace_id: 'trace' }))
