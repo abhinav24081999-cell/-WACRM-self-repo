@@ -180,6 +180,13 @@ BEGIN
     OR has_column_privilege('authenticated', 'public.conversion_feedback_events', 'identifiers', 'SELECT') THEN
     RAISE EXCEPTION 'conversion feedback or ads reporting grants are too broad';
   END IF;
+  IF to_regclass('public.meta_lead_integrations') IS NULL THEN
+    RAISE EXCEPTION 'workspace Meta lead integrations did not apply';
+  END IF;
+  IF has_table_privilege('authenticated', 'public.meta_lead_integrations', 'SELECT')
+    OR has_table_privilege('anon', 'public.meta_lead_integrations', 'SELECT') THEN
+    RAISE EXCEPTION 'Meta app secrets are readable by ordinary users';
+  END IF;
 
   IF has_table_privilege('authenticated', 'public.platform_user_provisioning_log', 'SELECT') THEN
     RAISE EXCEPTION 'The platform provisioning audit log is readable by ordinary users';

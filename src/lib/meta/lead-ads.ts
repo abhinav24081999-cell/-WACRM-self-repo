@@ -108,7 +108,7 @@ function normalizeFormLead(lead: Awaited<ReturnType<typeof readGraphObject>>, id
   }
 }
 
-type FormConnection = NonNullable<ReturnType<typeof formConnection>>
+type FormConnection = NonNullable<ReturnType<typeof formConnection>> & { adsToken?: string }
 
 async function storeFormLead(id: string, attribution: Record<string, string>, connection: FormConnection,
   provided?: ReturnType<typeof normalizeFormLead>) {
@@ -126,7 +126,8 @@ async function storeFormLead(id: string, attribution: Record<string, string>, co
     p_name: lead.name,
     p_phone: lead.phone,
     p_email: lead.email,
-    p_attribution: provided ? details : await enrichAd(details, adsTokenFor(connection.workspaceId) ?? connection.accessToken),
+    p_attribution: provided ? details : await enrichAd(details,
+      connection.adsToken ?? adsTokenFor(connection.workspaceId) ?? connection.accessToken),
     p_form_answers: lead.formAnswers,
   })
   if (error) throw error

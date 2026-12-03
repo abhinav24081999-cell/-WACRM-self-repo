@@ -5,6 +5,12 @@ vi.mock('@/lib/auth/workspace-entitlements', () => ({
   workspaceFeatureAllowed: async () => true,
 }));
 
+vi.mock('@/lib/meta/integration-store', () => ({
+  readMetaIntegration: async () => null,
+  readWhatsAppToken: async () => undefined,
+  listMetaIntegrationAccounts: async () => [],
+}))
+
 const { claim, update } = vi.hoisted(() => ({ claim: vi.fn(), update: vi.fn() }))
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({
   rpc: claim,

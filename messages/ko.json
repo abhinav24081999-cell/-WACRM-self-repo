@@ -338,7 +338,7 @@
       "conversionStatus": "전환 API 상태",
       "viewCapi": "전환 API 상태 보기: {status}",
       "receiptHint": "수락은 Meta가 이벤트를 받았음을 뜻합니다. 광고 기여는 Meta에서 확인합니다.",
-      "notSentHint": "적격 단계에 도달했으며 대기열에 추가할 수 있습니다.",
+      "notSentHint": "이 단계에 도달했지만 대기열에 추가된 Meta 이벤트가 없습니다. 리드에서 대기열에 추가하세요.",
       "testStatus": "테스트: {status}",
       "attempts": "시도 {count}회",
       "sentAt": "전송 {date}",
@@ -358,7 +358,16 @@
         "identifiers": "리드의 Meta 식별자를 확인하세요.",
         "uncertain": "Meta로의 전송을 확인할 수 없습니다.",
         "delivery": "전환 기록에서 이벤트를 검토하세요."
-      }
+      },
+      "stageStatus": "{stage}: {status}",
+      "reasonCode": "코드: {reason}",
+      "issueShort": {
+        "credentials": "Meta 연결",
+        "identifiers": "리드 ID",
+        "uncertain": "확인 안 됨",
+        "delivery": "전송 오류"
+      },
+      "metaOnlyHint": "유효 리드와 전환됨 단계만 Meta로 전송됩니다. 다른 단계는 CRM에만 남습니다."
     },
     "conversationList": {
       "channelFilter": "채널",
@@ -2727,7 +2736,12 @@
     "playground": {
       "suggestedOutcome": "추천 결과",
       "followUpSuggested": "후속 연락 권장",
-      "outcome": {"qualified": "자격 충족", "not_interested": "관심 없음", "needs_information": "추가 정보 필요", "human_review": "담당자 검토"},
+      "outcome": {
+        "qualified": "자격 충족",
+        "not_interested": "관심 없음",
+        "needs_information": "추가 정보 필요",
+        "human_review": "담당자 검토"
+      },
       "title": "플레이그라운드",
       "subtitle": "— 고객 입장에서 답변을 테스트하세요",
       "reset": "초기화",
@@ -3342,5 +3356,60 @@
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
     }
+  },
+  "MetaApp": {
+    "title": "내 Meta 앱",
+    "description": "내 Meta 앱을 연결하세요. WACRM이 인스턴트 양식 리드와 WhatsApp 클릭 광고 리드를 받고, 유효 리드와 전환됨 단계를 Meta로 다시 보냅니다.",
+    "webhookTitle": "리드 웹훅",
+    "webhookHelp": "Meta 앱에서 아래 값으로 페이지 웹훅을 추가한 뒤, 아래에 페이지 정보를 저장하고 페이지를 구독하세요.",
+    "callbackUrl": "콜백 URL",
+    "verifyToken": "확인 토큰",
+    "verifyTokenAfterSave": "처음 저장할 때 생성됩니다",
+    "fieldName": "필드",
+    "formsTitle": "인스턴트 양식 리드",
+    "crmTitle": "인스턴트 양식 전환(CRM 데이터 세트)",
+    "whatsappTitle": "WhatsApp 클릭 광고 전환",
+    "whatsappDataset": "WhatsApp 비즈니스 계정 {account}의 데이터 세트 {dataset}.",
+    "whatsappDatasetMissing": "WhatsApp을 연결한 뒤 WhatsApp 데이터 세트 찾기를 누르세요.",
+    "fields": {
+      "pageId": "Facebook 페이지 ID",
+      "appSecret": "앱 시크릿",
+      "pageAccessToken": "페이지 액세스 토큰",
+      "adsAccessToken": "광고 읽기 토큰(선택)",
+      "crmDatasetId": "CRM 데이터 세트 ID",
+      "crmAccessToken": "전환 API 토큰",
+      "crmTestCode": "테스트 이벤트 코드",
+      "whatsappAccessToken": "전환 API 토큰(선택, WhatsApp 토큰 사용)",
+      "whatsappTestCode": "테스트 이벤트 코드"
+    },
+    "savedSecret": "저장됨. 바꾸려면 입력하세요.",
+    "notSaved": "저장 안 됨",
+    "live": "실제 이벤트 보내기",
+    "liveHelp": "꺼짐: 이벤트는 Meta 테스트 이벤트로만 전송됩니다. 이벤트 관리자에서 테스트 이벤트가 확인되면 켜세요.",
+    "save": "Meta 앱 저장",
+    "saved": "Meta 앱을 저장했습니다.",
+    "subscribe": "페이지 리드 구독",
+    "subscribed": "페이지가 리드를 구독했습니다.",
+    "subscribedTo": "{page} 페이지가 리드를 구독했습니다.",
+    "findDataset": "WhatsApp 데이터 세트 찾기",
+    "datasetReady": "WhatsApp 데이터 세트 {dataset}이(가) 준비되었습니다.",
+    "check": "연결 확인",
+    "checkOk": "연결됨",
+    "checkMissing": "설정 안 됨",
+    "checks": {
+      "page": "Facebook 페이지",
+      "crmDataset": "CRM 데이터 세트",
+      "whatsappDataset": "WhatsApp 데이터 세트"
+    },
+    "invalidField": "{field}을(를) 확인하세요.",
+    "errors": {
+      "generic": "Meta 앱을 업데이트하지 못했습니다.",
+      "page_in_use": "다른 워크스페이스가 이미 이 페이지의 리드를 받고 있습니다.",
+      "page_not_configured": "먼저 페이지 ID와 페이지 액세스 토큰을 저장하세요.",
+      "whatsapp_not_connected": "먼저 설정에서 WhatsApp을 연결하세요.",
+      "meta_unreachable": "Meta에 연결할 수 없습니다. 다시 시도하세요.",
+      "meta_dataset_missing": "Meta가 데이터 세트를 반환하지 않았습니다."
+    },
+    "stagesHelp": "유효 리드와 전환됨 단계만 Meta로 전송되며, WhatsApp 클릭 광고 리드는 유효 리드만 전송합니다. 다른 단계는 CRM에만 남습니다."
   }
 }

@@ -4,7 +4,8 @@ import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { isSocialChannel } from '@/lib/social/channels'
 import { canReplyAt, connectionFor, fetchContactName, readAdReferrals, readMessages, socialLeadArgs, validSignature } from '@/lib/social/meta'
 import { verifyTokenMatches } from '@/lib/whatsapp/webhook-signature'
-import { adsTokenFor, captureFormLeads, formConnection, metaLeadWorkspace, readFormEvents } from '@/lib/meta/lead-ads'
+import { captureFormLeads, readFormEvents } from '@/lib/meta/lead-ads'
+import { adsTokenForAccount, formConnectionFor, leadCaptureEnabled } from '@/lib/meta/integration'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 
 export const maxDuration = 60
@@ -89,14 +90,16 @@ export async function POST(request: Request, { params }: Context) {
         })
       }
     }
-    if (connection.workspaceId === metaLeadWorkspace()) {
-      for (const referral of readAdReferrals(payload, channel, connection.accountId).values()) {
-        const args = await socialLeadArgs(referral, channel, connection, adsTokenFor(connection.workspaceId))
+    const referrals = readAdReferrals(payload, channel, connection.accountId)
+    if (referrals.size && await leadCaptureEnabled(connection.workspaceId)) {
+      const adsToken = await adsTokenForAccount(connection.workspaceId)
+      for (const referral of referrals.values()) {
+        const args = await socialLeadArgs(referral, channel, connection, adsToken)
         const { error } = await db.rpc('record_meta_social_lead', args)
         if (error) throw error
       }
     }
-    const forms = channel === 'messenger' ? formConnection() : null
+    const forms = channel === 'messenger' ? await formConnectionFor(connection.workspaceId) : null
     if (forms && forms.pageId === connection.accountId && forms.workspaceId === connection.workspaceId &&
         forms.appSecret === connection.appSecret) {
       const events = readFormEvents(raw, forms.pageId)

@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import { useCan } from '@/hooks/use-can';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
+import { MetaStatusBadge } from '@/components/inbox/conversation-labels';
+import { LeadMetaStatus, META_LEAD_SOURCES, useLeadMetaStatus } from './lead-meta-status';
 
 const statuses = [
   'new', 'interested', 'not_interested', 'busy', 'no_response',
@@ -65,6 +67,10 @@ export function ContactLeads({ accountId, contactId }: ContactScope) {
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
   const [selected, setSelected] = useState<Lead | 'new' | null>(null);
+  const [feedbackRevision, setFeedbackRevision] = useState(0);
+  const metaStatus = useLeadMetaStatus(
+    selected === null ? (leads ?? []).slice(0, listPageSize).filter(lead => META_LEAD_SOURCES.includes(lead.source)).map(lead => lead.id) : [],
+  );
 
   useEffect(() => {
     let active = true;
@@ -120,7 +126,8 @@ export function ContactLeads({ accountId, contactId }: ContactScope) {
             </dl>
           </details>
         )}
-        {lead && <QueueLeadFeedback lead={lead} />}
+        {lead && <LeadMetaStatus key={`meta:${lead.updated_at}`} leadId={lead.id} source={lead.source} revision={feedbackRevision} />}
+        {lead && <QueueLeadFeedback lead={lead} onQueued={() => setFeedbackRevision(value => value + 1)} />}
         {lead && <LeadHistory key={`history:${lead.updated_at}`} leadId={lead.id} />}
       </div>
     );
@@ -142,22 +149,26 @@ export function ContactLeads({ accountId, contactId }: ContactScope) {
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
         <ul className="space-y-2">
-          {leads.slice(0, listPageSize).map((lead) => (
-            <li key={lead.id}>
-              <button
-                type="button"
-                className="w-full rounded-lg border p-3 text-left hover:bg-muted focus-visible:outline-ring"
-                onClick={() => setSelected(lead)}
-              >
-                <span className="block break-words font-medium">{lead.title}</span>
-                <span className="text-xs text-muted-foreground">
-                  {lead.source === 'meta_instant_form' && lead.source_detail
-                    ? lead.source_detail
-                    : t(`sources.${lead.source}`)} · {t(`statuses.${lead.status}`)}
-                </span>
-              </button>
-            </li>
-          ))}
+          {leads.slice(0, listPageSize).map((lead) => {
+            const capi = metaStatus[lead.id];
+            return (
+              <li key={lead.id} className="flex min-w-0 items-start gap-2 rounded-lg border hover:bg-muted">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 p-3 text-left focus-visible:outline-ring"
+                  onClick={() => setSelected(lead)}
+                >
+                  <span className="block break-words font-medium">{lead.title}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {lead.source === 'meta_instant_form' && lead.source_detail
+                      ? lead.source_detail
+                      : t(`sources.${lead.source}`)} · {t(`statuses.${lead.status}`)}
+                  </span>
+                </button>
+                {capi && <div className="flex min-w-0 max-w-[55%] shrink p-2"><MetaStatusBadge capi={capi} /></div>}
+              </li>
+            );
+          })}
         </ul>
       )}
       {leads && <PageButtons page={page} hasNext={leads.length > listPageSize} onPage={loadPage} />}
@@ -165,17 +176,17 @@ export function ContactLeads({ accountId, contactId }: ContactScope) {
   );
 }
 
-function QueueLeadFeedback({ lead }: { lead: Lead }) {
+function QueueLeadFeedback({ lead, onQueued }: { lead: Lead; onQueued: () => void }) {
   const t = useTranslations('ConversionFeedback');
   const statusesT = useTranslations('Contacts.leads.statuses');
   const canQueue = useCan('edit-settings');
   const selectId = useId();
   const google = (lead.source === 'google_lead_form' || lead.source === 'website_form') && lead.ads_platform === 'google';
   const messaging = ['whatsapp', 'instagram_dm', 'messenger'].includes(lead.source);
-  const stages = google ? ['qualified', 'converted'] : messaging ? ['new', 'qualified'] : ['new', 'qualified', 'converted'];
+  // Only Qualified and Converted reach the ad platforms. Messaging leads send Qualified only.
+  const stages = messaging ? ['qualified'] : ['qualified', 'converted'];
   const [stage, setStage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [confirmedSubmission, setConfirmedSubmission] = useState(false);
   if (!canQueue || (!google && !messaging && lead.source !== 'meta_instant_form')) return null;
 
   const selectedStage = stage && stages.includes(stage) ? stage : stages.includes(lead.status) ? lead.status : stages[0];
@@ -184,9 +195,9 @@ function QueueLeadFeedback({ lead }: { lead: Lead }) {
     try {
       const response = await fetch('/api/conversion-feedback', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'queue', leadId: lead.id, stage: selectedStage, confirmedSubmission }),
+        body: JSON.stringify({ action: 'queue', leadId: lead.id, stage: selectedStage }),
       });
-      if (response.ok) toast.success(t('queued'));
+      if (response.ok) { toast.success(t('queued')); onQueued(); }
       else toast.error(t(response.status === 422 ? 'missingMilestone' : 'queueError'));
     } catch { toast.error(t('queueError')); }
     finally { setBusy(false); }
@@ -201,14 +212,9 @@ function QueueLeadFeedback({ lead }: { lead: Lead }) {
           {stages.map(value => <option value={value} key={value}>{statusesT(value)}</option>)}
         </select>
       </div>
-      <Button type="button" size="sm" onClick={() => void queue()}
-        disabled={busy || (messaging && selectedStage === 'new' && !confirmedSubmission)}>{t('queue')}</Button>
+      <Button type="button" size="sm" onClick={() => void queue()} disabled={busy}>{t('queue')}</Button>
       <Link className="self-center text-sm underline" href="/settings?tab=conversion-feedback">{t('history')}</Link>
     </div>
-    {messaging && selectedStage === 'new' && <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={confirmedSubmission} onChange={event => setConfirmedSubmission(event.target.checked)} />
-      The customer submitted a lead in this conversation.
-    </label>}
   </div>;
 }
 

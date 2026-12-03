@@ -9,13 +9,17 @@ automatic event happen in the same database transaction.
 Open **Settings → Conversion feedback** as a workspace admin. Add one rule
 for each source and milestone you want to report. Automatic rules apply to
 new status changes. Manual rules can be queued from a lead's detail view once
-it has reached that milestone. To report the initial stage of an already
-qualified Instant Form lead, select **New** and use its historical stage time.
+it has reached that milestone.
+
+Only **Qualified** and **Converted** are sent to the ad platforms. Every other
+stage (New, Interested, Junk and the rest) stays in the CRM. Marking a lead
+Converted also queues its Qualified event first, with the time it was
+qualified, so Meta receives the stages in order.
 
 | Source | Milestones | Destination |
 | --- | --- | --- |
-| Meta Instant Forms | New, Qualified, Converted | Meta CRM dataset with the event names mapped to the advertiser's funnel |
-| WhatsApp, Instagram Direct, Messenger | New, Qualified | Channel-specific Meta dataset using `LeadSubmitted` or `QualifiedLead` |
+| Meta Instant Forms | Qualified, Converted | Meta CRM dataset with the event names mapped to the advertiser's funnel |
+| WhatsApp (Click-to-WhatsApp), Instagram Direct, Messenger | Qualified | Channel-specific Meta dataset using `QualifiedLead` |
 | Google Lead Forms and Google-attributed website forms | Qualified, Converted | Google Ads conversion action IDs through Data Manager |
 
 Use distinct Google conversion action IDs for distinct milestones. Only use a
@@ -23,10 +27,44 @@ Meta event in accordance with its actual business meaning. Negative outcomes
 stay in WACRM. The current lead editor does not capture a messaging purchase
 amount or currency, so Converted is available for Google and Meta Instant Forms.
 
+## Each workspace's own Meta app
+
+Each client connects their own Meta app in **Settings → Conversion feedback →
+Your Meta app**. Secrets are encrypted with `ENCRYPTION_KEY` and never shown
+again after saving.
+
+1. Save the Facebook Page ID, app secret and Page access token. WACRM shows a
+   callback URL (`/api/meta/leads/webhook/<workspace id>`) and a verify token.
+   Add them as a Page webhook with the `leadgen` field in the Meta app.
+2. Click **Subscribe Page to leads**.
+3. For Instant Form conversions, save the CRM dataset ID, its Conversions API
+   token and a Test Events code. WACRM adds automatic Qualified and Converted
+   rules in Test mode.
+4. For Click-to-WhatsApp, connect WhatsApp first, then click **Find WhatsApp
+   dataset**. WACRM finds or creates the WhatsApp Business Account's dataset,
+   uses the WhatsApp token unless another one is saved, and adds an automatic
+   Qualified rule.
+5. Check the Test Events in Events Manager, then turn on **Send live events**
+   and switch the rules to **Live mode**.
+
+Once a workspace connects its Meta app, ad-referred WhatsApp, Instagram and
+Messenger chats also become leads for it.
+
+## Meta status on each lead
+
+Every Meta lead shows a Meta status label in the inbox, the contacts list and
+the contact's lead list, like the other inbox labels. It names the stage and
+its state, for example *Qualified: Pending* or *Converted: Accepted*. When a
+lead is marked Qualified or Converted, by an agent or by AI, the event is sent
+right away and the label refreshes until Meta answers. A failed delivery shows
+the reason on the label, for example *Qualified: Failed · Meta connection*.
+Admins also see Meta's reason code in the label's details.
+
 ## Server settings
 
-Set `CONVERSION_FEEDBACK_WORKSPACE_ID` to the Bankshakha CRM workspace UUID.
-Configure server-side variables for the destinations being used.
+The variables below are still supported for the single workspace named by
+`CONVERSION_FEEDBACK_WORKSPACE_ID`. Values saved in a workspace's Meta app take
+precedence over them.
 
 | Variables | Purpose |
 | --- | --- |
@@ -51,7 +89,9 @@ or customer names. Only activate destinations you are authorized to share data w
    validation only. Verify the result in Meta Test Events or the Google response.
 3. Review **Delivery history**. API acceptance is separate from attribution or
    campaign reporting. Use the response ID for provider diagnostics.
-4. Configure a scheduler to call `GET /api/conversion-feedback/cron`. Use
+4. Configure a scheduler to call `GET /api/conversion-feedback/cron`. It
+   processes every workspace that connected a Meta app. Events are normally
+   sent within seconds; the scheduled run retries and catches up. Use
    `Authorization: Bearer <CRON_SECRET>` with a Vercel scheduler or the
    app's existing `x-cron-secret` / `AUTOMATION_CRON_SECRET` convention.
 5. After authorization, enable live sending and switch the tested rules to

@@ -36,7 +36,7 @@ import {
   isTemplateWebhookField,
 } from '@/lib/whatsapp/template-webhook'
 import { applyMessageStatus } from '@/lib/whatsapp/message-status-sync'
-import { adsTokenFor, metaLeadWorkspace } from '@/lib/meta/lead-ads'
+import { adsTokenForAccount, leadCaptureEnabled } from '@/lib/meta/integration'
 import { enrichAd, referralAttribution } from '../../../../../supabase/functions/_shared/meta-ad-attribution'
 
 // The `after()` callback in POST runs within this route's max duration.
@@ -278,7 +278,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
-  const hasAdLeads = metaLeadWorkspace() && Array.isArray(body?.entry) && body.entry.some(entry => (
+  const hasAdLeads = Array.isArray(body?.entry) && body.entry.some(entry => (
     Array.isArray(entry?.changes) && entry.changes.some(change => (
       Array.isArray(change?.value?.messages) && change.value.messages.some(message => Object.keys(adReferral(message)).length > 0)
     ))
@@ -766,11 +766,13 @@ async function processMessage(
         : 'text'        // reaction, unknown → text fallback
 
   const receivedAt = new Date(parseInt(message.timestamp) * 1000).toISOString()
-  const referral = metaLeadWorkspace() === accountId ? adReferral(message) : {}
+  // Only workspaces that connected Meta turn ad clicks into leads.
+  let referral = adReferral(message)
+  if (Object.keys(referral).length && !await leadCaptureEnabled(accountId)) referral = {}
   if (Object.keys(referral).length && whatsappBusinessAccountId && /^\d{1,40}$/.test(whatsappBusinessAccountId)) {
     referral.whatsapp_business_account_id = whatsappBusinessAccountId
   }
-  const attribution = Object.keys(referral).length ? await enrichAd(referral, adsTokenFor(accountId)) : null
+  const attribution = Object.keys(referral).length ? await enrichAd(referral, await adsTokenForAccount(accountId)) : null
 
   // Idempotent insert. Meta retries webhook deliveries (a slow ack, a
   // transient 5xx), and each retry replays the exact same message.id. The

@@ -338,7 +338,7 @@
       "conversionStatus": "Estado de la API de conversiones",
       "viewCapi": "Ver estado de la API de conversiones: {status}",
       "receiptHint": "Aceptado significa que Meta recibió el evento. La atribución se verifica en Meta.",
-      "notSentHint": "La etapa de calificación se alcanzó y está lista para la cola.",
+      "notSentHint": "Se alcanzó esta etapa, pero no se puso en cola ningún evento de Meta. Ponlo en cola desde el lead.",
       "testStatus": "Prueba: {status}",
       "attempts": "{count} intentos",
       "sentAt": "Enviado {date}",
@@ -358,7 +358,16 @@
         "identifiers": "Comprueba los identificadores de Meta del cliente potencial.",
         "uncertain": "No se pudo confirmar la entrega a Meta.",
         "delivery": "Revisa el evento en el historial de conversiones."
-      }
+      },
+      "stageStatus": "{stage}: {status}",
+      "reasonCode": "Código: {reason}",
+      "issueShort": {
+        "credentials": "Conexión con Meta",
+        "identifiers": "ID del lead",
+        "uncertain": "Sin confirmar",
+        "delivery": "Error de envío"
+      },
+      "metaOnlyHint": "Solo se envían a Meta las etapas Calificado y Convertido. Las demás se quedan en el CRM."
     },
     "conversationList": {
       "channelFilter": "Canal",
@@ -2727,7 +2736,12 @@
     "playground": {
       "suggestedOutcome": "Resultado sugerido",
       "followUpSuggested": "Seguimiento sugerido",
-      "outcome": {"qualified": "Calificado", "not_interested": "Sin interés", "needs_information": "Se necesita más información", "human_review": "Revisión humana"},
+      "outcome": {
+        "qualified": "Calificado",
+        "not_interested": "Sin interés",
+        "needs_information": "Se necesita más información",
+        "human_review": "Revisión humana"
+      },
       "title": "Playground",
       "subtitle": "— prueba respuestas como si fueras un cliente",
       "reset": "Reiniciar",
@@ -3342,5 +3356,60 @@
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
     }
+  },
+  "MetaApp": {
+    "title": "Tu app de Meta",
+    "description": "Conecta tu propia app de Meta. WACRM recibe tus leads de formularios instantáneos y de clic a WhatsApp, y envía Calificado y Convertido de vuelta a Meta.",
+    "webhookTitle": "Webhook de leads",
+    "webhookHelp": "En tu app de Meta, agrega un webhook de página con estos valores. Luego guarda los datos de tu página y suscríbela.",
+    "callbackUrl": "URL de devolución",
+    "verifyToken": "Token de verificación",
+    "verifyTokenAfterSave": "Se crea al guardar por primera vez",
+    "fieldName": "Campo",
+    "formsTitle": "Leads de formularios instantáneos",
+    "crmTitle": "Conversiones de formularios instantáneos (conjunto de datos CRM)",
+    "whatsappTitle": "Conversiones de clic a WhatsApp",
+    "whatsappDataset": "Conjunto de datos {dataset} en la cuenta de WhatsApp Business {account}.",
+    "whatsappDatasetMissing": "Conecta WhatsApp y luego usa Buscar conjunto de datos de WhatsApp.",
+    "fields": {
+      "pageId": "ID de la página de Facebook",
+      "appSecret": "Clave secreta de la app",
+      "pageAccessToken": "Token de acceso de la página",
+      "adsAccessToken": "Token de lectura de anuncios (opcional)",
+      "crmDatasetId": "ID del conjunto de datos CRM",
+      "crmAccessToken": "Token de la API de conversiones",
+      "crmTestCode": "Código de eventos de prueba",
+      "whatsappAccessToken": "Token de la API de conversiones (opcional, usa el token de WhatsApp)",
+      "whatsappTestCode": "Código de eventos de prueba"
+    },
+    "savedSecret": "Guardado. Escribe para reemplazar.",
+    "notSaved": "No guardado",
+    "live": "Enviar eventos reales",
+    "liveHelp": "Desactivado: los eventos solo van a Eventos de prueba de Meta. Actívalo cuando lleguen al Administrador de eventos.",
+    "save": "Guardar app de Meta",
+    "saved": "App de Meta guardada.",
+    "subscribe": "Suscribir página a leads",
+    "subscribed": "Página suscrita a leads.",
+    "subscribedTo": "{page} está suscrita a leads.",
+    "findDataset": "Buscar conjunto de datos de WhatsApp",
+    "datasetReady": "El conjunto de datos de WhatsApp {dataset} está listo.",
+    "check": "Comprobar conexión",
+    "checkOk": "Conectado",
+    "checkMissing": "Sin configurar",
+    "checks": {
+      "page": "Página de Facebook",
+      "crmDataset": "Conjunto de datos CRM",
+      "whatsappDataset": "Conjunto de datos de WhatsApp"
+    },
+    "invalidField": "Revisa {field}.",
+    "errors": {
+      "generic": "No se pudo actualizar la app de Meta.",
+      "page_in_use": "Otro espacio de trabajo ya recibe los leads de esta página.",
+      "page_not_configured": "Primero guarda el ID y el token de acceso de la página.",
+      "whatsapp_not_connected": "Primero conecta WhatsApp en Configuración.",
+      "meta_unreachable": "No se pudo contactar con Meta. Inténtalo de nuevo.",
+      "meta_dataset_missing": "Meta no devolvió un conjunto de datos."
+    },
+    "stagesHelp": "Solo se envían a Meta Calificado y Convertido, y los leads de clic a WhatsApp solo envían Calificado. Las demás etapas se quedan en el CRM."
   }
 }

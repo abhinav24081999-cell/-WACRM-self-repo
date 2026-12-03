@@ -8,10 +8,11 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/use-auth';
 import { useCan } from '@/hooks/use-can';
 import { createClient } from '@/lib/supabase/client';
+import { MetaAppSettings } from './meta-app-settings';
 
 const sources = ['meta_instant_form', 'whatsapp', 'instagram_dm', 'messenger', 'google_lead_form', 'website_form'] as const;
 type Source = (typeof sources)[number];
-type Stage = 'new' | 'qualified' | 'converted';
+type Stage = 'qualified' | 'converted';
 type Delivery = 'manual' | 'automatic' | 'off';
 type Rule = { source: Source; stage: Stage; destination: string; delivery: Delivery; test_mode: boolean };
 type Event = Omit<Rule, 'delivery'> & { id: string; event_time: string; state: string; attempts: number; reason: string | null; response_id: string | null; provider_target: string | null; http_status: number | null; sent_at: string | null };
@@ -87,13 +88,14 @@ export function ConversionFeedbackSettings() {
   }, [accountId, canEdit, revision]);
 
   const messaging = rule.source !== 'meta_instant_form' && !isGoogle(rule.source);
-  const stages: Stage[] = isGoogle(rule.source) ? ['qualified', 'converted'] : messaging ? ['new', 'qualified'] : ['new', 'qualified', 'converted'];
+  // Only Qualified and Converted reach the ad platforms. Messaging channels send Qualified only.
+  const stages: Stage[] = messaging ? ['qualified'] : ['qualified', 'converted'];
 
   async function save(event: FormEvent) {
     event.preventDefault();
     if (!accountId || busy) return;
-    const destination = messaging ? (rule.stage === 'new' ? 'LeadSubmitted' : 'QualifiedLead') : rule.destination.trim();
-    const delivery = messaging && rule.stage === 'new' && rule.delivery === 'automatic' ? 'manual' : rule.delivery;
+    const destination = messaging ? 'QualifiedLead' : rule.destination.trim();
+    const delivery = rule.delivery;
     setBusy(true);
     try {
       const response = await fetch('/api/conversion-feedback', {
@@ -125,6 +127,7 @@ export function ConversionFeedbackSettings() {
 
   return (
     <div className="space-y-6">
+      <MetaAppSettings onChanged={() => setRevision(value => value + 1)} />
       <section className="space-y-3 rounded-lg border p-4">
         <h2 className="text-lg font-semibold">{t('title')}</h2>
         <p className="text-sm text-muted-foreground">{t(connection?.live ? 'liveEnabled' : 'testOnly')}</p>
@@ -148,10 +151,7 @@ export function ConversionFeedbackSettings() {
           <div className="space-y-1">
             <Label htmlFor="conversion-stage">{t('stage')}</Label>
             <select id="conversion-stage" className={selectClass} value={rule.stage}
-              onChange={event => {
-                const stage = event.target.value as Stage;
-                setRule({ ...rule, stage, delivery: messaging && stage === 'new' && rule.delivery === 'automatic' ? 'manual' : rule.delivery });
-              }}>
+              onChange={event => setRule({ ...rule, stage: event.target.value as Stage })}>
               {stages.map(value => <option key={value} value={value}>{lead(`statuses.${value}`)}</option>)}
             </select>
           </div>
@@ -159,15 +159,14 @@ export function ConversionFeedbackSettings() {
             <Label htmlFor="conversion-destination">{t(isGoogle(rule.source) ? 'googleAction' : 'metaEvent')}</Label>
             <Input id="conversion-destination" required readOnly={messaging}
               pattern={isGoogle(rule.source) ? '[1-9][0-9]{0,19}' : '[A-Za-z][A-Za-z0-9_ ]{0,79}'}
-              value={messaging ? (rule.stage === 'new' ? 'LeadSubmitted' : 'QualifiedLead') : rule.destination}
+              value={messaging ? 'QualifiedLead' : rule.destination}
               onChange={event => setRule({ ...rule, destination: event.target.value })} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="conversion-delivery">{t('delivery')}</Label>
             <select id="conversion-delivery" className={selectClass} value={rule.delivery}
               onChange={event => setRule({ ...rule, delivery: event.target.value as Delivery })}>
-              {(['manual', 'automatic', 'off'] as const).map(value => <option key={value} value={value}
-                disabled={value === 'automatic' && messaging && rule.stage === 'new'}>{t(value)}</option>)}
+              {(['manual', 'automatic', 'off'] as const).map(value => <option key={value} value={value}>{t(value)}</option>)}
             </select>
           </div>
           <label className="flex items-center gap-2 text-sm">

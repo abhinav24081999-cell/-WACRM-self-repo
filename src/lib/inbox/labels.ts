@@ -6,15 +6,19 @@ export const META_INBOX_SOURCES = ["whatsapp", "instagram_dm", "messenger"] as c
 export type InboxTag = Pick<Tag, "id" | "name" | "color">;
 export type CapiStatus = "accepted" | "pending" | "sending" | "failed" | "retrying" | "skipped" | "tested" | "needs_review" | "not_sent";
 export type CapiStage = "new" | "qualified" | "converted";
-const stageRank = { new: 0, qualified: 1, converted: 2 };
-export type CapiLabel = { status: CapiStatus; test: boolean };
+/** Only these CRM stages are sent to Meta. Other stages stay in the CRM. */
+export type MetaStage = "qualified" | "converted";
+const stageRank: Record<MetaStage, number> = { qualified: 1, converted: 2 };
+export type CapiIssue = "credentials" | "identifiers" | "uncertain" | "delivery";
+export type CapiLabel = { status: CapiStatus; test: boolean; stage?: MetaStage; issue?: CapiIssue };
 export type CapiEventLabel = CapiLabel & {
-  stage: CapiStage;
+  stage: MetaStage;
   eventName: string;
   occurredAt: string;
   sentAt: string | null;
   attempts: number;
-  issue?: "credentials" | "identifiers" | "uncertain" | "delivery";
+  /** The provider's reason code, for workspace admins. */
+  reason?: string;
 };
 export type InboxLabels = Record<string, { tags: InboxTag[]; capi?: { latest: CapiLabel; events: CapiEventLabel[]; source?: string } }>;
 
@@ -40,6 +44,7 @@ export type StoredCapiEvent = {
 };
 
 export type InboxMetaLead = {
+  id?: string;
   contact_id: string;
   source: string;
   status: string;
@@ -49,7 +54,10 @@ export type InboxMetaLead = {
   conversion_feedback_events: StoredCapiEvent[];
 };
 
-export type InboxMetaRule = { test_mode: boolean; messagingAccount?: string };
+/** The active rules of one lead source, by stage. */
+export type InboxMetaRule = { messagingAccount?: string; stages: Partial<Record<MetaStage, { test_mode: boolean }>> };
+
+const isMetaStage = (stage: string): stage is MetaStage => Object.hasOwn(stageRank, stage);
 
 export function inboxLeadKey(lead: InboxMetaLead) {
   const [source, account, sender] = lead.meta_event_key.split(":", 3);
@@ -66,18 +74,18 @@ export function inboxThreadKey(thread: InboxThreadIdentity) {
       thread.channel_account_id, thread.channel_sender_id].join(":");
 }
 
-function issueFor(event: StoredCapiEvent): CapiEventLabel["issue"] {
+function issueFor(event: StoredCapiEvent): CapiIssue | undefined {
   if (event.state === "needs_review") return "uncertain";
   if (!["failed", "retrying", "skipped"].includes(event.state)) return undefined;
-  if (/credential|token|destination|^meta_error_190$|^meta_http_40[13]$/.test(event.reason ?? "")) return "credentials";
+  if (/credential|token|test_code|destination|not_configured|^meta_error_190$|^meta_http_40[13]$/.test(event.reason ?? "")) return "credentials";
   if (/identifiers|account_mismatch/.test(event.reason ?? "")) return "identifiers";
   return "delivery";
 }
 
 export function inboxCapiLabel(lead: InboxMetaLead, rule: InboxMetaRule | undefined, showDiagnostics: boolean): InboxLabels[string]["capi"] {
   const events = lead.conversion_feedback_events
-    .filter(event => event.source === lead.source &&
-      Object.hasOwn(stageRank, event.stage) &&
+    .filter((event): event is StoredCapiEvent & { stage: MetaStage } => event.source === lead.source &&
+      isMetaStage(event.stage) &&
       ["accepted", "pending", "sending", "failed", "retrying", "skipped", "tested", "needs_review"].includes(event.state))
     .sort((a, b) => stageRank[b.stage] - stageRank[a.stage] ||
       Number(a.test_mode) - Number(b.test_mode) || b.event_time.localeCompare(a.event_time) || b.id.localeCompare(a.id));
@@ -90,15 +98,21 @@ export function inboxCapiLabel(lead: InboxMetaLead, rule: InboxMetaRule | undefi
       ? /^meta_instant_form:\d{1,40}$/.test(lead.meta_event_key)
       : Boolean(rule?.messagingAccount) && lead.meta_event_key.split(":", 3)[1] === rule?.messagingAccount;
 
-  // Opening a thread is not a submitted lead. Only label a reached qualification as unsent.
-  const qualificationUnsent = rule && attributable &&
-    (lead.status === "qualified" || lead.lead_status_history.some(entry => entry.status === "qualified")) &&
-    newest?.stage !== "converted" && !(newest?.stage === "qualified" && !newest.test_mode) &&
-    !events.some(event => event.stage === "qualified" && event.test_mode === rule.test_mode);
+  // Opening a thread is not a submitted lead. Only a reached Qualified or Converted stage with a rule is unsent.
+  const reached = (stage: MetaStage) => lead.status === stage || lead.status === "converted" && stage === "qualified" ||
+    lead.lead_status_history.some(entry => entry.status === stage || entry.status === "converted" && stage === "qualified");
+  const unsent = (["converted", "qualified"] as const).find(stage => {
+    const stageRule = rule?.stages[stage];
+    return stageRule && attributable && reached(stage) && (!newest || stageRank[newest.stage] <= stageRank[stage]) &&
+      !events.some(event => event.stage === stage && (!event.test_mode || event.test_mode === stageRule.test_mode));
+  });
 
-  const latest: CapiLabel | undefined = qualificationUnsent
-    ? { status: "not_sent", test: rule.test_mode }
-    : newest && { status: newest.state, test: newest.test_mode || newest.state === "tested" };
+  const latest: CapiLabel | undefined = unsent
+    ? { status: "not_sent", test: rule!.stages[unsent]!.test_mode, stage: unsent }
+    : newest && {
+      status: newest.state, test: newest.test_mode || newest.state === "tested", stage: newest.stage,
+      ...(issueFor(newest) && { issue: issueFor(newest) }),
+    };
   if (!latest) return undefined;
   return {
     latest,
@@ -110,7 +124,8 @@ export function inboxCapiLabel(lead: InboxMetaLead, rule: InboxMetaRule | undefi
       occurredAt: event.event_time,
       sentAt: event.sent_at,
       attempts: event.attempts,
-      ...(showDiagnostics && { issue: issueFor(event) }),
+      ...(issueFor(event) && { issue: issueFor(event) }),
+      ...(showDiagnostics && event.reason && { reason: event.reason }),
     })),
   };
 }

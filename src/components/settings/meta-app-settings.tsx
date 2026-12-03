@@ -1,0 +1,183 @@
+'use client';
+
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+type Integration = {
+  webhookUrl: string;
+  verifyToken: string | null;
+  pageId: string | null;
+  crmDatasetId: string | null;
+  crmTestCode: string | null;
+  whatsappBusinessAccountId: string | null;
+  whatsappDatasetId: string | null;
+  whatsappTestCode: string | null;
+  liveEnabled: boolean;
+  saved: Record<'appSecret' | 'pageAccessToken' | 'adsAccessToken' | 'crmAccessToken' | 'whatsappAccessToken', boolean>;
+};
+
+const plainFields = ['pageId', 'crmDatasetId', 'crmTestCode', 'whatsappTestCode'] as const;
+const secretFields = ['appSecret', 'pageAccessToken', 'adsAccessToken', 'crmAccessToken', 'whatsappAccessToken'] as const;
+type Field = (typeof plainFields)[number] | (typeof secretFields)[number];
+
+const groups: { title: 'formsTitle' | 'crmTitle' | 'whatsappTitle'; fields: Field[] }[] = [
+  { title: 'formsTitle', fields: ['pageId', 'appSecret', 'pageAccessToken', 'adsAccessToken'] },
+  { title: 'crmTitle', fields: ['crmDatasetId', 'crmAccessToken', 'crmTestCode'] },
+  { title: 'whatsappTitle', fields: ['whatsappAccessToken', 'whatsappTestCode'] },
+];
+
+/** A workspace's own Meta app: Instant Form intake and the Conversions API destinations. */
+export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
+  const t = useTranslations('MetaApp');
+  const fieldId = useId();
+  const [integration, setIntegration] = useState<Integration | null>(null);
+  const [values, setValues] = useState<Partial<Record<Field, string>>>({});
+  const [live, setLive] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [checks, setChecks] = useState<Record<string, string> | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/meta/integration', { cache: 'no-store' })
+      .then(response => response.ok ? response.json() as Promise<Integration> : null)
+      .then(data => {
+        if (!active || !data) return;
+        setIntegration(data);
+        setLive(data.liveEnabled);
+        setValues(Object.fromEntries(plainFields.map(field => [field, data[field] ?? ''])));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [revision]);
+
+  async function call(method: 'PUT' | 'POST', body: object) {
+    setBusy(true);
+    try {
+      const response = await fetch('/api/meta/integration', {
+        method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const result = response.status === 204 ? {} : await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const reason = result.error === 'invalid_field' && result.field ? t('invalidField', { field: t(`fields.${result.field}`) })
+          : t.has(`errors.${result.error}`) ? t(`errors.${result.error}`) : t('errors.generic');
+        toast.error(result.detail ? `${reason} ${result.detail}` : reason);
+        return null;
+      }
+      return result;
+    } catch {
+      toast.error(t('errors.generic'));
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (await call('PUT', { ...values, liveEnabled: live })) {
+      toast.success(t('saved'));
+      setRevision(value => value + 1);
+      onChanged();
+    }
+  }
+
+  async function subscribe() {
+    const result = await call('POST', { action: 'subscribe_page' });
+    if (result) toast.success(result.pageName ? t('subscribedTo', { page: result.pageName }) : t('subscribed'));
+  }
+
+  async function findDataset() {
+    const result = await call('POST', { action: 'whatsapp_dataset' });
+    if (result) {
+      toast.success(t('datasetReady', { dataset: result.whatsappDatasetId }));
+      setRevision(value => value + 1);
+      onChanged();
+    }
+  }
+
+  async function check() {
+    const result = await call('POST', { action: 'check' });
+    if (result) setChecks(result);
+  }
+
+  if (!integration) return null;
+
+  return (
+    <section className="space-y-4 rounded-lg border p-4">
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold">{t('title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('description')}</p>
+      </div>
+
+      <div className="space-y-2 rounded-lg bg-muted p-3 text-sm">
+        <p className="font-medium">{t('webhookTitle')}</p>
+        <p className="text-muted-foreground">{t('webhookHelp')}</p>
+        <dl className="grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-3">
+          <dt className="text-muted-foreground">{t('callbackUrl')}</dt>
+          <dd className="break-all font-mono text-xs">{integration.webhookUrl}</dd>
+          <dt className="text-muted-foreground">{t('verifyToken')}</dt>
+          <dd className="break-all font-mono text-xs">{integration.verifyToken ?? t('verifyTokenAfterSave')}</dd>
+          <dt className="text-muted-foreground">{t('fieldName')}</dt>
+          <dd className="font-mono text-xs">leadgen</dd>
+        </dl>
+      </div>
+
+      <form onSubmit={save} className="space-y-4">
+        {groups.map(group => (
+          <fieldset key={group.title} className="space-y-2" disabled={busy}>
+            <legend className="font-medium">{t(group.title)}</legend>
+            {group.title === 'whatsappTitle' && (
+              <p className="text-sm text-muted-foreground">
+                {integration.whatsappDatasetId
+                  ? t('whatsappDataset', { dataset: integration.whatsappDatasetId, account: integration.whatsappBusinessAccountId ?? '' })
+                  : t('whatsappDatasetMissing')}
+              </p>
+            )}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {group.fields.map(field => {
+                const isSecret = (secretFields as readonly string[]).includes(field);
+                const saved = isSecret && integration.saved[field as (typeof secretFields)[number]];
+                return (
+                  <div key={field} className="min-w-0 space-y-1">
+                    <Label htmlFor={`${fieldId}-${field}`}>{t(`fields.${field}`)}</Label>
+                    <Input id={`${fieldId}-${field}`} type={isSecret ? 'password' : 'text'} autoComplete="off"
+                      inputMode={field === 'pageId' || field === 'crmDatasetId' ? 'numeric' : undefined}
+                      placeholder={saved ? t('savedSecret') : isSecret ? t('notSaved') : undefined}
+                      value={values[field] ?? ''} onChange={event => setValues({ ...values, [field]: event.target.value })} />
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={live} disabled={busy} onChange={event => setLive(event.target.checked)} />
+          <span>{t('live')}<span className="block text-xs text-muted-foreground">{t('liveHelp')}</span></span>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={busy}>{t('save')}</Button>
+          <Button type="button" variant="outline" disabled={busy || !integration.pageId || !integration.saved.pageAccessToken}
+            onClick={() => void subscribe()}>{t('subscribe')}</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => void findDataset()}>{t('findDataset')}</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => void check()}>{t('check')}</Button>
+        </div>
+      </form>
+
+      {checks && (
+        <ul className="space-y-1 text-sm" role="status">
+          {Object.entries(checks).map(([name, result]) => (
+            <li key={name} className={result === 'ok' ? '' : result === 'missing' ? 'text-muted-foreground' : 'text-destructive'}>
+              {t(`checks.${name}`)}: {result === 'ok' ? t('checkOk') : result === 'missing' ? t('checkMissing') : result}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-muted-foreground">{t('stagesHelp')}</p>
+    </section>
+  );
+}

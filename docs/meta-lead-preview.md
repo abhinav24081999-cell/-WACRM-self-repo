@@ -3,6 +3,10 @@
 Use a test Supabase project and Meta test assets. Apply the social inbox,
 lead management and Meta lead migrations in order before testing webhooks.
 
+Each workspace can connect its own Meta app in **Settings → Conversion
+feedback → Your Meta app** (see `docs/conversion-feedback.md`). The variables
+below remain a fallback for a single workspace.
+
 Apply the database migrations before setting `META_LEAD_WORKSPACE_ID`, which
 enables lead capture for that workspace. For a fresh WACRM database, apply
 the earlier application migrations first. Inbox messages still arrive

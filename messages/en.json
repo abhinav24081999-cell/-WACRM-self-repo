@@ -338,7 +338,7 @@
       "conversionStatus": "Conversion API status",
       "viewCapi": "View Conversion API status: {status}",
       "receiptHint": "Accepted means Meta received the event. Campaign attribution is verified in Meta.",
-      "notSentHint": "The qualifying stage was reached and is ready to queue.",
+      "notSentHint": "This stage was reached, but no Meta event was queued for it. Queue it from the lead.",
       "testStatus": "Test {status}",
       "attempts": "{count} attempts",
       "sentAt": "Sent {date}",
@@ -358,7 +358,16 @@
         "identifiers": "Check the lead’s Meta identifiers.",
         "uncertain": "Meta delivery could not be confirmed.",
         "delivery": "Review the event in Conversion Feedback."
-      }
+      },
+      "stageStatus": "{stage}: {status}",
+      "reasonCode": "Code: {reason}",
+      "issueShort": {
+        "credentials": "Meta connection",
+        "identifiers": "Lead IDs",
+        "uncertain": "Unconfirmed",
+        "delivery": "Delivery error"
+      },
+      "metaOnlyHint": "Only Qualified and Converted are sent to Meta. Other stages stay in the CRM."
     },
     "conversationList": {
       "channelFilter": "Channel",
@@ -2727,7 +2736,12 @@
     "playground": {
       "suggestedOutcome": "Suggested outcome",
       "followUpSuggested": "Follow-up suggested",
-      "outcome": {"qualified": "Qualified", "not_interested": "Not interested", "needs_information": "Needs more information", "human_review": "Human review"},
+      "outcome": {
+        "qualified": "Qualified",
+        "not_interested": "Not interested",
+        "needs_information": "Needs more information",
+        "human_review": "Human review"
+      },
       "title": "Playground",
       "subtitle": "— test replies as if you were a customer",
       "reset": "Reset",
@@ -3342,5 +3356,60 @@
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
     }
+  },
+  "MetaApp": {
+    "title": "Your Meta app",
+    "description": "Connect your own Meta app. WACRM receives your Instant Form and Click-to-WhatsApp leads and sends Qualified and Converted back to Meta.",
+    "webhookTitle": "Lead webhook",
+    "webhookHelp": "In your Meta app, add a Page webhook with these values, then save your Page details below and subscribe the Page.",
+    "callbackUrl": "Callback URL",
+    "verifyToken": "Verify token",
+    "verifyTokenAfterSave": "Created when you first save",
+    "fieldName": "Field",
+    "formsTitle": "Instant Form leads",
+    "crmTitle": "Instant Form conversions (CRM dataset)",
+    "whatsappTitle": "Click-to-WhatsApp conversions",
+    "whatsappDataset": "Dataset {dataset} on WhatsApp Business Account {account}.",
+    "whatsappDatasetMissing": "Connect WhatsApp, then use Find WhatsApp dataset.",
+    "fields": {
+      "pageId": "Facebook Page ID",
+      "appSecret": "App secret",
+      "pageAccessToken": "Page access token",
+      "adsAccessToken": "Ads read token (optional)",
+      "crmDatasetId": "CRM dataset ID",
+      "crmAccessToken": "Conversions API token",
+      "crmTestCode": "Test Events code",
+      "whatsappAccessToken": "Conversions API token (optional, uses the WhatsApp token)",
+      "whatsappTestCode": "Test Events code"
+    },
+    "savedSecret": "Saved. Type to replace.",
+    "notSaved": "Not saved",
+    "live": "Send live events",
+    "liveHelp": "Off: events go to Meta Test Events only. Turn on once test events arrive in Events Manager.",
+    "save": "Save Meta app",
+    "saved": "Meta app saved.",
+    "subscribe": "Subscribe Page to leads",
+    "subscribed": "Page subscribed to leads.",
+    "subscribedTo": "{page} is subscribed to leads.",
+    "findDataset": "Find WhatsApp dataset",
+    "datasetReady": "WhatsApp dataset {dataset} is ready.",
+    "check": "Check connection",
+    "checkOk": "Connected",
+    "checkMissing": "Not set up",
+    "checks": {
+      "page": "Facebook Page",
+      "crmDataset": "CRM dataset",
+      "whatsappDataset": "WhatsApp dataset"
+    },
+    "invalidField": "Check {field}.",
+    "errors": {
+      "generic": "Could not update the Meta app.",
+      "page_in_use": "Another workspace already receives this Page's leads.",
+      "page_not_configured": "Save the Page ID and Page access token first.",
+      "whatsapp_not_connected": "Connect WhatsApp in Settings first.",
+      "meta_unreachable": "Meta could not be reached. Try again.",
+      "meta_dataset_missing": "Meta did not return a dataset."
+    },
+    "stagesHelp": "Only Qualified and Converted are sent to Meta, and Click-to-WhatsApp leads send Qualified only. Every other stage stays in the CRM."
   }
 }
