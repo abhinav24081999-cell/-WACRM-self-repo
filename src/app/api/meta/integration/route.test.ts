@@ -27,12 +27,20 @@ function whatsappConfig(waba: string | null) {
   return builder
 }
 
+const remove = { eq: vi.fn() }
+const socialTable = {
+  upsert, delete: () => remove,
+  select: () => ({ eq: () => ({ returns: async () => ({ data: [{ channel: 'messenger', label: 'Clinic' }], error: null }) }) }),
+}
+
 beforeEach(() => {
+  remove.eq.mockReturnValueOnce(remove).mockResolvedValueOnce({ error: null })
   __resetRateLimitForTests()
   vi.clearAllMocks()
   role.mockResolvedValue({ accountId: account, userId: 'user' })
   upsert.mockResolvedValue({ error: null })
-  from.mockImplementation((table: string) => table === 'whatsapp_config' ? whatsappConfig('555') : { upsert })
+  from.mockImplementation((table: string) => table === 'whatsapp_config' ? whatsappConfig('555')
+    : table === 'social_connections' ? socialTable : { upsert })
   read.mockResolvedValue(null)
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -44,6 +52,7 @@ it('never returns saved secrets, only whether they exist', async () => {
   expect(body.webhookUrl).toBe(`https://crm.example/api/meta/webhook/${account}`)
   expect(body.saved).toMatchObject({ appSecret: true, pageAccessToken: true, crmAccessToken: false })
   expect(body.whatsappBusinessAccountId).toBe('555')
+  expect(body.social).toEqual({ messenger: 'Clinic', instagram: null })
   expect(JSON.stringify(body)).not.toMatch(/secret-value|page-token/)
 })
 
@@ -137,4 +146,32 @@ it('returns the app ID and health without any secret', async () => {
   expect(body).toMatchObject({ appId: '111', appName: 'Clinic CRM', saved: { appSecret: true },
     health: { status: 'ok', tokenScopes: ['whatsapp_business_messaging'], whatsappWebhookAt: '2026-12-03T10:00:00Z' } })
   expect(JSON.stringify(body)).not.toContain('hidden-secret')
+})
+
+it('connects the Page and its linked Instagram account with the saved Page token', async () => {
+  read.mockResolvedValue({ accountId: account, pageId: '42', pageAccessToken: 'page-token', appSecret: 's', liveEnabled: false })
+  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async url => url.includes('subscribed_apps')
+    ? Response.json({ success: true })
+    : Response.json({ id: '42', name: 'Clinic', instagram_business_account: { id: '1784', username: 'clinic.in' } }))
+  vi.stubGlobal('fetch', fetch)
+  const response = await POST(json('POST', { action: 'connect_social' }))
+  expect(await response.json()).toEqual({ messenger: 'Clinic', instagram: '@clinic.in' })
+  expect(fetch.mock.calls[1][0]).toContain('42/subscribed_apps?subscribed_fields=messages,messaging_postbacks,messaging_referrals,leadgen')
+  expect(upsert.mock.calls[0][0]).toEqual([
+    expect.objectContaining({ channel: 'messenger', external_id: '42', label: 'Clinic', access_token: 'enc(page-token)' }),
+    expect.objectContaining({ channel: 'instagram', external_id: '1784', page_id: '42', label: '@clinic.in' }),
+  ])
+
+  upsert.mockResolvedValueOnce({ error: { code: '23505' } })
+  expect(await (await POST(json('POST', { action: 'connect_social' }))).json()).toEqual({ error: 'social_in_use' })
+})
+
+it('drops the Instagram connection when the Page has no linked account', async () => {
+  read.mockResolvedValue({ accountId: account, pageId: '42', pageAccessToken: 'page-token', appSecret: 's', liveEnabled: false })
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ id: '42', name: 'Clinic' })))
+  expect(await (await POST(json('POST', { action: 'connect_social' }))).json()).toEqual({ messenger: 'Clinic', instagram: null })
+  expect(upsert.mock.calls[0][0]).toHaveLength(1)
+  expect(remove.eq).toHaveBeenCalledWith('channel', 'instagram')
+  read.mockResolvedValue({ accountId: account, pageId: '42', pageAccessToken: 'page-token', liveEnabled: false })
+  expect((await POST(json('POST', { action: 'connect_social' }))).status).toBe(409)
 })

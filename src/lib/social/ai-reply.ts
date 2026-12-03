@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { canReplyAt, connectionFor, sendSocialText } from './meta'
+import { canReplyAt, sendSocialText, socialConnectionFor } from './meta'
 import type { SocialChannel } from './channels'
 
 export async function sendSocialAiReply(
@@ -9,8 +9,8 @@ export async function sendSocialAiReply(
   channel: SocialChannel,
   text: string,
 ) {
-  const connection = connectionFor(channel)
-  if (!connection || connection.workspaceId !== accountId) return
+  const connection = await socialConnectionFor(accountId, channel)
+  if (!connection) return
 
   const { data: thread, error } = await db.from('conversations')
     .select('channel_sender_id, last_inbound_at')

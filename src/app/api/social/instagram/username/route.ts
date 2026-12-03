@@ -1,6 +1,6 @@
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
-import { connectionFor, fetchContactName } from '@/lib/social/meta'
+import { fetchContactName, socialConnectionFor } from '@/lib/social/meta'
 
 export async function POST(request: Request) {
   try {
@@ -14,8 +14,8 @@ export async function POST(request: Request) {
       return new Response(null, { status: 400 })
     }
 
-    const connection = connectionFor('instagram')
-    if (!connection || connection.workspaceId !== accountId) {
+    const connection = await socialConnectionFor(accountId, 'instagram')
+    if (!connection) {
       return new Response(null, { status: 404 })
     }
 

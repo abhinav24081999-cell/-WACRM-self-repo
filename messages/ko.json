@@ -3420,11 +3420,19 @@
       "whatsapp_not_connected": "먼저 설정에서 WhatsApp을 연결하세요.",
       "meta_unreachable": "Meta에 연결할 수 없습니다. 다시 시도하세요.",
       "meta_dataset_missing": "Meta가 데이터 세트를 반환하지 않았습니다.",
-      "app_in_use": "다른 워크스페이스가 이미 이 Meta 앱을 사용하고 있습니다. 워크스페이스마다 별도의 앱이 필요합니다."
+      "app_in_use": "다른 워크스페이스가 이미 이 Meta 앱을 사용하고 있습니다. 워크스페이스마다 별도의 앱이 필요합니다.",
+      "social_in_use": "다른 워크스페이스가 이미 이 페이지 또는 Instagram 계정을 사용 중입니다.",
+      "app_not_configured": "먼저 앱 ID와 앱 시크릿을 저장하세요.",
+      "page_mismatch": "Meta가 다른 페이지를 반환했습니다. 페이지 ID와 토큰을 확인하세요."
     },
     "stagesHelp": "유효 리드와 전환됨 단계만 Meta로 전송됩니다. 전환된 채팅 리드는 거래 금액과 함께 구매로 전송됩니다. 다른 단계는 CRM에만 남습니다.",
     "appTitle": "Meta 앱",
     "appHelp": "Meta for Developers의 앱 설정 → 기본 설정에 있는 앱 ID와 앱 시크릿입니다. 연결 확인으로 검증하세요.",
-    "appConnected": "Meta 앱 {name}에 연결되었습니다."
+    "appConnected": "Meta 앱 {name}에 연결되었습니다.",
+    "connectSocial": "Instagram 및 Messenger 연결",
+    "socialHelp": "저장된 페이지 토큰을 사용합니다. Instagram 프로페셔널 계정이 이 페이지에 연결되어 있고 Instagram에서 메시지 액세스가 켜져 있어야 합니다.",
+    "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
+    "socialNone": "연결 안 됨",
+    "socialConnected": "Messenger {messenger} 연결됨. Instagram: {instagram}."
   }
 }

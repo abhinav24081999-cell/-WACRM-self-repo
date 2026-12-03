@@ -187,6 +187,11 @@ BEGIN
     OR has_table_privilege('anon', 'public.meta_lead_integrations', 'SELECT') THEN
     RAISE EXCEPTION 'Meta app secrets are readable by ordinary users';
   END IF;
+  IF to_regclass('public.social_connections') IS NULL
+    OR has_table_privilege('authenticated', 'public.social_connections', 'SELECT')
+    OR has_table_privilege('anon', 'public.social_connections', 'SELECT') THEN
+    RAISE EXCEPTION 'Instagram and Messenger Page tokens are missing or readable by ordinary users';
+  END IF;
 
   IF has_table_privilege('authenticated', 'public.platform_user_provisioning_log', 'SELECT') THEN
     RAISE EXCEPTION 'The platform provisioning audit log is readable by ordinary users';

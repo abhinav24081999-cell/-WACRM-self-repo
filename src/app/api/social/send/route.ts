@@ -2,7 +2,7 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
 import { isSocialChannel } from '@/lib/social/channels'
-import { canReplyAt, connectionFor, sendSocialText } from '@/lib/social/meta'
+import { canReplyAt, sendSocialText, socialConnectionFor } from '@/lib/social/meta'
 
 export async function POST(request: Request) {
   try {
@@ -24,8 +24,8 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Conversation not found.' }, { status: 404 })
     }
 
-    const connection = connectionFor(thread.channel)
-    if (!connection || connection.workspaceId !== accountId || connection.accountId !== thread.channel_account_id) {
+    const connection = await socialConnectionFor(accountId, thread.channel)
+    if (!connection || connection.accountId !== thread.channel_account_id) {
       return Response.json({ error: 'This channel connection is unavailable.' }, { status: 503 })
     }
     if (!canReplyAt(thread.last_inbound_at)) {

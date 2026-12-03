@@ -19,6 +19,7 @@ type Integration = {
   whatsappDatasetId: string | null;
   whatsappTestCode: string | null;
   liveEnabled: boolean;
+  social: { messenger: string | null; instagram: string | null };
   saved: Record<'appSecret' | 'pageAccessToken' | 'adsAccessToken' | 'crmAccessToken' | 'whatsappAccessToken', boolean>;
 };
 
@@ -101,6 +102,14 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
     if (result) toast.success(result.pageName ? t('subscribedTo', { page: result.pageName }) : t('subscribed'));
   }
 
+  async function connectSocial() {
+    const result = await call('POST', { action: 'connect_social' });
+    if (result) {
+      toast.success(t('socialConnected', { messenger: result.messenger, instagram: result.instagram ?? t('socialNone') }));
+      setRevision(value => value + 1);
+    }
+  }
+
   async function findDataset() {
     const result = await call('POST', { action: 'whatsapp_dataset' });
     if (result) {
@@ -148,6 +157,15 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
                 {integration.appName ? t('appConnected', { name: integration.appName }) : t('appHelp')}
               </p>
             )}
+            {group.title === 'formsTitle' && (
+              <p className="text-sm text-muted-foreground">
+                {t('socialStatus', {
+                  messenger: integration.social.messenger ?? t('socialNone'),
+                  instagram: integration.social.instagram ?? t('socialNone'),
+                })}
+                <span className="block text-xs">{t('socialHelp')}</span>
+              </p>
+            )}
             {group.title === 'whatsappTitle' && (
               <p className="text-sm text-muted-foreground">
                 {integration.whatsappDatasetId
@@ -180,6 +198,9 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
           <Button type="submit" disabled={busy}>{t('save')}</Button>
           <Button type="button" variant="outline" disabled={busy || !integration.pageId || !integration.saved.pageAccessToken}
             onClick={() => void subscribe()}>{t('subscribe')}</Button>
+          <Button type="button" variant="outline"
+            disabled={busy || !integration.pageId || !integration.saved.pageAccessToken || !integration.saved.appSecret}
+            onClick={() => void connectSocial()}>{t('connectSocial')}</Button>
           <Button type="button" variant="outline" disabled={busy} onClick={() => void findDataset()}>{t('findDataset')}</Button>
           <Button type="button" variant="outline" disabled={busy} onClick={() => void check()}>{t('check')}</Button>
         </div>

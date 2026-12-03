@@ -3420,11 +3420,19 @@
       "whatsapp_not_connected": "Connect WhatsApp in Settings first.",
       "meta_unreachable": "Meta could not be reached. Try again.",
       "meta_dataset_missing": "Meta did not return a dataset.",
-      "app_in_use": "Another workspace already uses this Meta app. Each workspace needs its own app."
+      "app_in_use": "Another workspace already uses this Meta app. Each workspace needs its own app.",
+      "social_in_use": "Another workspace already uses this Page or Instagram account.",
+      "app_not_configured": "Save the App ID and App secret first.",
+      "page_mismatch": "Meta returned a different Page. Check the Page ID and token."
     },
     "stagesHelp": "Only Qualified and Converted are sent to Meta. A converted chat lead is sent as a Purchase with its deal value. Every other stage stays in the CRM.",
     "appTitle": "Meta app",
     "appHelp": "Your app's ID and secret, from App settings → Basic in Meta for Developers. Use Check connection to confirm them.",
-    "appConnected": "Connected to the Meta app {name}."
+    "appConnected": "Connected to the Meta app {name}.",
+    "connectSocial": "Connect Instagram & Messenger",
+    "socialHelp": "Uses the saved Page token. Your Instagram professional account must be linked to this Page, with message access turned on in Instagram.",
+    "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
+    "socialNone": "not connected",
+    "socialConnected": "Connected Messenger {messenger}. Instagram: {instagram}."
   }
 }

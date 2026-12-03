@@ -157,3 +157,23 @@ export async function readWhatsAppAssets(accountId: string) {
     wabaIds: new Set((data ?? []).flatMap(row => row.waba_id ? [row.waba_id] : [])),
   }
 }
+
+/** A Page (Messenger) or Instagram account a workspace connected, with its Page token decrypted. */
+export type StoredSocialConnection = {
+  channel: 'instagram' | 'messenger'
+  externalId: string
+  pageId: string
+  label: string
+  accessToken: string
+}
+
+export async function readSocialConnection(accountId: string, channel: StoredSocialConnection['channel']) {
+  if (!uuid.test(accountId)) return null
+  const { data, error } = await supabaseAdmin().from('social_connections')
+    .select('channel,external_id,page_id,label,access_token').eq('account_id', accountId).eq('channel', channel)
+    .maybeSingle<{ channel: StoredSocialConnection['channel']; external_id: string; page_id: string; label: string; access_token: string }>()
+  if (error) throw error
+  const accessToken = data ? open(data.access_token, accountId) : undefined
+  if (!data || !accessToken) return null
+  return { channel: data.channel, externalId: data.external_id, pageId: data.page_id, label: data.label, accessToken }
+}

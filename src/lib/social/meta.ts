@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { SocialChannel } from './channels'
+import { readMetaIntegration, readSocialConnection } from '@/lib/meta/integration-store'
 
 export { readMessages, readAdReferrals, socialLeadArgs } from '../../../supabase/functions/_shared/social-webhook'
 
@@ -23,10 +24,18 @@ export function connectionFor(channel: SocialChannel) {
 export type SocialConnection = NonNullable<ReturnType<typeof connectionFor>>
 
 /**
- * The Instagram or Messenger account a workspace receives messages for. Until workspaces store their
- * own social connections, this is the deployment's connection when it belongs to this workspace.
+ * The Instagram or Messenger account a workspace connected with its own Meta app. The deployment's
+ * SOCIAL_* connection remains a fallback for the workspace it names.
  */
 export async function socialConnectionFor(accountId: string, channel: SocialChannel): Promise<SocialConnection | null> {
+  const stored = await readSocialConnection(accountId, channel)
+  if (stored) {
+    const app = await readMetaIntegration(accountId)
+    return {
+      channel, workspaceId: accountId, accountId: stored.externalId, accountLabel: stored.label,
+      accessToken: stored.accessToken, appSecret: app?.appSecret ?? '', verifyToken: app?.verifyToken ?? '',
+    }
+  }
   const connection = connectionFor(channel)
   return connection?.workspaceId === accountId ? connection : null
 }

@@ -75,6 +75,8 @@ export async function GET(request: Request) {
     const row = await readMetaIntegration(accountId)
     const { data: whatsapp } = await supabaseAdmin().from('whatsapp_config').select('waba_id')
       .eq('account_id', accountId).not('waba_id', 'is', null).limit(1).maybeSingle<{ waba_id: string }>()
+    const { data: social } = await supabaseAdmin().from('social_connections').select('channel, label')
+      .eq('account_id', accountId).returns<{ channel: 'instagram' | 'messenger'; label: string }[]>()
     return Response.json({
       webhookUrl: `${new URL(request.url).origin}/api/meta/webhook/${accountId}`,
       verifyToken: row?.verifyToken ?? null,
@@ -88,6 +90,10 @@ export async function GET(request: Request) {
       whatsappDatasetId: row?.whatsappDatasetId ?? null,
       whatsappTestCode: row?.whatsappTestCode ?? null,
       liveEnabled: row?.liveEnabled ?? false,
+      social: {
+        messenger: social?.find(item => item.channel === 'messenger')?.label ?? null,
+        instagram: social?.find(item => item.channel === 'instagram')?.label ?? null,
+      },
       saved: {
         appSecret: Boolean(row?.appSecret), pageAccessToken: Boolean(row?.pageAccessToken),
         adsAccessToken: Boolean(row?.adsAccessToken), crmAccessToken: Boolean(row?.crmAccessToken),
@@ -173,6 +179,44 @@ export async function POST(request: Request) {
         const page = await graphCall(`${row.pageId}?fields=id,name`, row.pageAccessToken)
         return Response.json({ subscribed: true, pageName: typeof page.name === 'string' ? page.name : null })
       } catch (error) { return metaFailure(error) }
+    }
+
+    if (body?.action === 'connect_social') {
+      // The saved Page token connects Messenger and the Instagram account linked to the Page, and one Page
+      // subscription carries both kinds of messages and the Instant Form leads.
+      if (!row?.pageId || !row.pageAccessToken) return Response.json({ error: 'page_not_configured' }, { status: 409 })
+      if (!row.appSecret) return Response.json({ error: 'app_not_configured' }, { status: 409 })
+      let page: Record<string, unknown>
+      try {
+        page = await graphCall(`${row.pageId}?fields=id,name,instagram_business_account{id,username}`, row.pageAccessToken)
+        await graphCall(`${row.pageId}/subscribed_apps?subscribed_fields=messages,messaging_postbacks,messaging_referrals,leadgen`,
+          row.pageAccessToken, { method: 'POST' })
+      } catch (error) { return metaFailure(error) }
+      if (page.id !== row.pageId) return Response.json({ error: 'page_mismatch' }, { status: 502 })
+      const linked = page.instagram_business_account as { id?: unknown; username?: unknown } | undefined
+      const instagramId = typeof linked?.id === 'string' && numericId.test(linked.id) ? linked.id : null
+      const pageName = typeof page.name === 'string' && page.name.trim() ? page.name.trim().slice(0, 200) : `Page ${row.pageId}`
+      const username = typeof linked?.username === 'string' && /^[\w.]{1,30}$/.test(linked.username) ? `@${linked.username}` : null
+      const now = new Date().toISOString()
+      const token = encrypt(row.pageAccessToken)
+      const rows = [
+        { account_id: accountId, channel: 'messenger', external_id: row.pageId, page_id: row.pageId, label: pageName, access_token: token, updated_at: now },
+        ...(instagramId ? [{
+          account_id: accountId, channel: 'instagram', external_id: instagramId, page_id: row.pageId,
+          label: username ?? `Instagram ${instagramId}`, access_token: token, updated_at: now,
+        }] : []),
+      ]
+      const db = supabaseAdmin()
+      const { error } = await db.from('social_connections').upsert(rows, { onConflict: 'account_id,channel' })
+      if (error) {
+        if (error.code === '23505') return Response.json({ error: 'social_in_use' }, { status: 409 })
+        throw error
+      }
+      if (!instagramId) {
+        const { error: removeError } = await db.from('social_connections').delete().eq('account_id', accountId).eq('channel', 'instagram')
+        if (removeError) throw removeError
+      }
+      return Response.json({ messenger: pageName, instagram: instagramId ? username ?? instagramId : null })
     }
 
     if (body?.action === 'check') {

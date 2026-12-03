@@ -62,7 +62,17 @@ again after saving.
    this workspace's own WhatsApp numbers, Page and Instagram account are
    processed. The older `/api/meta/leads/webhook/<workspace id>` URL keeps
    working for lead forms.
-2. Click **Subscribe Page to leads**.
+2. Click **Subscribe Page to leads**. For Instagram and Messenger, click
+   **Connect Instagram & Messenger** instead: WACRM uses the saved Page token
+   to connect the Page (Messenger) and the Instagram professional account
+   linked to it, and subscribes the Page to `messages`,
+   `messaging_postbacks`, `messaging_referrals` and `leadgen`. The token needs
+   `pages_messaging`, `pages_manage_metadata`, `instagram_basic` and
+   `instagram_manage_messages`, and "Allow access to messages" must be on in
+   the Instagram app. A Page or Instagram account can belong to one workspace
+   only. Replies and AI replies go out with that workspace's own Page token.
+   The `SOCIAL_*` environment variables and the `instagram-inbox` edge
+   function remain only for the older single-workspace setup.
 3. For Instant Form conversions, save the CRM dataset ID, its Conversions API
    token and a Test Events code. WACRM adds automatic Qualified and Converted
    rules in Test mode.
