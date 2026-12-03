@@ -1,6 +1,6 @@
 # Feature documentation coverage
 
-Source baseline is main at `affd9e7`. Each group covers the listed App Router pages and API families. Paths in the first column are product routes. The mapping covers user-facing and operational entry points, including supporting API families that are not public contracts.
+Source baseline is main at `fece0c0`. Each group covers the listed App Router pages and API families. Paths in the first column are product routes. The mapping covers user-facing and operational entry points, including supporting API families that are not public contracts.
 
 | Product route or feature | API family | Documentation |
 | --- | --- | --- |

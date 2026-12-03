@@ -1,6 +1,6 @@
 # WACRM product handbook
 
-This handbook describes `-WACRM-self-repo` main at `affd9e7`. Features below have code on that revision. Availability in a running instance also depends on the applied database migrations, credentials, environment and user role.
+This handbook describes `-WACRM-self-repo` main at `fece0c0`. Features below have code on that revision. Availability in a running instance also depends on the applied database migrations, credentials, environment and user role.
 
 - [Product guide](product-guide.md) for agents, workspace admins and the platform operator.
 - [Messaging, campaigns and workflow operations](messaging-workflows.md) for inbox, broadcasts, automations and flows.

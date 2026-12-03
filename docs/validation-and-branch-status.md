@@ -1,6 +1,6 @@
 # Validation and branch status
 
-This is a code-based verification guide for main at `affd9e7`. The expected results below are checks to run in an isolated preview, using two test workspaces and provider test assets. Provider behavior, deployed settings and production availability require separate verification.
+This is a code-based verification guide for main at `fece0c0`. The expected results below are checks to run in an isolated preview, using two test workspaces and provider test assets. Provider behavior, deployed settings and production availability require separate verification.
 
 | Area                          | Preview check                                                                                                                                                                                                                                     |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,11 +16,18 @@ This is a code-based verification guide for main at `affd9e7`. The expected resu
 | Reporting and notifications   | Compare dashboard totals and Ads Performance exports against known samples. Check date and source filters, notification seen state, browser permissions and presence.                                                                             |
 | API, webhooks and MCP         | Verify scoped and revoked keys, synthetic outbound webhook delivery and signature validation, opt-in MCP writes, and test messaging through allowed scopes.                                                                                       |
 
-## Features in development branches
+## Branch status
 
-| Branch                                        | Scope visible in the branch                                                                                                                                                                                                                             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `feat/meta-connection-readiness` at `bc9a4e9` | Adds readiness information for Meta lead and conversion configuration.                                                                                                                                                                                  |
-| `fix/audit-*`                                 | Separate review branches for AI schema parity, private attachments, preview isolation, workspace integrity, dependency maintenance and provider transport. Check the target revision and applied migrations before treating these changes as available. |
+All feature and audit branches are merged into main at `fece0c0`, including `feat/meta-connection-readiness`, `feat/ai-agent-single-page` and every `fix/audit-*` branch (AI schema parity, private chat attachments, preview isolation, workspace relationship integrity, dependency patches, AI provider transport, browser CI and MCP Dependabot monitoring). There are no unmerged feature branches.
 
-Super Admin, Plans and Roles, and Billing & access are on the reviewed main revision. See [workspace administration](workspace-administration.md). Its presence in source does not establish that a deployment has the migrations or admin configuration. When development branches merge, update the relevant product or operations page and record the verified release revision.
+Being in source does not mean a deployment has these changes. Each environment also needs the matching migrations, server settings and provider configuration:
+
+| Change | Release guide |
+| --- | --- |
+| AI provider settings, qualification, webhook manager, inbound AI reply claim and generation lease | [AI settings and webhook schema](ai-webhook-schema-release.md) |
+| Private chat attachments | [Make chat attachments private](private-chat-media-release.md) |
+| Preview isolation | [Auth emails](auth-emails.md) (`WACRM_ISOLATED_PREVIEW_PROJECT_REF`, `WACRM_LIVE_SUPABASE_PROJECT_REF`) |
+| Same-workspace relationships | [Architecture and operations](architecture-and-operations.md#release-and-recover) |
+| Super Admin, Plans and Roles, Billing & access | [Workspace administration](workspace-administration.md), [auth emails](auth-emails.md) |
+
+When new development branches merge, update the relevant product or operations page and record the verified release revision here.
