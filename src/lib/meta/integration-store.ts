@@ -5,7 +5,8 @@ const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
 
 const columns = 'account_id,page_id,app_secret,verify_token,page_access_token,ads_access_token,crm_dataset_id,' +
   'crm_access_token,crm_test_code,whatsapp_business_account_id,whatsapp_dataset_id,whatsapp_access_token,' +
-  'whatsapp_test_code,live_enabled'
+  'whatsapp_test_code,live_enabled,app_id,app_name,token_type,token_expires_at,token_scopes,health_status,' +
+  'health_error,health_checked_at,whatsapp_webhook_at,social_webhook_at,leads_webhook_at'
 
 type Row = {
   account_id: string
@@ -22,6 +23,30 @@ type Row = {
   whatsapp_access_token: string | null
   whatsapp_test_code: string | null
   live_enabled: boolean
+  app_id: string | null
+  app_name: string | null
+  token_type: string | null
+  token_expires_at: string | null
+  token_scopes: string[] | null
+  health_status: 'ok' | 'warning' | 'error' | null
+  health_error: string | null
+  health_checked_at: string | null
+  whatsapp_webhook_at: string | null
+  social_webhook_at: string | null
+  leads_webhook_at: string | null
+}
+
+/** Health of the workspace's Meta access, without any secret. */
+export type MetaAppHealth = {
+  tokenType?: string
+  tokenExpiresAt?: string
+  tokenScopes: string[]
+  status?: 'ok' | 'warning' | 'error'
+  error?: string
+  checkedAt?: string
+  whatsappWebhookAt?: string
+  socialWebhookAt?: string
+  leadsWebhookAt?: string
 }
 
 /** A workspace's own Meta app, with secrets decrypted. */
@@ -40,6 +65,9 @@ export type StoredMetaIntegration = {
   whatsappAccessToken?: string
   whatsappTestCode?: string
   liveEnabled: boolean
+  appId?: string
+  appName?: string
+  health: MetaAppHealth
 }
 
 function open(value: string | null, accountId: string) {
@@ -75,6 +103,19 @@ export async function readMetaIntegration(accountId: string): Promise<StoredMeta
     whatsappAccessToken: open(data.whatsapp_access_token, accountId),
     whatsappTestCode: data.whatsapp_test_code ?? undefined,
     liveEnabled: data.live_enabled,
+    appId: data.app_id ?? undefined,
+    appName: data.app_name ?? undefined,
+    health: {
+      tokenType: data.token_type ?? undefined,
+      tokenExpiresAt: data.token_expires_at ?? undefined,
+      tokenScopes: data.token_scopes ?? [],
+      status: data.health_status ?? undefined,
+      error: data.health_error ?? undefined,
+      checkedAt: data.health_checked_at ?? undefined,
+      whatsappWebhookAt: data.whatsapp_webhook_at ?? undefined,
+      socialWebhookAt: data.social_webhook_at ?? undefined,
+      leadsWebhookAt: data.leads_webhook_at ?? undefined,
+    },
   }
 }
 

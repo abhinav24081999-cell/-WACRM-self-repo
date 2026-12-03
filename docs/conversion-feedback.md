@@ -48,7 +48,10 @@ Each client connects their own Meta app in **Settings → Conversion feedback �
 Your Meta app**. Secrets are encrypted with `ENCRYPTION_KEY` and never shown
 again after saving.
 
-1. Save the Facebook Page ID, app secret and Page access token. WACRM shows a
+1. Save the app ID and app secret (Meta for Developers → App settings →
+   Basic) and use **Check connection** to confirm them. One Meta app serves
+   one workspace; WACRM refuses an app ID another workspace already uses.
+   Then save the Facebook Page ID and Page access token. WACRM shows a
    callback URL (`/api/meta/leads/webhook/<workspace id>`) and a verify token.
    Add them as a Page webhook with the `leadgen` field in the Meta app.
 2. Click **Subscribe Page to leads**.

@@ -10,6 +10,8 @@ import { Label } from '@/components/ui/label';
 type Integration = {
   webhookUrl: string;
   verifyToken: string | null;
+  appId: string | null;
+  appName: string | null;
   pageId: string | null;
   crmDatasetId: string | null;
   crmTestCode: string | null;
@@ -20,12 +22,13 @@ type Integration = {
   saved: Record<'appSecret' | 'pageAccessToken' | 'adsAccessToken' | 'crmAccessToken' | 'whatsappAccessToken', boolean>;
 };
 
-const plainFields = ['pageId', 'crmDatasetId', 'crmTestCode', 'whatsappTestCode'] as const;
+const plainFields = ['appId', 'pageId', 'crmDatasetId', 'crmTestCode', 'whatsappTestCode'] as const;
 const secretFields = ['appSecret', 'pageAccessToken', 'adsAccessToken', 'crmAccessToken', 'whatsappAccessToken'] as const;
 type Field = (typeof plainFields)[number] | (typeof secretFields)[number];
 
-const groups: { title: 'formsTitle' | 'crmTitle' | 'whatsappTitle'; fields: Field[] }[] = [
-  { title: 'formsTitle', fields: ['pageId', 'appSecret', 'pageAccessToken', 'adsAccessToken'] },
+const groups: { title: 'appTitle' | 'formsTitle' | 'crmTitle' | 'whatsappTitle'; fields: Field[] }[] = [
+  { title: 'appTitle', fields: ['appId', 'appSecret'] },
+  { title: 'formsTitle', fields: ['pageId', 'pageAccessToken', 'adsAccessToken'] },
   { title: 'crmTitle', fields: ['crmDatasetId', 'crmAccessToken', 'crmTestCode'] },
   { title: 'whatsappTitle', fields: ['whatsappAccessToken', 'whatsappTestCode'] },
 ];
@@ -131,6 +134,11 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
         {groups.map(group => (
           <fieldset key={group.title} className="space-y-2" disabled={busy}>
             <legend className="font-medium">{t(group.title)}</legend>
+            {group.title === 'appTitle' && (
+              <p className="text-sm text-muted-foreground">
+                {integration.appName ? t('appConnected', { name: integration.appName }) : t('appHelp')}
+              </p>
+            )}
             {group.title === 'whatsappTitle' && (
               <p className="text-sm text-muted-foreground">
                 {integration.whatsappDatasetId
@@ -146,7 +154,7 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
                   <div key={field} className="min-w-0 space-y-1">
                     <Label htmlFor={`${fieldId}-${field}`}>{t(`fields.${field}`)}</Label>
                     <Input id={`${fieldId}-${field}`} type={isSecret ? 'password' : 'text'} autoComplete="off"
-                      inputMode={field === 'pageId' || field === 'crmDatasetId' ? 'numeric' : undefined}
+                      inputMode={field === 'appId' || field === 'pageId' || field === 'crmDatasetId' ? 'numeric' : undefined}
                       placeholder={saved ? t('savedSecret') : isSecret ? t('notSaved') : undefined}
                       value={values[field] ?? ''} onChange={event => setValues({ ...values, [field]: event.target.value })} />
                   </div>

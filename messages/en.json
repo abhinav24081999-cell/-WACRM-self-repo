@@ -3389,7 +3389,8 @@
       "crmAccessToken": "Conversions API token",
       "crmTestCode": "Test Events code",
       "whatsappAccessToken": "Conversions API token (optional, uses the WhatsApp token)",
-      "whatsappTestCode": "Test Events code"
+      "whatsappTestCode": "Test Events code",
+      "appId": "App ID"
     },
     "savedSecret": "Saved. Type to replace.",
     "notSaved": "Not saved",
@@ -3408,7 +3409,8 @@
     "checks": {
       "page": "Facebook Page",
       "crmDataset": "CRM dataset",
-      "whatsappDataset": "WhatsApp dataset"
+      "whatsappDataset": "WhatsApp dataset",
+      "app": "Meta app"
     },
     "invalidField": "Check {field}.",
     "errors": {
@@ -3417,8 +3419,12 @@
       "page_not_configured": "Save the Page ID and Page access token first.",
       "whatsapp_not_connected": "Connect WhatsApp in Settings first.",
       "meta_unreachable": "Meta could not be reached. Try again.",
-      "meta_dataset_missing": "Meta did not return a dataset."
+      "meta_dataset_missing": "Meta did not return a dataset.",
+      "app_in_use": "Another workspace already uses this Meta app. Each workspace needs its own app."
     },
-    "stagesHelp": "Only Qualified and Converted are sent to Meta. A converted chat lead is sent as a Purchase with its deal value. Every other stage stays in the CRM."
+    "stagesHelp": "Only Qualified and Converted are sent to Meta. A converted chat lead is sent as a Purchase with its deal value. Every other stage stays in the CRM.",
+    "appTitle": "Meta app",
+    "appHelp": "Your app's ID and secret, from App settings → Basic in Meta for Developers. Use Check connection to confirm them.",
+    "appConnected": "Connected to the Meta app {name}."
   }
 }

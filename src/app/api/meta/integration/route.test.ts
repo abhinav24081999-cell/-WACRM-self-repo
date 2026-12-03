@@ -103,3 +103,38 @@ it('reports Meta errors without saving anything', async () => {
   expect(await response.json()).toEqual({ error: 'meta_error_190', detail: 'Invalid token' })
   expect(upsert).not.toHaveBeenCalled()
 })
+
+it('saves the workspace Meta app ID and refuses an app another workspace uses', async () => {
+  expect((await PUT(json('PUT', { appId: '1234567890' }))).status).toBe(204)
+  expect(upsert.mock.calls[0][0]).toMatchObject({ app_id: '1234567890', app_name: null })
+  expect((await PUT(json('PUT', { appId: 'abc' }))).status).toBe(400)
+  upsert.mockResolvedValueOnce({ error: { code: '23505', message: 'duplicate key value violates unique constraint "meta_lead_integrations_app_idx"' } })
+  const response = await PUT(json('PUT', { appId: '1234567890' }))
+  expect(response.status).toBe(409)
+  expect(await response.json()).toEqual({ error: 'app_in_use' })
+})
+
+it('checks the app ID and secret with an app token and remembers the app name', async () => {
+  read.mockResolvedValue({ accountId: account, appId: '111', appSecret: 'app-secret-value', liveEnabled: false, health: { tokenScopes: [] } })
+  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => Response.json({ id: '111', name: 'Clinic CRM' }))
+  vi.stubGlobal('fetch', fetch)
+  const body = await (await POST(json('POST', { action: 'check' }))).json()
+  expect(body.app).toBe('ok')
+  expect(fetch.mock.calls[0][0]).toMatch(/\/111\?fields=id,name$/)
+  expect(fetch.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer 111|app-secret-value' })
+  expect(upsert.mock.calls[0][0]).toMatchObject({ account_id: account, app_name: 'Clinic CRM' })
+
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: { code: 101, message: 'Invalid client_id' } }, { status: 400 })))
+  expect((await (await POST(json('POST', { action: 'check' }))).json()).app).toBe('meta_error_101')
+  read.mockResolvedValue(null)
+  expect((await (await POST(json('POST', { action: 'check' }))).json()).app).toBe('missing')
+})
+
+it('returns the app ID and health without any secret', async () => {
+  read.mockResolvedValue({ accountId: account, appId: '111', appName: 'Clinic CRM', appSecret: 'hidden-secret', liveEnabled: false,
+    health: { tokenScopes: ['whatsapp_business_messaging'], status: 'ok', whatsappWebhookAt: '2026-12-03T10:00:00Z' } })
+  const body = await (await GET(new Request('https://crm.example/api/meta/integration'))).json()
+  expect(body).toMatchObject({ appId: '111', appName: 'Clinic CRM', saved: { appSecret: true },
+    health: { status: 'ok', tokenScopes: ['whatsapp_business_messaging'], whatsappWebhookAt: '2026-12-03T10:00:00Z' } })
+  expect(JSON.stringify(body)).not.toContain('hidden-secret')
+})

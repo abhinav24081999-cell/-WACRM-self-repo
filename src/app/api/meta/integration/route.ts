@@ -78,6 +78,9 @@ export async function GET(request: Request) {
     return Response.json({
       webhookUrl: `${new URL(request.url).origin}/api/meta/leads/webhook/${accountId}`,
       verifyToken: row?.verifyToken ?? null,
+      appId: row?.appId ?? null,
+      appName: row?.appName ?? null,
+      health: row?.health ?? { tokenScopes: [] },
       pageId: row?.pageId ?? null,
       crmDatasetId: row?.crmDatasetId ?? null,
       crmTestCode: row?.crmTestCode ?? null,
@@ -107,7 +110,7 @@ export async function PUT(request: Request) {
     const patch: Patch = {}
     // Empty strings clear plain fields. Secrets are only replaced when a new value is typed.
     for (const [key, column, pattern] of [
-      ['pageId', 'page_id', numericId], ['crmDatasetId', 'crm_dataset_id', numericId],
+      ['appId', 'app_id', numericId], ['pageId', 'page_id', numericId], ['crmDatasetId', 'crm_dataset_id', numericId],
       ['crmTestCode', 'crm_test_code', testCode], ['whatsappTestCode', 'whatsapp_test_code', testCode],
     ] as const) {
       const value = body[key]
@@ -127,6 +130,8 @@ export async function PUT(request: Request) {
       if (typeof value !== 'string' || !secret.test(value.trim())) return Response.json({ error: 'invalid_field', field: key }, { status: 400 })
       patch[column] = encrypt(value.trim())
     }
+    // A different app has a different name. The next check reads it again.
+    if ('app_id' in patch) patch.app_name = null
     if (body.liveEnabled !== undefined) {
       if (typeof body.liveEnabled !== 'boolean') return new Response(null, { status: 400 })
       patch.live_enabled = body.liveEnabled
@@ -137,8 +142,11 @@ export async function PUT(request: Request) {
     try {
       await save(accountId, patch)
     } catch (error) {
-      // The unique index on page_id: another workspace already receives this Page's leads.
-      if ((error as { code?: string }).code === '23505') return Response.json({ error: 'page_in_use' }, { status: 409 })
+      // A Page or a Meta app serves only one workspace.
+      const { code, message } = error as { code?: string; message?: string }
+      if (code === '23505') {
+        return Response.json({ error: message?.includes('app_idx') ? 'app_in_use' : 'page_in_use' }, { status: 409 })
+      }
       throw error
     }
     const saved = await readMetaIntegration(accountId)
@@ -169,6 +177,19 @@ export async function POST(request: Request) {
 
     if (body?.action === 'check') {
       const result: Record<string, string> = {}
+      // The app ID and secret are checked together: only the matching secret makes a valid app token.
+      if (!row?.appId || !row.appSecret) result.app = 'missing'
+      else {
+        try {
+          const app = await graphCall(`${row.appId}?fields=id,name`, `${row.appId}|${row.appSecret}`)
+          if (app.id !== row.appId) result.app = 'app_mismatch'
+          else {
+            result.app = 'ok'
+            const name = typeof app.name === 'string' ? app.name.slice(0, 200) : null
+            if (name !== (row.appName ?? null)) await save(accountId, { app_name: name })
+          }
+        } catch (error) { result.app = error instanceof MetaError ? error.code : 'meta_unreachable' }
+      }
       const probe = async (name: string, path: string, token?: string) => {
         if (!token) { result[name] = 'missing'; return }
         try { await graphCall(path, token); result[name] = 'ok' }

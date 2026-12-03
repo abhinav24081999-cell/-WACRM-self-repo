@@ -3389,7 +3389,8 @@
       "crmAccessToken": "Token da API de Conversões",
       "crmTestCode": "Código de eventos de teste",
       "whatsappAccessToken": "Token da API de Conversões (opcional, usa o token do WhatsApp)",
-      "whatsappTestCode": "Código de eventos de teste"
+      "whatsappTestCode": "Código de eventos de teste",
+      "appId": "ID do app"
     },
     "savedSecret": "Salvo. Digite para substituir.",
     "notSaved": "Não salvo",
@@ -3408,7 +3409,8 @@
     "checks": {
       "page": "Página do Facebook",
       "crmDataset": "Conjunto de dados CRM",
-      "whatsappDataset": "Conjunto de dados do WhatsApp"
+      "whatsappDataset": "Conjunto de dados do WhatsApp",
+      "app": "App da Meta"
     },
     "invalidField": "Verifique {field}.",
     "errors": {
@@ -3417,8 +3419,12 @@
       "page_not_configured": "Salve primeiro o ID e o token de acesso da página.",
       "whatsapp_not_connected": "Conecte primeiro o WhatsApp nas Configurações.",
       "meta_unreachable": "Não foi possível contatar a Meta. Tente novamente.",
-      "meta_dataset_missing": "A Meta não retornou um conjunto de dados."
+      "meta_dataset_missing": "A Meta não retornou um conjunto de dados.",
+      "app_in_use": "Outro espaço de trabalho já usa este app da Meta. Cada espaço precisa do seu próprio app."
     },
-    "stagesHelp": "Somente Qualificado e Convertido são enviados à Meta. Um lead de chat convertido é enviado como compra com seu valor. As outras etapas ficam no CRM."
+    "stagesHelp": "Somente Qualificado e Convertido são enviados à Meta. Um lead de chat convertido é enviado como compra com seu valor. As outras etapas ficam no CRM.",
+    "appTitle": "App da Meta",
+    "appHelp": "O ID e a chave secreta do seu app, em Configurações do app → Básico no Meta for Developers. Use Verificar conexão para confirmá-los.",
+    "appConnected": "Conectado ao app da Meta {name}."
   }
 }
