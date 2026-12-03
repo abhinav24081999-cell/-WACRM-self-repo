@@ -71,6 +71,8 @@ interface SendTextEngineArgs {
   conversationId: string
   contactId: string
   text: string
+  /** Sender credentials the caller already loaded; read here otherwise. */
+  metaCredentials?: { phoneNumberId: string; accessToken: string }
   /** Marks the persisted message row `ai_generated = true` so the inbox
    *  badges it as an AI reply. Only the auto-reply bot sets this;
    *  deterministic Flow/automation sends leave it false. */
@@ -94,19 +96,23 @@ export async function engineSendText(
 ): Promise<{ whatsapp_message_id: string }> {
   const db = supabaseAdmin()
 
-  const { data: contact, error: contactErr } = await db
-    .from('contacts')
-    .select('id, phone, wa_user_id')
-    .eq('id', args.contactId)
-    .eq('account_id', args.accountId)
-    .maybeSingle()
+  // The contact read, the conversation scope check and the credentials
+  // read are independent, so they run concurrently to save round trips.
+  const [{ data: contact, error: contactErr }, , credentials] = await Promise.all([
+    db
+      .from('contacts')
+      .select('id, phone, wa_user_id')
+      .eq('id', args.contactId)
+      .eq('account_id', args.accountId)
+      .maybeSingle(),
+    // Same for the conversation the message lands in — see
+    // conversation-scope.ts (GHSA-m4fx-g6pr-hrw8).
+    assertConversationInAccount(db, args.conversationId, args.accountId),
+    args.metaCredentials ?? loadAccountMetaCredentials(db, args.accountId),
+  ])
   if (contactErr || !contact) {
     throw new Error(t('send.contactNotFound'))
   }
-
-  // Same for the conversation the message lands in — see
-  // conversation-scope.ts (GHSA-m4fx-g6pr-hrw8).
-  await assertConversationInAccount(db, args.conversationId, args.accountId)
 
   // Phone number, or the business-scoped user ID when Meta has never
   // given us a number for this customer (issue #519).
@@ -118,10 +124,7 @@ export async function engineSendText(
   }
   const sanitized = sendTarget.target
 
-  const { phoneNumberId, accessToken } = await loadAccountMetaCredentials(
-    db,
-    args.accountId,
-  )
+  const { phoneNumberId, accessToken } = credentials
 
   const attempt = async (phone: string): Promise<string> => {
     if (args.aiGenerated) {
