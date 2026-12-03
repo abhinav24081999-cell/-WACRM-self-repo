@@ -26,6 +26,13 @@ Use distinct Google conversion action IDs for distinct milestones. Only use a
 Meta event in accordance with its actual business meaning. Negative outcomes
 stay in WACRM.
 
+Only leads that came from Meta are reported to Meta. A Meta event needs the
+Meta lead ID (Instant Form lead ID, or the ad click of a Click-to-WhatsApp,
+Instagram or Messenger chat), which only Meta's webhook can set. Google and
+website leads, manual leads, organic chats, and leads whose source an agent
+changed to a Meta source never produce a Meta event. Google leads go to Google
+only.
+
 Meta accepts a converted chat only as a `Purchase`, which needs an amount and a
 currency. Enter the **Deal value** (and optionally the **Currency**; the
 workspace default is used otherwise) on the lead. A chat lead can't be marked
