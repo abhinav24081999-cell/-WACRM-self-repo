@@ -38,7 +38,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  applyNodeChanges,
+  useNodesState,
   Background,
   BackgroundVariant,
   Controls,
@@ -52,7 +52,6 @@ import {
   type Connection,
   type Node as RfNode,
   type Edge as RfEdge,
-  type NodeChange,
   type NodeProps,
   type OnNodeDrag,
 } from '@xyflow/react';
@@ -352,7 +351,7 @@ function FlowCanvasInner() {
     return nodes;
   }, [builderNodes, entryNodeId, flashKey, autoLayoutPositions]);
 
-  const [rfNodes, setRfNodes] = useState<RfNode<NodeData>[]>(derivedRfNodes);
+  const [rfNodes, setRfNodes, handleNodesChange] = useNodesState(derivedRfNodes);
 
   useEffect(() => {
     setRfNodes(derivedRfNodes);
@@ -380,13 +379,6 @@ function FlowCanvasInner() {
 
     return rfEdges;
   }, [builderNodes]);
-
-  const handleNodesChange = useCallback(
-    (changes: NodeChange<RfNode<NodeData>>[]) => {
-      setRfNodes((nodes) => applyNodeChanges(changes, nodes));
-    },
-    []
-  );
 
   // Drag-to-position: React-Flow tracks the visual drag internally and
   // fires this once on release. We write the final coordinate back to
