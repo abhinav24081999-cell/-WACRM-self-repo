@@ -37,9 +37,9 @@ const CONFIG_COLUMNS =
 export async function loadAiConfig(
   db: SupabaseClient,
   accountId: string,
-  opts: { requireActive?: boolean } = {},
+  opts: { requireActive?: boolean; checkPlan?: boolean } = {},
 ): Promise<AiConfig | null> {
-  const { requireActive = true } = opts
+  const { requireActive = true, checkPlan = true } = opts
   const { data, error } = await db
     .from('ai_configs')
     .select(CONFIG_COLUMNS)
@@ -47,7 +47,8 @@ export async function loadAiConfig(
     .maybeSingle()
 
   if (error) throw error
-  if (!data || !(await workspaceFeatureAllowed(db, accountId, 'ai'))) return null
+  if (!data) return null
+  if (checkPlan && !(await workspaceFeatureAllowed(db, accountId, 'ai'))) return null
 
   const row = data as AiConfigRow
   // The Playground passes requireActive:false so an admin can test the

@@ -29,6 +29,12 @@ interface DispatchArgs {
    *  reply is generated. Optional so older callers keep working. */
   inboundMessageId?: string
   channel?: InboxChannel
+  /** Whether the account has an active message-level automation, when the
+   *  caller already knows. Undefined → looked up here. */
+  hasMessageAutomations?: boolean
+  /** The WhatsApp sender credentials, when the caller already loaded them
+   *  (the inbound webhook has). Undefined → read from whatsapp_config. */
+  metaCredentials?: { phoneNumberId: string; accessToken: string }
 }
 
 /**
@@ -60,6 +66,8 @@ export async function dispatchInboundToAiReply(
     configOwnerUserId,
     inboundMessageId,
     channel = 'whatsapp',
+    hasMessageAutomations,
+    metaCredentials,
   } = args
 
   try {
@@ -76,29 +84,28 @@ export async function dispatchInboundToAiReply(
     // avoid double-texting the customer. (Relationship triggers like
     // `first_inbound_message` don't count — they're not per-message
     // auto-responders.)
-    const { data: autoResponders } = await db
-      .from('automations')
-      .select('id')
-      .eq('account_id', accountId)
-      .eq('is_active', true)
-      .in('trigger_type', ['new_message_received', 'keyword_match'])
-      .limit(1)
-    if (autoResponders && autoResponders.length > 0) return
+    //
+    // These three reads are independent, so they run concurrently: each is
+    // a database round trip the customer waits through before the reply.
+    const [respondersPresent, convResult, messages] = await Promise.all([
+      hasMessageAutomations ?? accountHasMessageAutomations(db, accountId),
+      db
+        .from('conversations')
+        .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count')
+        .eq('account_id', accountId)
+        .eq('id', conversationId)
+        .maybeSingle(),
+      buildConversationContext(db, conversationId),
+    ])
+    if (respondersPresent) return
 
-    const { data: conv, error: convErr } = await db
-      .from('conversations')
-      .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count')
-      .eq('account_id', accountId)
-      .eq('id', conversationId)
-      .maybeSingle()
+    const { data: conv, error: convErr } = convResult
     if (convErr || !conv) return
     if (conv.assigned_agent_id) return // a human owns this thread
     if (conv.ai_autoreply_disabled) return // handed off / turned off here
     // Cheap early-out; the authoritative cap check is the atomic claim
     // below (this read can race a concurrent inbound).
     if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return
-
-    const messages = await buildConversationContext(db, conversationId)
     if (messages.length === 0) return
 
     // Account-wide throttle on the shared BYO key. The per-conversation
@@ -134,17 +141,15 @@ export async function dispatchInboundToAiReply(
     // 25 s or when our reply lands, whichever is first, so there's
     // nothing to undo on the handoff / no-text path. Strictly
     // best-effort: a failed indicator must never cost us the reply.
-    if (inboundMessageId && channel === 'whatsapp') {
-      await showTypingIndicator(db, accountId, inboundMessageId)
-    }
-
-    // Ground the reply in the account's knowledge base (best-effort).
-    const knowledge = await retrieveKnowledge(
-      db,
-      accountId,
-      config,
-      latestUserMessage(messages),
-    )
+    //
+    // Ground the reply in the account's knowledge base (best-effort) while
+    // the indicator request is in flight — neither depends on the other.
+    const [knowledge] = await Promise.all([
+      retrieveKnowledge(db, accountId, config, latestUserMessage(messages)),
+      inboundMessageId && channel === 'whatsapp'
+        ? showTypingIndicator(db, accountId, inboundMessageId, metaCredentials)
+        : undefined,
+    ])
 
     const systemPrompt = buildSystemPrompt({
       userPrompt: config.systemPrompt,
@@ -174,7 +179,9 @@ export async function dispatchInboundToAiReply(
       usage,
     })
 
-    const current = await loadAiConfig(db, accountId)
+    // The plan was checked before generating; this re-read only catches
+    // settings an admin changed while the model was writing.
+    const current = await loadAiConfig(db, accountId, { checkPlan: false })
     if (!current?.autoReplyEnabled || !(current.autoReplyChannels ?? ['whatsapp']).includes(channel) ||
         current.provider !== config.provider ||
         current.baseUrl !== config.baseUrl || current.apiKey !== config.apiKey ||
@@ -249,6 +256,7 @@ export async function dispatchInboundToAiReply(
       contactId,
       text,
       aiGenerated: true,
+      metaCredentials,
     })
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
@@ -264,12 +272,11 @@ async function showTypingIndicator(
   db: ReturnType<typeof supabaseAdmin>,
   accountId: string,
   inboundMessageId: string,
+  credentials?: { phoneNumberId: string; accessToken: string },
 ): Promise<void> {
   try {
-    const { phoneNumberId, accessToken } = await loadAccountMetaCredentials(
-      db,
-      accountId,
-    )
+    const { phoneNumberId, accessToken } =
+      credentials ?? (await loadAccountMetaCredentials(db, accountId))
     await sendTypingIndicator({
       phoneNumberId,
       accessToken,
@@ -278,4 +285,18 @@ async function showTypingIndicator(
   } catch (err) {
     console.warn('[ai auto-reply] typing indicator failed (continuing):', err)
   }
+}
+
+async function accountHasMessageAutomations(
+  db: ReturnType<typeof supabaseAdmin>,
+  accountId: string,
+): Promise<boolean> {
+  const { data } = await db
+    .from('automations')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('is_active', true)
+    .in('trigger_type', ['new_message_received', 'keyword_match'])
+    .limit(1)
+  return !!data && data.length > 0
 }

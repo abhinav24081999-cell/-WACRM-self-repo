@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { workspaceFeatureAllowed } from '@/lib/auth/workspace-entitlements'
 import type {
   Automation,
@@ -70,6 +71,29 @@ export interface DispatchInput {
  * All errors are caught and logged; per-automation failures are
  * recorded into automation_logs with status='failed'.
  */
+/**
+ * The trigger types of an account's active automations, in one query.
+ * The inbound webhook uses it to skip dispatching trigger types nobody
+ * listens to: each skipped dispatch saves several sequential database
+ * round trips on the path to the customer's reply. Returns null when the
+ * lookup fails, so the caller can fall back to dispatching every trigger.
+ */
+export async function loadActiveAutomationTriggers(
+  db: SupabaseClient,
+  accountId: string,
+): Promise<Set<string> | null> {
+  const { data, error } = await db
+    .from('automations')
+    .select('trigger_type')
+    .eq('account_id', accountId)
+    .eq('is_active', true)
+  if (error) {
+    console.error('[automations] active trigger lookup failed:', error)
+    return null
+  }
+  return new Set((data ?? []).map((row: { trigger_type: string }) => row.trigger_type))
+}
+
 export async function runAutomationsForTrigger(input: DispatchInput): Promise<void> {
   try {
     const db = supabaseAdmin()

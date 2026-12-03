@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 const h = vi.hoisted(() => ({
   runAutomationsForTrigger: vi.fn(),
   resumeAwaitingReply: vi.fn(),
+  loadActiveAutomationTriggers: vi.fn(),
   dispatchInboundToFlows: vi.fn(),
   dispatchInboundToAiReply: vi.fn(),
   dispatchWebhookEvent: vi.fn(),
@@ -266,6 +267,7 @@ vi.mock('@/lib/whatsapp/template-webhook', () => ({
 vi.mock('@/lib/automations/engine', () => ({
   runAutomationsForTrigger: h.runAutomationsForTrigger,
   resumeAwaitingReply: h.resumeAwaitingReply,
+  loadActiveAutomationTriggers: h.loadActiveAutomationTriggers,
 }))
 vi.mock('@/lib/flows/engine', () => ({
   dispatchInboundToFlows: h.dispatchInboundToFlows,
@@ -377,6 +379,8 @@ beforeEach(() => {
   h.state.afterCallbacks = []
   h.state.automationStarted = 0
   h.state.automationCompleted = 0
+  // null = lookup unavailable, so every trigger type is dispatched.
+  h.loadActiveAutomationTriggers.mockResolvedValue(null)
   h.state.mirrorInboundMedia = true
   h.state.storageUploads = []
   h.state.storageUploadError = null
@@ -756,6 +760,31 @@ describe('inbound webhook: after() awaits automations (#368)', () => {
     // If the dispatches were fire-and-forget, completed would still be 0
     // here — the callback would have resolved before the timers fired.
     expect(h.state.automationCompleted).toBe(3)
+  })
+
+  it('skips trigger types the account has no active automation for', async () => {
+    h.loadActiveAutomationTriggers.mockResolvedValue(new Set(['keyword_match']))
+
+    await runWebhook()
+
+    const dispatched = h.runAutomationsForTrigger.mock.calls.map(
+      (call) => (call[0] as { triggerType: string }).triggerType,
+    )
+    expect(dispatched).toEqual(['keyword_match'])
+    expect(h.dispatchInboundToAiReply).toHaveBeenCalledWith(
+      expect.objectContaining({ hasMessageAutomations: true }),
+    )
+  })
+
+  it('tells the AI responder when no message automation exists', async () => {
+    h.loadActiveAutomationTriggers.mockResolvedValue(new Set())
+
+    await runWebhook()
+
+    expect(h.runAutomationsForTrigger).not.toHaveBeenCalled()
+    expect(h.dispatchInboundToAiReply).toHaveBeenCalledWith(
+      expect.objectContaining({ hasMessageAutomations: false }),
+    )
   })
 })
 

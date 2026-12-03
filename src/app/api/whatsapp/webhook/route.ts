@@ -19,7 +19,11 @@ import {
   verifyTokenMatches,
 } from '@/lib/whatsapp/webhook-signature'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
-import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
+import {
+  loadActiveAutomationTriggers,
+  resumeAwaitingReply,
+  runAutomationsForTrigger,
+} from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
@@ -452,6 +456,7 @@ async function processWebhook(body: WebhookDelivery, followUps?: (() => Promise<
           config.mirror_inbound_media !== false,
           followUps,
           config.waba_id ?? entry.id,
+          phoneNumberId,
         )
       }
     }
@@ -641,6 +646,9 @@ async function processMessage(
   mirrorMedia: boolean,
   followUps?: (() => Promise<void>)[],
   whatsappBusinessAccountId?: string,
+  // The receiving number, so replies can reuse the credentials already
+  // loaded for this delivery instead of reading whatsapp_config again.
+  whatsappPhoneNumberId?: string,
 ) {
   // Phone number OR business-scoped user ID — Meta sends only the
   // latter for a sender who has adopted a WhatsApp username (#519).
@@ -833,41 +841,27 @@ async function processMessage(
   await finishInbound()
 
   async function finishInbound() {
-    const isFirstInboundMessage = await claimFirstInboundMessage(
-      supabaseAdmin(),
-      conversation,
-      receivedAt
-    )
-
-    // Update conversation. The unread bump is done DB-side (migration 037's
-    // bump_conversation_on_inbound) rather than as a read-modify-write of the
-    // snapshot loaded above: two inbound messages for the same conversation
-    // can process concurrently, and computing `snapshot + 1` in the app let
-    // both reads see the same value and write the same increment, losing one
-    // (issue #369). The RPC increments in a single UPDATE and refreshes the
-    // last-message summary in the same statement.
-    const { error: convError } = await supabaseAdmin().rpc(
-      'bump_conversation_on_inbound',
-      {
-        p_conversation_id: conversation.id,
-        p_last_message_text: contentText || `[${message.type}]`,
-      }
-    )
-
-    if (convError) {
-      console.error('Error updating conversation:', convError)
-    }
-
-    // A customer writing again re-opens the thread (issue #409). Kept as a
-    // separate conditional statement rather than a `status` field on the
-    // update above so the write can be gated on the row's CURRENT status in
-    // SQL — see the helper for why that matters.
-    await reopenClosedConversation(supabaseAdmin(), conversation)
-
-    // If this contact was a recent broadcast recipient, flag the reply
-    // so the broadcast's `replied_count` advances (via the aggregate
-    // trigger installed in migration 003).
-    await flagBroadcastReplyIfAny(accountId, contactRecord.id)
+    // The bookkeeping writes below touch different columns (or different
+    // tables) and none reads another's result, so they run concurrently:
+    // each is a database round trip, and running them in sequence made the
+    // customer wait for every one before the flow, automation and AI steps
+    // could start. Row locks still serialize the conversation updates.
+    const [isFirstInboundMessage, , , , activeTriggerTypes] = await Promise.all([
+      claimFirstInboundMessage(supabaseAdmin(), conversation, receivedAt),
+      bumpConversation(),
+      // A customer writing again re-opens the thread (issue #409). Kept as a
+      // separate conditional statement rather than a `status` field on the
+      // bump so the write can be gated on the row's CURRENT status in SQL —
+      // see the helper for why that matters.
+      reopenClosedConversation(supabaseAdmin(), conversation),
+      // If this contact was a recent broadcast recipient, flag the reply
+      // so the broadcast's `replied_count` advances (via the aggregate
+      // trigger installed in migration 003).
+      flagBroadcastReplyIfAny(accountId, contactRecord.id),
+      // Which message-level automation triggers this account actually
+      // uses, read once here instead of once per trigger type below.
+      loadActiveAutomationTriggers(supabaseAdmin(), accountId),
+    ])
 
     // ============================================================
     // Flow runner dispatch.
@@ -888,6 +882,26 @@ async function processMessage(
     // no active flows take the runner's early-exit "no_match" path
     // basically for free (one indexed SELECT for the active run).
     // ============================================================
+    // Update conversation. The unread bump is done DB-side (migration 037's
+    // bump_conversation_on_inbound) rather than as a read-modify-write of the
+    // snapshot loaded above: two inbound messages for the same conversation
+    // can process concurrently, and computing `snapshot + 1` in the app let
+    // both reads see the same value and write the same increment, losing one
+    // (issue #369). The RPC increments in a single UPDATE and refreshes the
+    // last-message summary in the same statement.
+    async function bumpConversation() {
+      const { error: convError } = await supabaseAdmin().rpc(
+        'bump_conversation_on_inbound',
+        {
+          p_conversation_id: conversation.id,
+          p_last_message_text: contentText || `[${message.type}]`,
+        }
+      )
+      if (convError) {
+        console.error('Error updating conversation:', convError)
+      }
+    }
+
     const flowResult = await dispatchInboundToFlows({
       accountId,
       userId: configOwnerUserId,
@@ -974,6 +988,8 @@ async function processMessage(
     // and never throws; the `.catch` is belt-and-braces so one trigger
     // type's failure can't skip the rest of the loop.
     for (const triggerType of automationTriggers) {
+      // null = the lookup failed; dispatch everything as before.
+      if (activeTriggerTypes && !activeTriggerTypes.has(triggerType)) continue
       await runAutomationsForTrigger({
         accountId,
         triggerType,
@@ -1002,6 +1018,13 @@ async function processMessage(
         // Lets the bot show "typing…" (and mark the message read) while
         // the reply is generated.
         inboundMessageId: message.id,
+        // Already known here, so the AI path needn't look them up again.
+        hasMessageAutomations: activeTriggerTypes
+          ? activeTriggerTypes.has('new_message_received') || activeTriggerTypes.has('keyword_match')
+          : undefined,
+        metaCredentials: whatsappPhoneNumberId
+          ? { phoneNumberId: whatsappPhoneNumberId, accessToken }
+          : undefined,
       })
     }
 
