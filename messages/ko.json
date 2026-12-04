@@ -372,7 +372,29 @@
         "delivery": "전송 오류",
         "value": "금액 없음"
       },
-      "metaOnlyHint": "유효 리드와 전환됨 단계만 Meta로 전송됩니다. 다른 단계는 CRM에만 남습니다."
+      "metaOnlyHint": "유효 리드와 전환됨 단계만 Meta로 전송됩니다. 다른 단계는 CRM에만 남습니다.",
+      "retry": "재시도",
+      "retryHint": "실패한 이벤트를 Meta에 다시 보냅니다. 같은 이벤트를 다시 보내므로 Meta가 두 번 집계하지 않습니다.",
+      "retried": "다시 보냈습니다. 상태에 Meta의 응답이 표시됩니다.",
+      "requeued": "다시 대기열에 넣었습니다. 다음 전송 때 보냅니다.",
+      "retryError": "이 이벤트를 재시도하지 못했습니다",
+      "attemptedAt": "마지막 시도 {date}",
+      "noCapi": "이 채팅에는 아직 Meta 전환 이벤트가 없습니다. Meta 광고에서 온 적격 및 전환 리드만 전송됩니다.",
+      "latestEvent": "최근 이벤트",
+      "statusLabel": "상태",
+      "lastAttempt": "마지막 시도",
+      "error": "오류",
+      "viewLogs": "로그 보기",
+      "eventHistory": "이벤트 기록",
+      "iconHint": {
+        "accepted": "Meta가 이 이벤트를 수락했습니다.",
+        "pending": "전송 대기 중이거나 지금 Meta로 보내는 중입니다.",
+        "failed": "Meta가 이 이벤트를 수락하지 않았습니다. 관리자가 재시도할 수 있습니다.",
+        "needs_review": "전송을 확인할 수 없습니다. 재시도하기 전에 Conversion feedback에서 확인하세요.",
+        "tested": "Meta가 테스트 이벤트로 받았습니다.",
+        "skipped": "Meta로 보내지 않았습니다.",
+        "not_sent": "Meta로 보내지 않았습니다."
+      }
     },
     "conversationList": {
       "channelFilter": "채널",
@@ -570,7 +592,9 @@
       "removeTag": "{tag} 태그 제거",
       "tagUpdateFailed": "연락처 태그를 업데이트하지 못했습니다.",
       "noDeals": "딜 없음",
-      "addNotePlaceholder": "메모 추가..."
+      "addNotePlaceholder": "메모 추가...",
+      "detailsTab": "상세",
+      "capiTab": "CAPI 이벤트"
     },
     "aiBanner": {
       "pausedTitle": "이 대화에서 AI 어시스턴트가 일시 중지됨",

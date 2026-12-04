@@ -372,7 +372,29 @@
         "delivery": "Erro de envio",
         "value": "Valor ausente"
       },
-      "metaOnlyHint": "Somente Qualificado e Convertido são enviados à Meta. As outras etapas ficam no CRM."
+      "metaOnlyHint": "Somente Qualificado e Convertido são enviados à Meta. As outras etapas ficam no CRM.",
+      "retry": "Tentar novamente",
+      "retryHint": "Envia este evento com falha para a Meta outra vez. O mesmo evento é reenviado, então a Meta nunca o conta duas vezes.",
+      "retried": "Enviado novamente. O status mostra a resposta da Meta.",
+      "requeued": "Na fila novamente. Sai no próximo envio.",
+      "retryError": "Não foi possível tentar novamente este evento",
+      "attemptedAt": "Última tentativa {date}",
+      "noCapi": "Ainda não há eventos de conversão da Meta para este chat. Só leads Qualificados e Convertidos de anúncios da Meta são enviados.",
+      "latestEvent": "Último evento",
+      "statusLabel": "Status",
+      "lastAttempt": "Última tentativa",
+      "error": "Erro",
+      "viewLogs": "Ver registros",
+      "eventHistory": "Histórico de eventos",
+      "iconHint": {
+        "accepted": "A Meta aceitou este evento.",
+        "pending": "Aguardando envio, ou sendo enviado à Meta agora.",
+        "failed": "A Meta não aceitou este evento. Um administrador pode tentar novamente.",
+        "needs_review": "Não foi possível confirmar o envio. Verifique em Conversion feedback antes de tentar novamente.",
+        "tested": "A Meta recebeu como evento de teste.",
+        "skipped": "Não enviado à Meta.",
+        "not_sent": "Não enviado à Meta."
+      }
     },
     "conversationList": {
       "channelFilter": "Canal",
@@ -570,7 +592,9 @@
       "removeTag": "Remover {tag}",
       "tagUpdateFailed": "Não foi possível atualizar as tags do contato.",
       "noDeals": "Sem negócios",
-      "addNotePlaceholder": "Adicionar uma nota..."
+      "addNotePlaceholder": "Adicionar uma nota...",
+      "detailsTab": "Detalhes",
+      "capiTab": "Eventos CAPI"
     },
     "aiBanner": {
       "pausedTitle": "O assistente de IA está pausado aqui",

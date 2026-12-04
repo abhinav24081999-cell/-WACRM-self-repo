@@ -10,12 +10,15 @@ export type CapiStage = "new" | "qualified" | "converted";
 export type MetaStage = "qualified" | "converted";
 const stageRank: Record<MetaStage, number> = { qualified: 1, converted: 2 };
 export type CapiIssue = "credentials" | "identifiers" | "value" | "uncertain" | "delivery";
-export type CapiLabel = { status: CapiStatus; test: boolean; stage?: MetaStage; issue?: CapiIssue };
+/** `id` is the stored event, for workspace admins, so they can retry a failed one. */
+export type CapiLabel = { status: CapiStatus; test: boolean; stage?: MetaStage; issue?: CapiIssue; id?: string };
 export type CapiEventLabel = CapiLabel & {
   stage: MetaStage;
   eventName: string;
   occurredAt: string;
   sentAt: string | null;
+  /** When the last delivery attempt was made, whatever its outcome. */
+  attemptedAt: string | null;
   attempts: number;
   /** The provider's reason code, for workspace admins. */
   reason?: string;
@@ -39,6 +42,7 @@ export type StoredCapiEvent = {
   state: Exclude<CapiStatus, "not_sent">;
   event_time: string;
   sent_at: string | null;
+  attempted_at: string | null;
   attempts: number;
   reason: string | null;
 };
@@ -112,18 +116,21 @@ export function inboxCapiLabel(lead: InboxMetaLead, rule: InboxMetaRule | undefi
     ? { status: "not_sent", test: rule!.stages[unsent]!.test_mode, stage: unsent }
     : newest && {
       status: newest.state, test: newest.test_mode || newest.state === "tested", stage: newest.stage,
+      ...(showDiagnostics && { id: newest.id }),
       ...(issueFor(newest) && { issue: issueFor(newest) }),
     };
   if (!latest) return undefined;
   return {
     latest,
     events: events.map(event => ({
+      ...(showDiagnostics && { id: event.id }),
       status: event.state,
       test: event.test_mode || event.state === "tested",
       stage: event.stage,
       eventName: event.destination,
       occurredAt: event.event_time,
       sentAt: event.sent_at,
+      attemptedAt: event.attempted_at,
       attempts: event.attempts,
       ...(issueFor(event) && { issue: issueFor(event) }),
       ...(showDiagnostics && event.reason && { reason: event.reason }),

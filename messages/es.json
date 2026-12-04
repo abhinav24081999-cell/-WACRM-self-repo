@@ -372,7 +372,29 @@
         "delivery": "Error de envío",
         "value": "Falta el valor"
       },
-      "metaOnlyHint": "Solo se envían a Meta las etapas Calificado y Convertido. Las demás se quedan en el CRM."
+      "metaOnlyHint": "Solo se envían a Meta las etapas Calificado y Convertido. Las demás se quedan en el CRM.",
+      "retry": "Reintentar",
+      "retryHint": "Vuelve a enviar este evento fallido a Meta. Se reenvía el mismo evento, así Meta nunca lo cuenta dos veces.",
+      "retried": "Enviado de nuevo. El estado muestra la respuesta de Meta.",
+      "requeued": "En cola de nuevo. Se envía en el próximo envío.",
+      "retryError": "No se pudo reintentar este evento",
+      "attemptedAt": "Último intento {date}",
+      "noCapi": "Aún no hay eventos de conversión de Meta para este chat. Solo se envían los leads Calificados y Convertidos de anuncios de Meta.",
+      "latestEvent": "Último evento",
+      "statusLabel": "Estado",
+      "lastAttempt": "Último intento",
+      "error": "Error",
+      "viewLogs": "Ver registros",
+      "eventHistory": "Historial de eventos",
+      "iconHint": {
+        "accepted": "Meta aceptó este evento.",
+        "pending": "Esperando envío, o enviándose a Meta ahora.",
+        "failed": "Meta no aceptó este evento. Un administrador puede reintentarlo.",
+        "needs_review": "No se pudo confirmar el envío. Revísalo en Conversion feedback antes de reintentar.",
+        "tested": "Meta lo recibió como evento de prueba.",
+        "skipped": "No enviado a Meta.",
+        "not_sent": "No enviado a Meta."
+      }
     },
     "conversationList": {
       "channelFilter": "Canal",
@@ -570,7 +592,9 @@
       "removeTag": "Quitar {tag}",
       "tagUpdateFailed": "No se pudieron actualizar las etiquetas del contacto.",
       "noDeals": "Sin negocios",
-      "addNotePlaceholder": "Agregar una nota..."
+      "addNotePlaceholder": "Agregar una nota...",
+      "detailsTab": "Detalles",
+      "capiTab": "Eventos CAPI"
     },
     "aiBanner": {
       "pausedTitle": "El asistente de IA está en pausa aquí",

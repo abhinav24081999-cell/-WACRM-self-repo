@@ -62,6 +62,22 @@ it("serves the authorized thread only and returns a scoped summary without provi
   expect(JSON.stringify(body)).not.toMatch(/private-id|private-click|meta_error_190/);
 });
 
+it("gives admins the event ID and last attempt, so they can retry a failed event", async () => {
+  account.mockResolvedValue({ accountId: "workspace", role: "admin", supabase: { from: () => ({select: conversations}) } });
+  conversations.mockReturnValue(query([{id, contact_id: "contact", channel: "whatsapp", contact: {contact_tags: []}}]));
+  leads.mockReturnValue(query([{
+    contact_id: "contact", source: "whatsapp", meta_event_key: "whatsapp:click:click", status: "qualified",
+    attribution: null, lead_status_history: [],
+    conversion_feedback_events: [{
+      id: "event-id", state: "failed", stage: "qualified", source: "whatsapp", test_mode: false, reason: "meta_error_100",
+      event_time: "2026-11-23T11:00:00Z", sent_at: null, attempted_at: "2026-11-23T11:05:00Z", attempts: 1, destination: "QualifiedLead",
+    }],
+  }]));
+  const body = await (await POST(request([id]))).json();
+  expect(body[id].capi.latest).toMatchObject({status: "failed", id: "event-id"});
+  expect(body[id].capi.events[0]).toMatchObject({id: "event-id", attemptedAt: "2026-11-23T11:05:00Z", reason: "meta_error_100"});
+});
+
 it("never reads the outbox for unauthorized IDs or sessions", async () => {
   conversations.mockReturnValue(query([]));
   expect(await (await POST(request([foreign]))).json()).toEqual({});

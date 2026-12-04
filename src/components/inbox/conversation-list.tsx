@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ConversationLabels } from "@/components/inbox/conversation-labels";
+import { CAPI_STATUS_CHANGED, ConversationLabels } from "@/components/inbox/conversation-labels";
 import { CONTACT_TAGS_CHANGED } from "@/lib/contacts/tag-api";
 import { INBOX_LABEL_BATCH, type InboxLabels } from "@/lib/inbox/labels";
 
@@ -83,7 +83,11 @@ export function ConversationList({
   useEffect(() => {
     const onTagsChanged = () => setTagRevision(value => value + 1);
     window.addEventListener(CONTACT_TAGS_CHANGED, onTagsChanged);
-    return () => window.removeEventListener(CONTACT_TAGS_CHANGED, onTagsChanged);
+    window.addEventListener(CAPI_STATUS_CHANGED, onTagsChanged);
+    return () => {
+      window.removeEventListener(CONTACT_TAGS_CHANGED, onTagsChanged);
+      window.removeEventListener(CAPI_STATUS_CHANGED, onTagsChanged);
+    };
   }, []);
 
   useEffect(() => {

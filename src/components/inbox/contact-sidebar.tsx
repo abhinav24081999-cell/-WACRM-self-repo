@@ -17,6 +17,8 @@ import {
   StickyNote,
   Plus,
   X,
+  ListTree,
+  Infinity as MetaMark,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,6 +32,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CapiEventsPanel } from "@/components/inbox/capi-events-panel";
 import { format } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
@@ -38,9 +42,10 @@ import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
 
 interface ContactSidebarProps {
   contact: Contact | null;
+  conversationId?: string;
 }
 
-export function ContactSidebar({ contact }: ContactSidebarProps) {
+export function ContactSidebar({ contact, conversationId }: ContactSidebarProps) {
   const tSidebar = useTranslations("Inbox.sidebar");
   const dateLocale = getDateLocale(useLocale());
   const tThread = useTranslations("Inbox.messageThread");
@@ -173,8 +178,22 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
   const initials = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="flex h-full w-70 flex-col border-l border-border bg-card">
-      <ScrollArea className="flex-1">
+    <Tabs defaultValue="details" className="flex h-full w-70 flex-col gap-0 border-l border-border bg-card">
+      {conversationId && canManageContactTags && (
+        <TabsList variant="line" className="w-full shrink-0 border-b border-border px-2">
+          <TabsTrigger value="details"><ListTree aria-hidden="true" />{tSidebar("detailsTab")}</TabsTrigger>
+          <TabsTrigger value="capi"><MetaMark aria-hidden="true" />{tSidebar("capiTab")}</TabsTrigger>
+        </TabsList>
+      )}
+      {conversationId && canManageContactTags && (
+        <TabsContent value="capi" className="min-h-0">
+          <ScrollArea className="h-full">
+            <div className="p-4"><CapiEventsPanel conversationId={conversationId} /></div>
+          </ScrollArea>
+        </TabsContent>
+      )}
+      <TabsContent value="details" className="min-h-0">
+      <ScrollArea className="h-full">
         <div className="p-4">
           {/* Contact Info */}
           <div className="flex flex-col items-center text-center">
@@ -399,6 +418,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           </div>
         </div>
       </ScrollArea>
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }

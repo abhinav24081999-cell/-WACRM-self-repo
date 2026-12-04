@@ -143,9 +143,31 @@ Messenger chats also become leads for it.
 
 ## Meta status on each lead
 
-Every Meta lead shows a Meta status label in the inbox, the contacts list and
-the contact's lead list, like the other inbox labels. It names the stage and
-its state, for example *Qualified: Pending* or *Converted: Accepted*. When a
+Every Meta lead shows a Meta status label in the contacts list and the
+contact's lead list. It names the stage and its state, for example
+*Qualified: Pending* or *Converted: Accepted*.
+
+In the inbox list the label is a small icon next to the contact's tags, with
+its meaning on hover and the full details on click:
+
+| Icon | Meaning |
+| --- | --- |
+| Green Meta mark | Meta accepted the event |
+| Red alert, with **Retry** for admins | Meta did not accept it |
+| Yellow clock | Waiting, or being sent now |
+| Grey minus | Not sent (no event queued, or skipped) |
+| Amber warning | Delivery could not be confirmed (*Needs review*) |
+
+The inbox's right panel has a **CAPI Events** tab (agents and up) with the
+latest event, its status, the last delivery attempt, the failure reason,
+**Retry** and **View logs** (admins), and every event of the lead.
+
+**Retry** only requeues an event Meta answered with a definite failure. It
+resends the same stored event and runs delivery at once, and the label then
+shows Meta's answer. A second click on the same event is refused, and an event
+whose delivery could not be confirmed is never retried from the inbox, so Meta
+never counts a conversion twice. The event's `attempted_at` records each
+delivery attempt. When a
 lead is marked Qualified or Converted, by an agent or by AI, the event is sent
 right away and the label refreshes until Meta answers. A failed delivery shows
 the reason on the label, for example *Qualified: Failed · Meta connection*.

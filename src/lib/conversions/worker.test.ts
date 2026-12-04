@@ -57,7 +57,7 @@ it('checks the cron secret and scopes claims to test events in the configured wo
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ events_received: 1, fbtrace_id: 'trace' })))
   expect(await (await call()).json()).toMatchObject({ processed: 1, tested: 1, accepted: 0 })
   expect(claim).toHaveBeenCalledWith('claim_conversion_feedback', { p_account_id: 'test-workspace', p_allow_live: false })
-  expect(update).toHaveBeenCalledWith({ state: 'tested', reason: null, response_id: 'trace', sent_at: now, lease_until: null },
+  expect(update).toHaveBeenCalledWith({ state: 'tested', reason: null, response_id: 'trace', sent_at: now, lease_until: null, attempted_at: now },
     { id: row.id, state: 'sending', attempts: 1, account_id: 'test-workspace' })
 })
 
