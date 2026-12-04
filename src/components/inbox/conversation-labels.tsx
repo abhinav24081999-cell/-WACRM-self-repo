@@ -59,6 +59,7 @@ export function ConversationLabels({ tags, capi }: { tags: InboxTag[]; capi?: In
 export function MetaStatusBadge({ capi }: { capi: NonNullable<InboxLabels[string]["capi"]> }) {
   const t = useTranslations("Inbox.conversationLabels");
   const sources = useTranslations("Contacts.leads.sources");
+  const stages = useTranslations("Contacts.leads.statuses");
   const format = useFormatter();
   const state = capi.latest.status;
   const status = state === "sending" || state === "retrying" ? "pending"
@@ -71,16 +72,21 @@ export function MetaStatusBadge({ capi }: { capi: NonNullable<InboxLabels[string
     return event.test && event.status !== "tested" ? t("testStatus", { status: label }) : label;
   }
 
-  const label = labelFor({ ...capi.latest, status });
+  const statusLabel = labelFor({ ...capi.latest, status });
+  const stageLabel = capi.latest.stage ? t("stageStatus", { stage: stages(capi.latest.stage), status: statusLabel }) : statusLabel;
+  // A delivery problem is written on the label itself, not only in the details.
+  const issue = capi.latest.issue && ["failed", "retrying", "needs_review", "skipped"].includes(state)
+    ? t(`issueShort.${capi.latest.issue}`) : undefined;
+  const label = issue ? `${stageLabel} · ${issue}` : stageLabel;
 
   return (
     <Popover>
       <PopoverTrigger aria-label={t("viewCapi", { status: label })}
         onClick={event => event.stopPropagation()}
-        className={cn(focusRing, "inline-flex min-h-7 max-w-full shrink-0 items-center")}>
-        <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium leading-tight", color)}>
+        className={cn(focusRing, "inline-flex min-h-7 min-w-0 max-w-full items-center")}>
+        <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium leading-tight", color)}>
           <Icon aria-hidden="true" className={cn("size-3 shrink-0", status === "not_sent" && "fill-current")} />
-          {label}
+          <span className="truncate">{label}</span>
         </span>
       </PopoverTrigger>
       <PopoverContent align="end" onClick={event => event.stopPropagation()}
@@ -92,16 +98,17 @@ export function MetaStatusBadge({ capi }: { capi: NonNullable<InboxLabels[string
         {capi.events.length > 0 && (
           <ul className="divide-y divide-border">
             {capi.events.map((event) => (
-              <li key={`${event.stage}-${event.test}`} className="space-y-1 py-2 text-xs">
+              <li key={`${event.stage}-${event.test}-${event.occurredAt}`} className="space-y-1 py-2 text-xs">
                 <div className="flex items-start justify-between gap-2">
-                  <strong className="min-w-0 break-words">{event.eventName}</strong>
+                  <strong className="min-w-0 break-words">{stages(event.stage)} · {event.eventName}</strong>
                   <span className="shrink-0 text-muted-foreground">{labelFor(event)}</span>
                 </div>
                 <p className="text-muted-foreground">
                   {format.dateTime(new Date(event.occurredAt), "short")} · {t("attempts", { count: event.attempts })}
                 </p>
                 {event.sentAt && <p className="text-muted-foreground">{t("sentAt", { date: format.dateTime(new Date(event.sentAt), "short") })}</p>}
-                {event.issue && <p className="text-muted-foreground">{t(`issue.${event.issue}`)}</p>}
+                {event.issue && <p className="text-destructive">{t(`issue.${event.issue}`)}</p>}
+                {event.reason && <p className="break-all font-mono text-muted-foreground">{t("reasonCode", { reason: event.reason })}</p>}
               </li>
             ))}
           </ul>

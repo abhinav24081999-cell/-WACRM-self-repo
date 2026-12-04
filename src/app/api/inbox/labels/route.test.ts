@@ -1,14 +1,17 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const { account, admin, conversations, leads } = vi.hoisted(() => ({
-  account: vi.fn(), admin: vi.fn(), conversations: vi.fn(), leads: vi.fn(),
+const { account, admin, conversations, leads, after, drain } = vi.hoisted(() => ({
+  account: vi.fn(), admin: vi.fn(), conversations: vi.fn(), leads: vi.fn(), after: vi.fn(), drain: vi.fn(),
 }));
+vi.mock("next/server", () => ({ after }));
+vi.mock("@/lib/conversions/worker", () => ({ drainConversionQueue: drain }));
 vi.mock("@/lib/auth/account", () => ({
   getCurrentAccount: account,
   toErrorResponse: () => new Response(null, { status: 401 }),
 }));
 vi.mock("@/lib/flows/admin-client", () => ({ supabaseAdmin: admin }));
 
+import { __resetRateLimitForTests } from "@/lib/rate-limit";
 import { POST } from "./route";
 
 const id = "00000000-0000-0000-0000-000000000001";
@@ -29,6 +32,7 @@ function query(data: object[]) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  __resetRateLimitForTests();
   account.mockResolvedValue({ accountId: "workspace", role: "agent", supabase: { from: () => ({select: conversations}) } });
   admin.mockReturnValue({from: () => ({select: leads})});
   vi.stubEnv("CONVERSION_FEEDBACK_WORKSPACE_ID", "unused");
@@ -90,4 +94,29 @@ it("shows a saved Meta Instant Form conversion for a contact within the authoriz
   expect(outbox.in).toHaveBeenCalledWith("source", ["whatsapp", "instagram_dm", "messenger", "meta_instant_form"]);
   expect(Object.keys(body)).toEqual([id]);
   expect(body[id].capi).toMatchObject({source: "meta_instant_form", latest: {status: "accepted", test: false}});
+});
+
+it("labels each requested lead and sends waiting events right away", async () => {
+  const lookup = query([{id, contact_id: "contact"}]);
+  const outbox = query([{
+    id, contact_id: "contact", source: "meta_instant_form", meta_event_key: "meta_instant_form:1234",
+    status: "qualified", attribution: null, lead_status_history: [{status: "qualified"}],
+    conversion_feedback_events: [{
+      id: "event", state: "pending", stage: "qualified", source: "meta_instant_form", test_mode: false,
+      reason: null, event_time: "2026-11-23T11:00:00Z", sent_at: null, attempts: 0, destination: "Qualified Lead",
+    }],
+  }]);
+  conversations.mockReturnValue(lookup);
+  leads.mockReturnValue(outbox);
+  const body = await (await POST(request({leadIds: [id, foreign]}))).json();
+  expect(lookup.eq).toHaveBeenCalledWith("account_id", "workspace");
+  expect(lookup.in).toHaveBeenCalledWith("id", [id, foreign]);
+  expect(outbox.in).toHaveBeenCalledWith("id", [id]);
+  expect(body[id].capi).toMatchObject({latest: {status: "pending", stage: "qualified"}});
+  expect(after).toHaveBeenCalledTimes(1);
+  await after.mock.calls[0][0]();
+  expect(drain).toHaveBeenCalledWith("workspace", expect.any(Number));
+
+  for (let call = 0; call < 10; call++) await POST(request({leadIds: [id]}));
+  expect(after).toHaveBeenCalledTimes(6);
 });

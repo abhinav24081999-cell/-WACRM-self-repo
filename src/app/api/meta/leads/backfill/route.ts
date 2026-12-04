@@ -1,5 +1,6 @@
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
-import { backfillFormLeads, formConnection } from '@/lib/meta/lead-ads'
+import { backfillFormLeads } from '@/lib/meta/lead-ads'
+import { formConnectionFor } from '@/lib/meta/integration'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 
 export const maxDuration = 60
@@ -7,8 +8,8 @@ export const maxDuration = 60
 export async function POST(request: Request) {
   try {
     const { accountId } = await requireRole('admin')
-    const connection = formConnection()
-    if (!connection || connection.workspaceId !== accountId) {
+    const connection = await formConnectionFor(accountId)
+    if (!connection) {
       return Response.json({ error: 'Connect the Meta lead form Page for this workspace first.' }, { status: 503 })
     }
     if (request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {

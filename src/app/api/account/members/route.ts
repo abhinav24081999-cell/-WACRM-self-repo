@@ -85,7 +85,7 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireRole("admin");
     if (isSharedPreview()) return Response.json({ error: plans("preview") }, { status: 403 });
-    const limit = checkRateLimit(`staff-provision:${ctx.userId}`, RATE_LIMITS.adminAction);
+    const limit = await checkRateLimit(`staff-provision:${ctx.userId}`, RATE_LIMITS.adminAction);
     if (!limit.success) return rateLimitResponse(limit);
     const contentType = request.headers.get("content-type")?.split(";")[0].trim();
     const body = contentType === "application/json" ? await request.json().catch(() => null) : null;

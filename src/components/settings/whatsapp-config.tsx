@@ -621,16 +621,18 @@ export function WhatsAppConfig() {
             <p
               className={
                 'mt-1 text-xs ' +
-                (wabaSubscription.subscribed === false
+                (wabaSubscription.subscribed === false || wabaSubscription.app_id_match === false
                   ? 'text-amber-300'
                   : 'text-muted-foreground')
               }
             >
               {wabaSubscription.subscribed === false
                 ? t('wabaNotSubscribed')
-                : wabaSubscription.subscribed === true
-                  ? t('wabaSubscribed')
-                  : wabaSubscription.error}
+                : wabaSubscription.app_id_match === false
+                  ? t('wabaOtherApp')
+                  : wabaSubscription.subscribed === true
+                    ? t('wabaSubscribed')
+                    : wabaSubscription.error}
             </p>
           )}
           {connectionStatus !== 'connected' && statusMeta && renderMetaDetails(statusMeta)}

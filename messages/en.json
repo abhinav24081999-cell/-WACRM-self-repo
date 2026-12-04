@@ -338,7 +338,7 @@
       "conversionStatus": "Conversion API status",
       "viewCapi": "View Conversion API status: {status}",
       "receiptHint": "Accepted means Meta received the event. Campaign attribution is verified in Meta.",
-      "notSentHint": "The qualifying stage was reached and is ready to queue.",
+      "notSentHint": "This stage was reached, but no Meta event was queued for it. Queue it from the lead.",
       "testStatus": "Test {status}",
       "attempts": "{count} attempts",
       "sentAt": "Sent {date}",
@@ -357,8 +357,19 @@
         "credentials": "Check the Meta connection or credentials.",
         "identifiers": "Check the lead’s Meta identifiers.",
         "uncertain": "Meta delivery could not be confirmed.",
-        "delivery": "Review the event in Conversion Feedback."
-      }
+        "delivery": "Review the event in Conversion Feedback.",
+        "value": "Add the deal value on the lead. The event is sent once it is saved."
+      },
+      "stageStatus": "{stage}: {status}",
+      "reasonCode": "Code: {reason}",
+      "issueShort": {
+        "credentials": "Meta connection",
+        "identifiers": "Lead IDs",
+        "uncertain": "Unconfirmed",
+        "delivery": "Delivery error",
+        "value": "Deal value missing"
+      },
+      "metaOnlyHint": "Only Qualified and Converted are sent to Meta. Other stages stay in the CRM."
     },
     "conversationList": {
       "channelFilter": "Channel",
@@ -729,7 +740,14 @@
         "referral_headline": "Referral headline",
         "meta_page_id": "Meta Page ID",
         "landing_url": "Landing page URL"
-      }
+      },
+      "dealValue": "Deal value",
+      "dealCurrency": "Currency",
+      "dealCurrencyDefault": "Workspace default",
+      "dealValueHint": "For WhatsApp, Instagram and Messenger leads, Converted is sent to Meta as a Purchase with this amount.",
+      "dealValueRequired": "Enter the deal value to mark this chat lead Converted. Meta needs the amount.",
+      "dealValueInvalid": "Enter a valid deal value.",
+      "dealCurrencyInvalid": "Use a 3-letter currency code, such as INR or USD."
     },
     "detailView": {
       "tabs": {
@@ -2114,7 +2132,8 @@
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
-      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it."
+      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
+      "wabaOtherApp": "Your WhatsApp account is subscribed to a different Meta app than the App ID you saved. Messages won’t reach WACRM until you subscribe it to your own app."
     },
     "sections": {
       "webhooks": "Webhooks",
@@ -2130,7 +2149,9 @@
       "inbox": "Inbox",
       "members": "Team members",
       "api": "API keys",
-      "conversion-feedback": "Conversion feedback"
+      "conversion-feedback": "Conversion feedback",
+      "meta": "Meta connection",
+      "plan": "Plan"
     },
     "groups": {
       "account": "Account",
@@ -2512,7 +2533,9 @@
     "accessTitle": "Workspace access is restricted",
     "access_expired": "Your workspace access has expired. Contact your WACRM administrator to renew it.",
     "access_suspended": "Your workspace access is suspended. Contact your WACRM administrator.",
-    "access_scheduled": "Your workspace access has a future start date. Contact your WACRM administrator for details."
+    "access_scheduled": "Your workspace access has a future start date. Contact your WACRM administrator for details.",
+    "plan_assigned": "Plan assigned",
+    "plan_removed": "Plan removed"
   },
   "WorkspacePlans": {
     "createStaff": "Create staff login",
@@ -2576,7 +2599,15 @@
     "role_campaigns": "Manage and send campaigns",
     "role_automation": "Manage and run automations",
     "loading": "Loading permissions…",
-    "accessLimited": "Your workspace plan or role does not allow this action."
+    "accessLimited": "Your workspace plan or role does not allow this action.",
+    "history": "Plan changes",
+    "noHistory": "No plan changes yet.",
+    "unknownActor": "Unknown administrator",
+    "history_created": "Created {name}",
+    "history_updated": "Edited {name}",
+    "history_archived": "Archived {name}",
+    "history_restored": "Restored {name}",
+    "history_deleted": "Deleted {name}"
   },
   "PlatformDashboard": {
     "title": "Super Admin",
@@ -2618,7 +2649,22 @@
     "renameConflict": "The workspace name changed. Review the latest name and try again.",
     "saved": "Workspace name saved",
     "save": "Save name",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "meta": "Meta",
+    "filters": "Filter clients",
+    "filterAll": "All clients",
+    "filter_attention": "Needs attention ({count})",
+    "filter_expiring": "Plan ends in 7 days ({count})",
+    "filterEmpty_attention": "No client’s Meta connection needs attention.",
+    "filterEmpty_expiring": "No plan ends in the next 7 days.",
+    "endsOn": "ends {date}",
+    "metaHealth_none": "Not connected",
+    "metaHealth_unchecked": "Not checked yet",
+    "metaHealth_ok": "Working",
+    "metaHealth_warning": "Needs attention",
+    "metaHealth_error": "Stopped working",
+    "metaConnection": "Meta connection",
+    "metaCheckedAt": "Last checked {date}"
   },
   "PlatformAccess": {
     "admin": "Admin",
@@ -2727,7 +2773,12 @@
     "playground": {
       "suggestedOutcome": "Suggested outcome",
       "followUpSuggested": "Follow-up suggested",
-      "outcome": {"qualified": "Qualified", "not_interested": "Not interested", "needs_information": "Needs more information", "human_review": "Human review"},
+      "outcome": {
+        "qualified": "Qualified",
+        "not_interested": "Not interested",
+        "needs_information": "Needs more information",
+        "human_review": "Human review"
+      },
       "title": "Playground",
       "subtitle": "— test replies as if you were a customer",
       "reset": "Reset",
@@ -3110,7 +3161,7 @@
       "bodySampleEmpty": "Body sample value #{n} is empty.",
       "headerSampleEmpty": "Header sample value #{n} is empty.",
       "languageRequired": "Language is required.",
-      "metaAppIdRequired": "Media-header templates need META_APP_ID set (used for Meta’s Resumable Upload). Add it to your environment, or remove the media header.",
+      "metaAppIdRequired": "Media-header templates need your Meta App ID. Save it in Settings → Conversion feedback → Your Meta app, or remove the media header.",
       "headerUrlUnreachable": "Could not fetch the header media URL. Make sure it is publicly reachable.",
       "headerUrlStatus": "Header {kind} URL returned {status}. It must be publicly reachable.",
       "headerWrongType": "Header {kind} must be {formats} (got {contentType}).",
@@ -3341,6 +3392,253 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    }
+  },
+  "MetaApp": {
+    "title": "Your Meta app",
+    "description": "Connect your own Meta app. WACRM receives your Instant Form and Click-to-WhatsApp leads and sends Qualified and Converted back to Meta.",
+    "webhookTitle": "Meta webhook",
+    "webhookHelp": "Use this one URL and verify token for every product in your Meta app: WhatsApp, Page (Messenger and Instant Forms) and Instagram. Tick these fields, then save your Page details below and subscribe the Page.",
+    "callbackUrl": "Callback URL",
+    "verifyToken": "Verify token",
+    "verifyTokenAfterSave": "Created when you first save",
+    "fieldName": "Fields",
+    "formsTitle": "Instant Form leads",
+    "crmTitle": "Instant Form conversions (CRM dataset)",
+    "whatsappTitle": "Click-to-WhatsApp conversions",
+    "whatsappDataset": "Dataset {dataset} on WhatsApp Business Account {account}.",
+    "whatsappDatasetMissing": "Connect WhatsApp, then use Find WhatsApp dataset.",
+    "fields": {
+      "pageId": "Facebook Page ID",
+      "appSecret": "App secret",
+      "pageAccessToken": "Page access token",
+      "adsAccessToken": "Ads read token (optional)",
+      "crmDatasetId": "CRM dataset ID",
+      "crmAccessToken": "Conversions API token",
+      "crmTestCode": "Test Events code",
+      "whatsappAccessToken": "Conversions API token (optional, uses the WhatsApp token)",
+      "whatsappTestCode": "Test Events code",
+      "appId": "App ID"
+    },
+    "savedSecret": "Saved. Type to replace.",
+    "notSaved": "Not saved",
+    "live": "Send live events",
+    "liveHelp": "Off: events go to Meta Test Events only. Turn on once test events arrive in Events Manager.",
+    "save": "Save Meta app",
+    "saved": "Meta app saved.",
+    "subscribe": "Subscribe Page to leads",
+    "subscribed": "Page subscribed to leads.",
+    "subscribedTo": "{page} is subscribed to leads.",
+    "findDataset": "Find WhatsApp dataset",
+    "datasetReady": "WhatsApp dataset {dataset} is ready.",
+    "check": "Check connection",
+    "checkOk": "Connected",
+    "checkMissing": "Not set up",
+    "checks": {
+      "page": "Facebook Page",
+      "crmDataset": "CRM dataset",
+      "whatsappDataset": "WhatsApp dataset",
+      "app": "Meta app"
+    },
+    "invalidField": "Check {field}.",
+    "errors": {
+      "generic": "Could not update the Meta app.",
+      "page_in_use": "Another workspace already receives this Page's leads.",
+      "page_not_configured": "Save the Page ID and Page access token first.",
+      "whatsapp_not_connected": "Connect WhatsApp in Settings first.",
+      "meta_unreachable": "Meta could not be reached. Try again.",
+      "meta_dataset_missing": "Meta did not return a dataset.",
+      "app_in_use": "Another workspace already uses this Meta app. Each workspace needs its own app.",
+      "social_in_use": "Another workspace already uses this Page or Instagram account.",
+      "app_not_configured": "Save the App ID and App secret first.",
+      "page_mismatch": "Meta returned a different Page. Check the Page ID and token."
+    },
+    "stagesHelp": "Only Qualified and Converted are sent to Meta. A converted chat lead is sent as a Purchase with its deal value. Every other stage stays in the CRM.",
+    "appTitle": "Meta app",
+    "appHelp": "Your app's ID and secret, from App settings → Basic in Meta for Developers. Use Check connection to confirm them.",
+    "appConnected": "Connected to the Meta app {name}.",
+    "connectSocial": "Connect Instagram & Messenger",
+    "socialHelp": "Uses the saved Page token. Your Instagram professional account must be linked to this Page, with message access turned on in Instagram.",
+    "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
+    "socialNone": "not connected",
+    "socialConnected": "Connected Messenger {messenger}. Instagram: {instagram}."
+  },
+  "MetaConnection": {
+    "title": "Meta connection",
+    "description": "Your own Meta app connects WhatsApp, Instagram, Messenger and lead forms. Follow these steps; each turns green when it works.",
+    "progress": "{done} of {total} steps done",
+    "open": "Open",
+    "checkTokens": "Check tokens",
+    "none": "not connected",
+    "status": {
+      "done": "Done",
+      "attention": "Needs attention",
+      "todo": "Not started"
+    },
+    "steps": {
+      "app": {
+        "title": "Meta app",
+        "help": "Save your App ID and App secret, then use Check connection."
+      },
+      "token": {
+        "title": "Access tokens",
+        "help": "Use a System User token that never expires. Check tokens to see its permissions and expiry."
+      },
+      "whatsapp": {
+        "title": "WhatsApp number",
+        "help": "Save the phone number ID, WhatsApp Business Account ID and token, then register the number."
+      },
+      "webhook": {
+        "title": "Webhook",
+        "help": "In your Meta app, set this callback URL and verify token for WhatsApp, Page and Instagram, and tick these fields."
+      },
+      "page": {
+        "title": "Facebook Page, Instagram & Messenger",
+        "help": "Save the Page ID and Page token, then use Connect Instagram & Messenger."
+      },
+      "conversions": {
+        "title": "Conversions API",
+        "help": "Add your datasets, check Test Events, then turn on live events."
+      }
+    },
+    "detail": {
+      "app": "Connected app: {name}",
+      "token": "Token type: {type}. Checked {checked}.",
+      "expires": "Expires {date}.",
+      "neverExpires": "Never expires.",
+      "page": "Messenger: {messenger} · Instagram: {instagram}",
+      "url": "Callback URL",
+      "verifyToken": "Verify token",
+      "verifyTokenMissing": "Created when you first save your Meta app",
+      "fields": "Fields",
+      "waiting": "Waiting for the first delivery",
+      "live": "Live events are on.",
+      "test": "Test mode: events go to Test Events only."
+    },
+    "deliveries": {
+      "whatsapp": "Last WhatsApp delivery",
+      "social": "Last Instagram/Messenger delivery",
+      "leads": "Last lead form delivery"
+    },
+    "tokens": {
+      "whatsapp": "WhatsApp token",
+      "page": "Page token"
+    },
+    "problems": {
+      "app_unverified": "Use Check connection to confirm the App ID and secret.",
+      "not_checked": "Tokens have not been checked yet.",
+      "whatsapp_not_connected": "The number is saved but not connected yet.",
+      "no_delivery": "No webhook delivery has arrived yet. Check the callback URL, verify token and fields in your Meta app.",
+      "social_not_connected": "Use Connect Instagram & Messenger.",
+      "test_mode": "Events go to Test Events only. Turn on live events when they arrive.",
+      "invalid": "The {token} is invalid. Generate a new one.",
+      "expired": "The {token} has expired. Generate a new one.",
+      "expiring": "The {token} expires within 7 days.",
+      "short_lived": "The {token} is a temporary user token. Use a System User token that never expires.",
+      "other_app": "The {token} belongs to a different Meta app.",
+      "missing": "The {token} is missing the {permission} permission.",
+      "quality_red": "Your WhatsApp number’s quality rating is RED. Meta may limit or block its messages.",
+      "no_recent_delivery": "Replies went out on WhatsApp, but no webhook from Meta arrived for 7 days. Check the callback URL, verify token and fields in your Meta app.",
+      "rejected": "Meta rejected your App ID or App secret. Check them in Settings."
+    },
+    "tokenResult": {
+      "ok": "Tokens look good.",
+      "warning": "Tokens work but need attention.",
+      "error": "A token no longer works."
+    },
+    "errors": {
+      "generic": "Could not check the tokens.",
+      "app_not_configured": "Save the App ID and App secret first.",
+      "no_tokens": "Save a WhatsApp or Page token first.",
+      "meta_unreachable": "Meta could not be reached. Try again.",
+      "meta_error_190": "Meta rejected the App secret. Check it in your Meta app.",
+      "meta_error_101": "Meta rejected the App ID. Check it in your Meta app."
+    },
+    "guide": {
+      "title": "How to set up your Meta app",
+      "createApp": "At developers.facebook.com, create an app of type Business inside your own Business Portfolio.",
+      "products": "Add the WhatsApp, Messenger and Instagram products you need, and Webhooks.",
+      "systemUser": "In Business settings → System users, create an admin system user and assign it your app, WhatsApp account and Page.",
+      "permissions": "Generate a token with expiry Never and the permissions whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic and instagram_manage_messages.",
+      "whatsapp": "Add your phone number in WhatsApp Manager and note its phone number ID and WhatsApp Business Account ID.",
+      "live": "Add a privacy policy URL and switch the app to Live mode.",
+      "payment": "Add a payment method for WhatsApp in your Business settings. Meta bills you directly.",
+      "paste": "Paste the App ID, App secret and tokens here, then set the webhook shown above.",
+      "ownership": "The Meta app, WhatsApp account and their costs belong to your business. WACRM is the software you use with them."
+    },
+    "alert": {
+      "warningTitle": "Your Meta connection needs attention",
+      "errorTitle": "Your Meta connection stopped working",
+      "generic": "The daily check found a problem with your Meta app or tokens.",
+      "more": "{count, plural, one {# more problem.} other {# more problems.}}",
+      "fix": "Fix it",
+      "dismiss": "Dismiss"
+    }
+  },
+  "PlatformOperators": {
+    "title": "Admin team",
+    "description": "Owners can change everything. Support can see every client but change nothing.",
+    "none": "Only you so far.",
+    "role": "Role",
+    "role_owner": "Owner",
+    "role_support": "Support",
+    "email": "Email of their WACRM login",
+    "loginNeeded": "They need a WACRM login first. Create one with Create customer if needed.",
+    "add": "Add",
+    "added": "Added to the admin team.",
+    "remove": "Remove",
+    "errors": {
+      "generic": "Could not update the admin team.",
+      "owner_only": "Only owners can change the admin team.",
+      "user_not_found": "No WACRM login uses this email.",
+      "deployment_owner": "This person is already the deployment owner.",
+      "cannot_remove_self": "You cannot remove yourself.",
+      "invalid_input": "Enter a valid email and role.",
+      "preview_read_only": "This preview is read-only."
+    }
+  },
+  "WorkspacePlanPanel": {
+    "title": "Your plan",
+    "description": "Your plan, limits and renewal date. To change your plan or renew, contact your WACRM provider.",
+    "loadFailed": "Could not load your plan.",
+    "plan": "Plan",
+    "noPlan": "No plan limits",
+    "status": "Status",
+    "state_active": "Active",
+    "state_trial": "Trial",
+    "state_expired": "Expired",
+    "state_suspended": "Suspended",
+    "state_scheduled": "Not started yet",
+    "type_free": "Free",
+    "type_trial": "Trial",
+    "type_paid": "Paid",
+    "type_lifetime": "Lifetime",
+    "cycle_monthly": "Monthly",
+    "cycle_yearly": "Yearly",
+    "endsOn": "Ends on",
+    "noEnd": "No end date",
+    "startsOn": "Started on",
+    "daysLeft": "{days, plural, =0 {ends today} one {# day left} other {# days left}}",
+    "usage": "Usage",
+    "limit_contacts": "Contacts",
+    "limit_team": "Admin and agent seats",
+    "limit_whatsapp": "WhatsApp numbers",
+    "usedOf": "{used} of {limit}",
+    "usedUnlimited": "{used} · no limit",
+    "features": "Included features",
+    "feature_ai": "AI agent",
+    "feature_automation": "Automations and flows",
+    "feature_campaigns": "Broadcasts",
+    "feature_api": "API",
+    "feature_webhooks": "Webhooks",
+    "feature_capi": "Conversion feedback",
+    "contact": "Plan changes and renewals are handled by your WACRM provider.",
+    "alert": {
+      "trialTitle": "{days, plural, =0 {Your trial ends today} one {Your trial ends in # day} other {Your trial ends in # days}}",
+      "planTitle": "{days, plural, =0 {Your plan ends today} one {Your plan ends in # day} other {Your plan ends in # days}}",
+      "body": "Access stops after {date}. Contact your WACRM provider to renew.",
+      "view": "View plan",
+      "dismiss": "Dismiss"
     }
   }
 }

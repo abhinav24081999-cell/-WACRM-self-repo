@@ -31,7 +31,7 @@ export type WorkspaceCommercial = {
   audit: {
     id: string;
     actor: string | null;
-    action: 'subscription_saved' | 'payment_recorded' | 'payment_voided';
+    action: 'subscription_saved' | 'payment_recorded' | 'payment_voided' | 'plan_assigned' | 'plan_removed';
     created_at: string;
   }[];
   usage: { messages: number; ai: number; capi: number };

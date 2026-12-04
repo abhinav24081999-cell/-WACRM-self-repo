@@ -96,6 +96,22 @@ describe('GET /api/flows/cron', () => {
     expect(h.tables.flow_runs.every((r) => r.status === 'timed_out')).toBe(true)
   })
 
+  it('accepts Vercel Cron and rejects a wrong secret', async () => {
+    process.env.CRON_SECRET = 'vercel-secret'
+    try {
+      const vercel = await GET(new Request('http://localhost/api/flows/cron', {
+        headers: { authorization: 'Bearer vercel-secret' },
+      }))
+      expect(vercel.status).toBe(200)
+      const wrong = await GET(new Request('http://localhost/api/flows/cron', {
+        headers: { 'x-cron-secret': 'nope' },
+      }))
+      expect(wrong.status).toBe(401)
+    } finally {
+      delete process.env.CRON_SECRET
+    }
+  })
+
   it('reports a failed scan', async () => {
     h.rpcError = { message: 'function missing' }
     const res = await call()

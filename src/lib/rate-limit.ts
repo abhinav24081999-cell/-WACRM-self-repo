@@ -1,27 +1,19 @@
 /**
- * In-memory per-key rate limiter.
+ * Per-key rate limiter (fixed window: every key gets a fresh N-request budget each window).
  *
- * Fixed-window counter (not token bucket): every identifier gets a
- * fresh N-request budget each window. Simple, allocation-light, and
- * fine for a single-instance VPS — which is how forkers of this
- * template will usually deploy.
+ * With several app instances (Vercel serverless, more than one server) an in-memory counter only
+ * limits one instance, so the counter lives in Postgres (`rate_limit_hit`, a single atomic upsert)
+ * and every instance shares it. If the database can't be reached, or `RATE_LIMIT_STORE=memory`, or
+ * there is no service-role key, it falls back to the in-memory counter below so requests are never
+ * blocked by the limiter itself.
  *
- * Trade-off: a single Node process holds the Map, so horizontal scale
- * (multiple regions, multiple Hostinger nodes, Vercel serverless fan-
- * out) silently defeats the limit. If you scale beyond one instance,
- * swap the `check` implementation for Redis / Upstash / Cloudflare
- * Durable Objects keeping the same return shape. The call sites won't
- * change.
- *
- * Memory: entries are ~50 bytes each. With LIGHT_SWEEP below, expired
- * keys get cleared opportunistically on every ~1 000th call, so a
- * healthy instance stays in the low-MB range even with thousands of
- * distinct users. No background timer — works in serverless edge
- * runtimes that don't keep timers alive across requests.
+ * Memory fallback: entries are ~50 bytes; expired keys are swept on every ~1 000th call, with no
+ * background timer, so it also works in runtimes that don't keep timers alive.
  */
 
 import { NextResponse } from 'next/server';
 import { getT } from '@/lib/i18n/translate';
+import { supabaseAdmin } from '@/lib/flows/admin-client';
 
 const t = getT('LibErrors');
 
@@ -60,7 +52,31 @@ function sweepExpired(now: number) {
   }
 }
 
-export function checkRateLimit(
+function sharedCounterEnabled() {
+  return process.env.RATE_LIMIT_STORE !== 'memory' && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+let lastDatabaseError = 0;
+
+/** Counts one request against `key`, shared across every app instance. */
+export async function checkRateLimit(key: string, options: RateLimitOptions): Promise<RateLimitResult> {
+  // After a database error, use memory for a minute instead of paying for a failing call each request.
+  if (sharedCounterEnabled() && Date.now() - lastDatabaseError > 60_000) {
+    try {
+      const { data, error } = await supabaseAdmin()
+        .rpc('rate_limit_hit', { p_key: key.slice(0, 200), p_limit: options.limit, p_window_ms: options.windowMs })
+        .single<{ allowed: boolean; remaining: number; reset_at: string }>();
+      if (error) throw error;
+      return { success: data.allowed, remaining: data.remaining, reset: Date.parse(data.reset_at), limit: options.limit };
+    } catch (error) {
+      lastDatabaseError = Date.now();
+      console.error('[rate-limit] shared counter unavailable, using memory:', (error as { code?: string })?.code ?? 'unknown');
+    }
+  }
+  return checkMemoryRateLimit(key, options);
+}
+
+export function checkMemoryRateLimit(
   key: string,
   { limit, windowMs }: RateLimitOptions,
 ): RateLimitResult {
@@ -168,9 +184,7 @@ export const RATE_LIMITS = {
   /** Public REST API (`/api/v1/*`), keyed per API key. 120/min ≈ 2
    *  req/s sustained — comfortable for a polling integration or an
    *  automation firing on inbound events, while bounding a runaway
-   *  script. Like every bucket here it's per-process; a multi-
-   *  instance deploy needs the Redis swap described at the top of
-   *  this file (the per-key call sites don't change). */
+   *  script. */
   publicApi: { limit: 120, windowMs: 60_000 },
   /** AI draft-reply generation, per user. 20/min is generous for an
    *  agent clicking "Draft with AI" while working a thread, and bounds
@@ -195,6 +209,10 @@ export const RATE_LIMITS = {
   whatsappHealth: { limit: 30, windowMs: 60_000 },
   whatsappMedia: { limit: 240, windowMs: 60_000 },
   automationTrigger: { limit: 30, windowMs: 60_000 },
+  /** Immediate Conversions API delivery, per workspace. Label refreshes
+   *  start a delivery run when events are waiting; the scheduled run
+   *  catches anything this budget defers. */
+  capiDispatch: { limit: 6, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't
@@ -202,4 +220,5 @@ export const RATE_LIMITS = {
 export function __resetRateLimitForTests() {
   buckets.clear();
   callsSinceSweep = 0;
+  lastDatabaseError = 0;
 }

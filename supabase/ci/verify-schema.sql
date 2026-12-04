@@ -180,6 +180,35 @@ BEGIN
     OR has_column_privilege('authenticated', 'public.conversion_feedback_events', 'identifiers', 'SELECT') THEN
     RAISE EXCEPTION 'conversion feedback or ads reporting grants are too broad';
   END IF;
+  IF to_regclass('public.meta_lead_integrations') IS NULL THEN
+    RAISE EXCEPTION 'workspace Meta lead integrations did not apply';
+  END IF;
+  IF has_table_privilege('authenticated', 'public.meta_lead_integrations', 'SELECT')
+    OR has_table_privilege('anon', 'public.meta_lead_integrations', 'SELECT') THEN
+    RAISE EXCEPTION 'Meta app secrets are readable by ordinary users';
+  END IF;
+  IF to_regclass('public.social_connections') IS NULL
+    OR has_table_privilege('authenticated', 'public.social_connections', 'SELECT')
+    OR has_table_privilege('anon', 'public.social_connections', 'SELECT') THEN
+    RAISE EXCEPTION 'Instagram and Messenger Page tokens are missing or readable by ordinary users';
+  END IF;
+
+  IF to_regclass('public.rate_limit_buckets') IS NULL
+    OR has_table_privilege('authenticated', 'public.rate_limit_buckets', 'SELECT')
+    OR has_function_privilege('anon', 'public.rate_limit_hit(text,integer,integer)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.rate_limit_hit(text,integer,integer)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'The shared rate limit counter is missing or reachable by ordinary users';
+  END IF;
+  IF to_regclass('public.platform_plan_audit') IS NULL
+    OR has_table_privilege('authenticated', 'public.platform_plan_audit', 'SELECT')
+    OR has_table_privilege('service_role', 'public.platform_plan_audit', 'UPDATE') THEN
+    RAISE EXCEPTION 'The plan catalog audit is missing, readable by ordinary users or editable';
+  END IF;
+  IF to_regclass('public.platform_admins') IS NULL
+    OR has_table_privilege('authenticated', 'public.platform_admins', 'SELECT')
+    OR has_table_privilege('anon', 'public.platform_admins', 'SELECT') THEN
+    RAISE EXCEPTION 'The platform operator list is missing or readable by ordinary users';
+  END IF;
 
   IF has_table_privilege('authenticated', 'public.platform_user_provisioning_log', 'SELECT') THEN
     RAISE EXCEPTION 'The platform provisioning audit log is readable by ordinary users';
@@ -286,8 +315,8 @@ BEGIN
 
   IF has_table_privilege('authenticated', 'public.platform_workspace_rename_log', 'SELECT')
     OR has_function_privilege('authenticated', 'public.platform_rename_workspace(uuid,text,text,uuid)', 'EXECUTE')
-    OR has_function_privilege('anon', 'public.platform_admin_snapshot(text,integer)', 'EXECUTE')
-    OR has_function_privilege('authenticated', 'public.platform_admin_snapshot(text,integer)', 'EXECUTE') THEN
+    OR has_function_privilege('anon', 'public.platform_admin_snapshot(text,integer,text)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.platform_admin_snapshot(text,integer,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Platform workspace management grants are too broad';
   END IF;
   IF has_table_privilege('authenticated', 'public.platform_plans', 'SELECT')

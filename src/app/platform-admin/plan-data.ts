@@ -26,3 +26,34 @@ export async function getWorkspacePlans(
     .in('account_id', ids);
   return error ? null : (data as WorkspacePlan[]);
 }
+
+export type PlanChange = {
+  id: string;
+  plan_name: string;
+  action: 'created' | 'updated' | 'archived' | 'restored' | 'deleted';
+  created_at: string;
+  actor: string | null;
+};
+
+/** The latest plan catalog edits, newest first, with who made them. */
+export async function getPlanHistory(preview: boolean): Promise<PlanChange[] | null> {
+  if (preview) return null;
+  const db = supabaseAdmin();
+  const { data, error } = await db
+    .from('platform_plan_audit')
+    .select('id,plan_name,action,created_at,actor_id')
+    .order('created_at', { ascending: false })
+    .limit(20)
+    .returns<(Omit<PlanChange, 'actor'> & { actor_id: string })[]>();
+  if (error) return null;
+  const ids = [...new Set((data ?? []).map((row) => row.actor_id))];
+  const { data: people } = ids.length
+    ? await db
+        .from('profiles')
+        .select('user_id,email,full_name')
+        .in('user_id', ids)
+        .returns<{ user_id: string; email: string | null; full_name: string | null }[]>()
+    : { data: [] };
+  const names = new Map((people ?? []).map((p) => [p.user_id, p.full_name || p.email]));
+  return (data ?? []).map(({ actor_id, ...row }) => ({ ...row, actor: names.get(actor_id) ?? null }));
+}

@@ -9,24 +9,98 @@ automatic event happen in the same database transaction.
 Open **Settings → Conversion feedback** as a workspace admin. Add one rule
 for each source and milestone you want to report. Automatic rules apply to
 new status changes. Manual rules can be queued from a lead's detail view once
-it has reached that milestone. To report the initial stage of an already
-qualified Instant Form lead, select **New** and use its historical stage time.
+it has reached that milestone.
+
+Only **Qualified** and **Converted** are sent to the ad platforms. Every other
+stage (New, Interested, Junk and the rest) stays in the CRM. Marking a lead
+Converted also queues its Qualified event first, with the time it was
+qualified, so Meta receives the stages in order.
 
 | Source | Milestones | Destination |
 | --- | --- | --- |
-| Meta Instant Forms | New, Qualified, Converted | Meta CRM dataset with the event names mapped to the advertiser's funnel |
-| WhatsApp, Instagram Direct, Messenger | New, Qualified | Channel-specific Meta dataset using `LeadSubmitted` or `QualifiedLead` |
+| Meta Instant Forms | Qualified, Converted | Meta CRM dataset with the event names mapped to the advertiser's funnel |
+| WhatsApp (Click-to-WhatsApp), Instagram Direct, Messenger | Qualified, Converted | Channel-specific Meta dataset using `QualifiedLead` and, for Converted, `Purchase` with the lead's deal value |
 | Google Lead Forms and Google-attributed website forms | Qualified, Converted | Google Ads conversion action IDs through Data Manager |
 
 Use distinct Google conversion action IDs for distinct milestones. Only use a
 Meta event in accordance with its actual business meaning. Negative outcomes
-stay in WACRM. The current lead editor does not capture a messaging purchase
-amount or currency, so Converted is available for Google and Meta Instant Forms.
+stay in WACRM.
+
+Only leads that came from Meta are reported to Meta. A Meta event needs the
+Meta lead ID (Instant Form lead ID, or the ad click of a Click-to-WhatsApp,
+Instagram or Messenger chat), which only Meta's webhook can set. Google and
+website leads, manual leads, organic chats, and leads whose source an agent
+changed to a Meta source never produce a Meta event. Google leads go to Google
+only.
+
+Meta accepts a converted chat only as a `Purchase`, which needs an amount and a
+currency. Enter the **Deal value** (and optionally the **Currency**; the
+workspace default is used otherwise) on the lead. A chat lead can't be marked
+Converted in the lead editor without it. If a lead is converted without a value,
+for example by an automation, its Purchase event is skipped, and the label shows
+*Converted: Skipped · Deal value missing*. Saving the value sends it. The amount
+is fixed when the event is queued, and a Purchase already sent is never sent
+again, because Meta does not deduplicate messaging events.
+
+## Each workspace's own Meta app
+
+Each client connects their own Meta app in **Settings → Conversion feedback →
+Your Meta app**. Secrets are encrypted with `ENCRYPTION_KEY` and never shown
+again after saving.
+
+1. Save the app ID and app secret (Meta for Developers → App settings →
+   Basic) and use **Check connection** to confirm them. One Meta app serves
+   one workspace; WACRM refuses an app ID another workspace already uses.
+   Then save the Facebook Page ID and Page access token. WACRM shows one
+   callback URL (`/api/meta/webhook/<workspace id>`) and a verify token. Use
+   them for every product of the Meta app:
+   - WhatsApp (`whatsapp_business_account`): `messages`
+   - Page: `messages`, `messaging_postbacks`, `messaging_referrals`, `leadgen`
+   - Instagram: `messages`, `messaging_referral`
+
+   Each delivery is checked against this workspace's app secret, and only
+   this workspace's own WhatsApp numbers, Page and Instagram account are
+   processed. The older `/api/meta/leads/webhook/<workspace id>` URL keeps
+   working for lead forms.
+2. Click **Subscribe Page to leads**. For Instagram and Messenger, click
+   **Connect Instagram & Messenger** instead: WACRM uses the saved Page token
+   to connect the Page (Messenger) and the Instagram professional account
+   linked to it, and subscribes the Page to `messages`,
+   `messaging_postbacks`, `messaging_referrals` and `leadgen`. The token needs
+   `pages_messaging`, `pages_manage_metadata`, `instagram_basic` and
+   `instagram_manage_messages`, and "Allow access to messages" must be on in
+   the Instagram app. A Page or Instagram account can belong to one workspace
+   only. Replies and AI replies go out with that workspace's own Page token.
+   The `SOCIAL_*` environment variables and the `instagram-inbox` edge
+   function remain only for the older single-workspace setup.
+3. For Instant Form conversions, save the CRM dataset ID, its Conversions API
+   token and a Test Events code. WACRM adds automatic Qualified and Converted
+   rules in Test mode.
+4. For Click-to-WhatsApp, connect WhatsApp first, then click **Find WhatsApp
+   dataset**. WACRM finds or creates the WhatsApp Business Account's dataset,
+   uses the WhatsApp token unless another one is saved, and adds automatic
+   Qualified (`QualifiedLead`) and Converted (`Purchase`) rules.
+5. Check the Test Events in Events Manager, then turn on **Send live events**
+   and switch the rules to **Live mode**.
+
+Once a workspace connects its Meta app, ad-referred WhatsApp, Instagram and
+Messenger chats also become leads for it.
+
+## Meta status on each lead
+
+Every Meta lead shows a Meta status label in the inbox, the contacts list and
+the contact's lead list, like the other inbox labels. It names the stage and
+its state, for example *Qualified: Pending* or *Converted: Accepted*. When a
+lead is marked Qualified or Converted, by an agent or by AI, the event is sent
+right away and the label refreshes until Meta answers. A failed delivery shows
+the reason on the label, for example *Qualified: Failed · Meta connection*.
+Admins also see Meta's reason code in the label's details.
 
 ## Server settings
 
-Set `CONVERSION_FEEDBACK_WORKSPACE_ID` to the Bankshakha CRM workspace UUID.
-Configure server-side variables for the destinations being used.
+The variables below are still supported for the single workspace named by
+`CONVERSION_FEEDBACK_WORKSPACE_ID`. Values saved in a workspace's Meta app take
+precedence over them.
 
 | Variables | Purpose |
 | --- | --- |
@@ -51,9 +125,19 @@ or customer names. Only activate destinations you are authorized to share data w
    validation only. Verify the result in Meta Test Events or the Google response.
 3. Review **Delivery history**. API acceptance is separate from attribution or
    campaign reporting. Use the response ID for provider diagnostics.
-4. Configure a scheduler to call `GET /api/conversion-feedback/cron`. Use
+4. Configure a scheduler to call `GET /api/conversion-feedback/cron`. It
+   processes every workspace that connected a Meta app. Events are normally
+   sent within seconds; the scheduled run retries and catches up. Each run
+   starts at a random workspace and gives every workspace an equal share of
+   its 40 seconds; workspaces with events still waiting get another turn if
+   time is left, and the response reports how many were `unfinished`. Use
    `Authorization: Bearer <CRON_SECRET>` with a Vercel scheduler or the
    app's existing `x-cron-secret` / `AUTOMATION_CRON_SECRET` convention.
+   `GET /api/meta/health/cron` uses the same secret. It runs daily
+   (`vercel.json`) and checks each workspace's own Meta app: token validity,
+   expiry and permissions, WhatsApp number quality, and silent webhooks. The
+   result appears in **Settings → Meta connection** and as a banner for the
+   workspace's admins.
 5. After authorization, enable live sending and switch the tested rules to
    **Live mode**. Keep the destination for a queued event stable across retries.
 

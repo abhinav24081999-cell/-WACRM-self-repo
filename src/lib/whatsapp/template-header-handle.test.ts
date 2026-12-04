@@ -70,9 +70,19 @@ describe('ensureMediaHeaderHandle', () => {
     expect(p.header_handle).toBe('existing');
   });
 
-  it('throws an actionable error when META_APP_ID is unset', async () => {
+  it('throws an actionable error when no Meta App ID is saved or configured', async () => {
     const p = payload();
-    await expect(ensureMediaHeaderHandle(p, 'tok')).rejects.toThrow(/META_APP_ID/);
+    await expect(ensureMediaHeaderHandle(p, 'tok')).rejects.toThrow(/Meta App ID/);
+  });
+
+  it("uploads through the workspace's own Meta app before the deployment fallback", async () => {
+    vi.stubEnv('META_APP_ID', 'deployment-app');
+    vi.stubGlobal('fetch', vi.fn(async () => mediaResponse('image/jpeg', 2048)));
+    await ensureMediaHeaderHandle(payload(), 'tok', 'workspace-app');
+    expect(vi.mocked(uploadResumableMedia).mock.calls[0][0].appId).toBe('workspace-app');
+    vi.mocked(uploadResumableMedia).mockClear();
+    await ensureMediaHeaderHandle(payload(), 'tok');
+    expect(vi.mocked(uploadResumableMedia).mock.calls[0][0].appId).toBe('deployment-app');
   });
 
   describe('image headers (unchanged from #230)', () => {

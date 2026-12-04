@@ -13,7 +13,7 @@ import {
   Search,
   UsersRound,
 } from 'lucide-react';
-import { getPlatformAdmin, isSharedPreview } from '@/lib/auth/platform-admin';
+import { getPlatformOperator, isSharedPreview } from '@/lib/auth/platform-admin';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -36,8 +36,12 @@ import {
 import {
   getCommercialTotals,
   getDashboardData,
+  WORKSPACE_FILTERS,
   WORKSPACE_PAGE_SIZE,
+  type WorkspaceFilter,
 } from './dashboard-data';
+import { MetaHealthBadge } from './meta-health-badge';
+import { OperatorsPanel } from './operators-panel';
 import { ProvisionUserForm } from '@/components/users/provision-user-form';
 import { WorkspaceDetails } from './workspace-details';
 import { getPlans, getWorkspacePlans } from './plan-data';
@@ -45,9 +49,14 @@ import { getPlans, getWorkspacePlans } from './plan-data';
 export default async function PlatformAdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    page?: string | string[];
+    filter?: string | string[];
+  }>;
 }) {
-  if (!(await getPlatformAdmin())) redirect('/dashboard');
+  const operator = await getPlatformOperator();
+  if (!operator) redirect('/dashboard');
 
   const [t, access, planText, commercialText, locale, params] =
     await Promise.all([
@@ -68,11 +77,18 @@ export default async function PlatformAdminPage({
     requestedPage <= 1_000_000
       ? requestedPage
       : 1;
-  const readOnly = isSharedPreview();
+  const filter =
+    typeof params.filter === 'string' &&
+    (WORKSPACE_FILTERS as readonly string[]).includes(params.filter)
+      ? (params.filter as WorkspaceFilter)
+      : null;
+  // Support operators see everything but change nothing.
+  const readOnly = isSharedPreview() || operator.role !== 'owner';
   const data = await getDashboardData(
     search,
     (page - 1) * WORKSPACE_PAGE_SIZE,
-    readOnly
+    readOnly,
+    filter
   );
   const [plans, workspacePlans, commercial] = await Promise.all([
     getPlans(readOnly),
@@ -139,9 +155,10 @@ export default async function PlatformAdminPage({
       ]
     : [];
 
-  function pageLink(nextPage: number) {
+  function pageLink(nextPage: number, nextFilter = filter) {
     const query = new URLSearchParams();
     if (search) query.set('q', search);
+    if (nextFilter) query.set('filter', nextFilter);
     if (nextPage > 1) query.set('page', String(nextPage));
     return `/platform-admin${query.size ? `?${query}` : ''}#workspaces`;
   }
@@ -232,6 +249,9 @@ export default async function PlatformAdminPage({
                   method="GET"
                   className="flex w-full flex-wrap gap-2 sm:w-auto"
                 >
+                  {filter && (
+                    <input type="hidden" name="filter" value={filter} />
+                  )}
                   <Input
                     type="search"
                     name="q"
@@ -247,6 +267,29 @@ export default async function PlatformAdminPage({
                   </Button>
                 </form>
               </div>
+
+              <nav
+                aria-label={t('filters')}
+                className="border-border flex flex-wrap gap-2 border-b px-4 py-3 sm:px-5"
+              >
+                {([null, ...WORKSPACE_FILTERS] as const).map((option) => (
+                  <Link
+                    key={option ?? 'all'}
+                    href={pageLink(1, option)}
+                    aria-current={option === filter ? 'page' : undefined}
+                    className={buttonVariants({
+                      variant: option === filter ? 'default' : 'outline',
+                      size: 'sm',
+                    })}
+                  >
+                    {option === null
+                      ? t('filterAll')
+                      : t(`filter_${option}`, {
+                          count: data.totals[option] ?? 0,
+                        })}
+                  </Link>
+                ))}
+              </nav>
 
               {data.workspaces.length ? (
                 <Table className="table-fixed">
@@ -273,6 +316,9 @@ export default async function PlatformAdminPage({
                       >
                         WhatsApp
                       </TableHead>
+                      <TableHead scope="col" className="w-36">
+                        {t('meta')}
+                      </TableHead>
                       <TableHead scope="col" className="w-20">
                         <span className="sr-only">{t('details')}</span>
                       </TableHead>
@@ -288,6 +334,19 @@ export default async function PlatformAdminPage({
                           <div className="text-muted-foreground mt-0.5 text-xs wrap-anywhere">
                             {workspace.owner_email ?? t('unavailable')}
                           </div>
+                          {(workspace.access_state !== 'active' ||
+                            workspace.ends_on) && (
+                            <div className="text-muted-foreground mt-0.5 text-xs">
+                              {commercialText(`status_${workspace.access_state}`)}
+                              {workspace.ends_on
+                                ? ` · ${t('endsOn', {
+                                    date: date.format(
+                                      new Date(`${workspace.ends_on}T00:00:00+05:30`)
+                                    ),
+                                  })}`
+                                : null}
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell className="hidden text-right tabular-nums sm:table-cell">
                           {number.format(workspace.members)}
@@ -297,6 +356,9 @@ export default async function PlatformAdminPage({
                         </TableCell>
                         <TableCell className="hidden text-right tabular-nums md:table-cell">
                           {number.format(workspace.whatsapp)}
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          <MetaHealthBadge workspace={workspace} />
                         </TableCell>
                         <TableCell className="pr-4 text-right">
                           <WorkspaceDetails
@@ -315,7 +377,11 @@ export default async function PlatformAdminPage({
                 </Table>
               ) : (
                 <p className="text-muted-foreground px-5 py-8 text-sm">
-                  {search || page > 1 ? t('noMatches') : t('noWorkspaces')}
+                  {filter
+                    ? t(`filterEmpty_${filter}`)
+                    : search || page > 1
+                      ? t('noMatches')
+                      : t('noWorkspaces')}
                 </p>
               )}
 
@@ -372,6 +438,7 @@ export default async function PlatformAdminPage({
               )}
             </Card>
 
+            <div className="grid gap-5">
             <Card className="gap-0 py-0">
               <div className="border-border border-b px-4 py-4 sm:px-5">
                 <h2 className="text-base font-semibold">
@@ -420,6 +487,8 @@ export default async function PlatformAdminPage({
                 </p>
               )}
             </Card>
+            <OperatorsPanel readOnly={readOnly} />
+            </div>
           </div>
         </>
       ) : (

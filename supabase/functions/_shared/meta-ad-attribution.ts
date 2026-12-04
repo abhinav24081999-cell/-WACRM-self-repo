@@ -1,5 +1,8 @@
 export type Attribution = Record<string, string>
 
+/** Graph API version for lead reads and Conversions API calls. Update before Meta retires it. */
+export const META_GRAPH_VERSION = 'v27.0'
+
 export function metaText(value: unknown, limit = 255) {
   return typeof value === 'string' ? value.replaceAll('\0', '').trim().slice(0, limit).toWellFormed() : ''
 }
@@ -32,7 +35,7 @@ export function referralAttribution(referral: Record<string, unknown>, whatsapp 
 }
 
 export async function readGraphObject(id: string, selection: string, token: string, timeout: number, query: Record<string, string> = {}) {
-  const url = new URL(`https://graph.facebook.com/v27.0/${id}`)
+  const url = new URL(`https://graph.facebook.com/${META_GRAPH_VERSION}/${id}`)
   url.search = new URLSearchParams({ ...query, fields: selection }).toString()
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },

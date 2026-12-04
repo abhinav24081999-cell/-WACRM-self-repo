@@ -7,6 +7,8 @@ import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
+import { MetaHealthAlert } from "@/components/layout/meta-health-alert";
+import { PlanExpiryAlert } from "@/components/layout/plan-expiry-alert";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 
@@ -64,6 +66,9 @@ function DashboardShellInner({ children, showPlatformAdmin }: DashboardShellProp
           {/* Above every page: writes are being rejected and here's why.
               Renders nothing unless the account/role failed to resolve. */}
           <AccountAccessAlert />
+          {/* Workspace admins only: the daily check found a problem with their own Meta connection. */}
+          <MetaHealthAlert />
+          <PlanExpiryAlert />
           {children}
         </main>
       </div>

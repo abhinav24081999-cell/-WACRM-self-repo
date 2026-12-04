@@ -19,6 +19,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { sendTemplateMessage } from '@/lib/whatsapp/meta-api';
+import { workspaceFeatureAllowed } from '@/lib/auth/workspace-entitlements';
 import { decrypt } from '@/lib/whatsapp/encryption';
 import {
   parseInternationalPhone,
@@ -250,6 +251,22 @@ export async function createBroadcast(
   };
 }
 
+const ACCESS_CHECK_EVERY = 25;
+
+/** Re-checks, during a long fan-out, that the workspace may still run campaigns. */
+function workspaceStillSending(db: SupabaseClient, broadcastId: string) {
+  let accountId: string | null | undefined;
+  return async () => {
+    if (accountId === undefined) {
+      const { data } = await db.from('broadcasts').select('account_id').eq('id', broadcastId).maybeSingle<{ account_id: string }>();
+      accountId = data?.account_id ?? null;
+    }
+    // Without the row (or on a lookup error) keep the earlier behaviour: the launch was already authorised.
+    if (!accountId) return true;
+    return workspaceFeatureAllowed(db, accountId, 'campaigns').catch(() => true);
+  };
+}
+
 /**
  * Fan out a {@link BroadcastPlan}: send each recipient's template
  * (phone-variant retry) and stamp its `broadcast_recipients` row.
@@ -267,7 +284,10 @@ export async function deliverBroadcast(
   db: SupabaseClient,
   plan: BroadcastPlan
 ): Promise<void> {
-  for (const recipient of plan.planned) {
+  const allowed = workspaceStillSending(db, plan.broadcastId);
+  for (const [index, recipient] of plan.planned.entries()) {
+    // A workspace suspended or expired mid-campaign stops here; the rest stay pending and can be resumed.
+    if (index % ACCESS_CHECK_EVERY === 0 && !(await allowed())) return;
     const variants = phoneVariants(recipient.phone);
     let sentMessageId: string | null = null;
     let lastError: string | null = null;

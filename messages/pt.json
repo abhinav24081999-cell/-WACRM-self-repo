@@ -338,7 +338,7 @@
       "conversionStatus": "Status da API de conversões",
       "viewCapi": "Ver status da API de conversões: {status}",
       "receiptHint": "Aceito significa que a Meta recebeu o evento. A atribuição é verificada na Meta.",
-      "notSentHint": "A etapa de qualificação foi atingida e está pronta para entrar na fila.",
+      "notSentHint": "Esta etapa foi alcançada, mas nenhum evento da Meta foi enfileirado. Enfileire-o pelo lead.",
       "testStatus": "Teste: {status}",
       "attempts": "{count} tentativas",
       "sentAt": "Enviado {date}",
@@ -357,8 +357,19 @@
         "credentials": "Verifique a conexão ou as credenciais da Meta.",
         "identifiers": "Confira os identificadores da Meta do lead.",
         "uncertain": "Não foi possível confirmar a entrega à Meta.",
-        "delivery": "Revise o evento no histórico de conversões."
-      }
+        "delivery": "Revise o evento no histórico de conversões.",
+        "value": "Adicione o valor do negócio no lead. O evento é enviado ao salvar."
+      },
+      "stageStatus": "{stage}: {status}",
+      "reasonCode": "Código: {reason}",
+      "issueShort": {
+        "credentials": "Conexão com a Meta",
+        "identifiers": "IDs do lead",
+        "uncertain": "Não confirmado",
+        "delivery": "Erro de envio",
+        "value": "Valor ausente"
+      },
+      "metaOnlyHint": "Somente Qualificado e Convertido são enviados à Meta. As outras etapas ficam no CRM."
     },
     "conversationList": {
       "channelFilter": "Canal",
@@ -729,7 +740,14 @@
         "referral_headline": "Título da referência",
         "meta_page_id": "ID da página da Meta",
         "landing_url": "URL da página de destino"
-      }
+      },
+      "dealValue": "Valor do negócio",
+      "dealCurrency": "Moeda",
+      "dealCurrencyDefault": "Padrão do espaço",
+      "dealValueHint": "Em leads do WhatsApp, Instagram e Messenger, Convertido é enviado à Meta como uma compra com este valor.",
+      "dealValueRequired": "Informe o valor do negócio para marcar este lead de chat como Convertido. A Meta precisa do valor.",
+      "dealValueInvalid": "Informe um valor válido.",
+      "dealCurrencyInvalid": "Use um código de moeda de 3 letras, como INR ou USD."
     },
     "detailView": {
       "tabs": {
@@ -2114,7 +2132,8 @@
       "phoneNumberIdNotNumeric": "O Phone Number ID deve conter apenas dígitos. Copie o id numérico em Meta → WhatsApp → Configuração da API, não o número de telefone em si.",
       "wabaIdNotNumeric": "O ID da conta do WhatsApp Business deve conter apenas dígitos. Copie-o em Meta → WhatsApp → Configuração da API.",
       "wabaSubscribed": "A conta do WhatsApp Business está inscrita neste app — os webhooks de entrada podem ser entregues.",
-      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la."
+      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la.",
+      "wabaOtherApp": "Sua conta do WhatsApp está inscrita em um app da Meta diferente do ID do app que você salvou. As mensagens não chegarão ao WACRM até você inscrevê-la no seu próprio app."
     },
     "sections": {
       "webhooks": "Webhooks",
@@ -2130,7 +2149,9 @@
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
       "api": "Chaves de API",
-      "conversion-feedback": "Feedback de conversão"
+      "conversion-feedback": "Feedback de conversão",
+      "meta": "Conexão com a Meta",
+      "plan": "Plano"
     },
     "groups": {
       "account": "Conta",
@@ -2512,7 +2533,9 @@
     "accessTitle": "Acesso ao espaço restrito",
     "access_expired": "Seu acesso expirou. Fale com o administrador do WACRM para renovar.",
     "access_suspended": "Seu acesso foi suspenso. Fale com o administrador do WACRM.",
-    "access_scheduled": "Seu acesso tem uma data de início futura. Fale com o administrador do WACRM."
+    "access_scheduled": "Seu acesso tem uma data de início futura. Fale com o administrador do WACRM.",
+    "plan_assigned": "Plano atribuído",
+    "plan_removed": "Plano removido"
   },
   "WorkspacePlans": {
     "createStaff": "Criar acesso da equipe",
@@ -2576,7 +2599,15 @@
     "role_campaigns": "Gerenciar e enviar campanhas",
     "role_automation": "Gerenciar e executar automações",
     "loading": "Carregando permissões…",
-    "accessLimited": "Seu plano ou função não permite esta ação."
+    "accessLimited": "Seu plano ou função não permite esta ação.",
+    "history": "Alterações de planos",
+    "noHistory": "Ainda não há alterações de planos.",
+    "unknownActor": "Administrador desconhecido",
+    "history_created": "Criou {name}",
+    "history_updated": "Editou {name}",
+    "history_archived": "Arquivou {name}",
+    "history_restored": "Restaurou {name}",
+    "history_deleted": "Excluiu {name}"
   },
   "PlatformDashboard": {
     "title": "Administração da plataforma",
@@ -2618,7 +2649,22 @@
     "renameConflict": "O nome do espaço mudou. Confira o nome atual e tente novamente.",
     "saved": "Nome do espaço salvo",
     "save": "Salvar nome",
-    "saving": "Salvando…"
+    "saving": "Salvando…",
+    "meta": "Meta",
+    "filters": "Filtrar clientes",
+    "filterAll": "Todos os clientes",
+    "filter_attention": "Precisam de atenção ({count})",
+    "filter_expiring": "Plano termina em 7 dias ({count})",
+    "filterEmpty_attention": "Nenhuma conexão com a Meta precisa de atenção.",
+    "filterEmpty_expiring": "Nenhum plano termina nos próximos 7 dias.",
+    "endsOn": "termina em {date}",
+    "metaHealth_none": "Não conectado",
+    "metaHealth_unchecked": "Ainda não verificado",
+    "metaHealth_ok": "Funcionando",
+    "metaHealth_warning": "Precisa de atenção",
+    "metaHealth_error": "Parou de funcionar",
+    "metaConnection": "Conexão com a Meta",
+    "metaCheckedAt": "Última verificação: {date}"
   },
   "PlatformAccess": {
     "admin": "Administração",
@@ -2727,7 +2773,12 @@
     "playground": {
       "suggestedOutcome": "Resultado sugerido",
       "followUpSuggested": "Acompanhamento sugerido",
-      "outcome": {"qualified": "Qualificado", "not_interested": "Sem interesse", "needs_information": "Precisa de mais informações", "human_review": "Revisão humana"},
+      "outcome": {
+        "qualified": "Qualificado",
+        "not_interested": "Sem interesse",
+        "needs_information": "Precisa de mais informações",
+        "human_review": "Revisão humana"
+      },
       "title": "Área de testes",
       "subtitle": "— teste respostas como se você fosse um cliente",
       "reset": "Reiniciar",
@@ -3110,7 +3161,7 @@
       "bodySampleEmpty": "O valor de exemplo #{n} do corpo está vazio.",
       "headerSampleEmpty": "O valor de exemplo #{n} do cabeçalho está vazio.",
       "languageRequired": "O idioma é obrigatório.",
-      "metaAppIdRequired": "Modelos com cabeçalho de mídia precisam de META_APP_ID configurado (usado no Resumable Upload da Meta). Adicione-o ao seu ambiente ou remova o cabeçalho de mídia.",
+      "metaAppIdRequired": "Modelos com cabeçalho de mídia precisam do ID do seu app da Meta. Salve-o em Configurações → Feedback de conversões → Seu app da Meta, ou remova o cabeçalho de mídia.",
       "headerUrlUnreachable": "Não foi possível buscar a URL da mídia do cabeçalho. Verifique se ela está acessível publicamente.",
       "headerUrlStatus": "A URL do cabeçalho {kind} retornou {status}. Ela precisa estar acessível publicamente.",
       "headerWrongType": "O cabeçalho {kind} deve ser {formats} (recebido: {contentType}).",
@@ -3341,6 +3392,253 @@
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
+    }
+  },
+  "MetaApp": {
+    "title": "Seu app da Meta",
+    "description": "Conecte seu próprio app da Meta. O WACRM recebe seus leads de formulários instantâneos e de clique para o WhatsApp e envia Qualificado e Convertido de volta à Meta.",
+    "webhookTitle": "Webhook da Meta",
+    "webhookHelp": "Use esta URL e este token de verificação em todos os produtos do seu app da Meta: WhatsApp, Página (Messenger e formulários instantâneos) e Instagram. Marque estes campos, depois salve os dados da página abaixo e inscreva a página.",
+    "callbackUrl": "URL de retorno",
+    "verifyToken": "Token de verificação",
+    "verifyTokenAfterSave": "Criado ao salvar pela primeira vez",
+    "fieldName": "Campos",
+    "formsTitle": "Leads de formulários instantâneos",
+    "crmTitle": "Conversões de formulários instantâneos (conjunto de dados CRM)",
+    "whatsappTitle": "Conversões de clique para o WhatsApp",
+    "whatsappDataset": "Conjunto de dados {dataset} na conta do WhatsApp Business {account}.",
+    "whatsappDatasetMissing": "Conecte o WhatsApp e use Encontrar conjunto de dados do WhatsApp.",
+    "fields": {
+      "pageId": "ID da página do Facebook",
+      "appSecret": "Chave secreta do app",
+      "pageAccessToken": "Token de acesso da página",
+      "adsAccessToken": "Token de leitura de anúncios (opcional)",
+      "crmDatasetId": "ID do conjunto de dados CRM",
+      "crmAccessToken": "Token da API de Conversões",
+      "crmTestCode": "Código de eventos de teste",
+      "whatsappAccessToken": "Token da API de Conversões (opcional, usa o token do WhatsApp)",
+      "whatsappTestCode": "Código de eventos de teste",
+      "appId": "ID do app"
+    },
+    "savedSecret": "Salvo. Digite para substituir.",
+    "notSaved": "Não salvo",
+    "live": "Enviar eventos reais",
+    "liveHelp": "Desligado: os eventos vão apenas para Eventos de teste da Meta. Ligue quando eles chegarem ao Gerenciador de Eventos.",
+    "save": "Salvar app da Meta",
+    "saved": "App da Meta salvo.",
+    "subscribe": "Inscrever página em leads",
+    "subscribed": "Página inscrita em leads.",
+    "subscribedTo": "{page} está inscrita em leads.",
+    "findDataset": "Encontrar conjunto de dados do WhatsApp",
+    "datasetReady": "O conjunto de dados do WhatsApp {dataset} está pronto.",
+    "check": "Verificar conexão",
+    "checkOk": "Conectado",
+    "checkMissing": "Não configurado",
+    "checks": {
+      "page": "Página do Facebook",
+      "crmDataset": "Conjunto de dados CRM",
+      "whatsappDataset": "Conjunto de dados do WhatsApp",
+      "app": "App da Meta"
+    },
+    "invalidField": "Verifique {field}.",
+    "errors": {
+      "generic": "Não foi possível atualizar o app da Meta.",
+      "page_in_use": "Outro espaço de trabalho já recebe os leads desta página.",
+      "page_not_configured": "Salve primeiro o ID e o token de acesso da página.",
+      "whatsapp_not_connected": "Conecte primeiro o WhatsApp nas Configurações.",
+      "meta_unreachable": "Não foi possível contatar a Meta. Tente novamente.",
+      "meta_dataset_missing": "A Meta não retornou um conjunto de dados.",
+      "app_in_use": "Outro espaço de trabalho já usa este app da Meta. Cada espaço precisa do seu próprio app.",
+      "social_in_use": "Outro espaço de trabalho já usa esta página ou conta do Instagram.",
+      "app_not_configured": "Salve primeiro o ID e a chave secreta do app.",
+      "page_mismatch": "A Meta retornou outra página. Verifique o ID da página e o token."
+    },
+    "stagesHelp": "Somente Qualificado e Convertido são enviados à Meta. Um lead de chat convertido é enviado como compra com seu valor. As outras etapas ficam no CRM.",
+    "appTitle": "App da Meta",
+    "appHelp": "O ID e a chave secreta do seu app, em Configurações do app → Básico no Meta for Developers. Use Verificar conexão para confirmá-los.",
+    "appConnected": "Conectado ao app da Meta {name}.",
+    "connectSocial": "Conectar Instagram e Messenger",
+    "socialHelp": "Usa o token da página salvo. Sua conta profissional do Instagram precisa estar vinculada a esta página, com o acesso a mensagens ativado no Instagram.",
+    "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
+    "socialNone": "não conectado",
+    "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}."
+  },
+  "MetaConnection": {
+    "title": "Conexão com a Meta",
+    "description": "Seu próprio app da Meta conecta WhatsApp, Instagram, Messenger e formulários de leads. Siga estas etapas; cada uma fica verde quando funciona.",
+    "progress": "{done} de {total} etapas concluídas",
+    "open": "Abrir",
+    "checkTokens": "Verificar tokens",
+    "none": "não conectado",
+    "status": {
+      "done": "Concluído",
+      "attention": "Precisa de atenção",
+      "todo": "Não iniciado"
+    },
+    "steps": {
+      "app": {
+        "title": "App da Meta",
+        "help": "Salve o ID e a chave secreta do app e use Verificar conexão."
+      },
+      "token": {
+        "title": "Tokens de acesso",
+        "help": "Use um token de usuário do sistema que nunca expira. Verifique os tokens para ver permissões e validade."
+      },
+      "whatsapp": {
+        "title": "Número do WhatsApp",
+        "help": "Salve o ID do número, o ID da conta do WhatsApp Business e o token, e registre o número."
+      },
+      "webhook": {
+        "title": "Webhook",
+        "help": "No seu app da Meta, defina esta URL de callback e este token para WhatsApp, Página e Instagram, e marque estes campos."
+      },
+      "page": {
+        "title": "Página do Facebook, Instagram e Messenger",
+        "help": "Salve o ID e o token da página e use Conectar Instagram e Messenger."
+      },
+      "conversions": {
+        "title": "API de Conversões",
+        "help": "Adicione seus conjuntos de dados, confira os eventos de teste e ative os eventos reais."
+      }
+    },
+    "detail": {
+      "app": "App conectado: {name}",
+      "token": "Tipo de token: {type}. Verificado em {checked}.",
+      "expires": "Expira em {date}.",
+      "neverExpires": "Nunca expira.",
+      "page": "Messenger: {messenger} · Instagram: {instagram}",
+      "url": "URL de callback",
+      "verifyToken": "Token de verificação",
+      "verifyTokenMissing": "Criado quando você salvar o app da Meta pela primeira vez",
+      "fields": "Campos",
+      "waiting": "Aguardando a primeira entrega",
+      "live": "Os eventos reais estão ativados.",
+      "test": "Modo de teste: os eventos vão apenas para eventos de teste."
+    },
+    "deliveries": {
+      "whatsapp": "Última entrega do WhatsApp",
+      "social": "Última entrega do Instagram/Messenger",
+      "leads": "Última entrega de formulários"
+    },
+    "tokens": {
+      "whatsapp": "token do WhatsApp",
+      "page": "token da página"
+    },
+    "problems": {
+      "app_unverified": "Use Verificar conexão para confirmar o ID e a chave secreta do app.",
+      "not_checked": "Os tokens ainda não foram verificados.",
+      "whatsapp_not_connected": "O número está salvo, mas ainda não está conectado.",
+      "no_delivery": "Nenhuma entrega do webhook chegou ainda. Confira a URL, o token de verificação e os campos no seu app da Meta.",
+      "social_not_connected": "Use Conectar Instagram e Messenger.",
+      "test_mode": "Os eventos vão apenas para eventos de teste. Ative os eventos reais quando chegarem.",
+      "invalid": "O {token} é inválido. Gere um novo.",
+      "expired": "O {token} expirou. Gere um novo.",
+      "expiring": "O {token} expira em menos de 7 dias.",
+      "short_lived": "O {token} é um token de usuário temporário. Use um token de usuário do sistema que nunca expira.",
+      "other_app": "O {token} pertence a outro app da Meta.",
+      "missing": "Falta a permissão {permission} no {token}.",
+      "quality_red": "A classificação de qualidade do seu número do WhatsApp está VERMELHA. A Meta pode limitar ou bloquear as mensagens.",
+      "no_recent_delivery": "Respostas foram enviadas pelo WhatsApp, mas nenhum webhook da Meta chegou em 7 dias. Confira a URL, o token de verificação e os campos no seu app da Meta.",
+      "rejected": "A Meta recusou o ID ou a chave secreta do seu app. Confira em Configurações."
+    },
+    "tokenResult": {
+      "ok": "Os tokens estão certos.",
+      "warning": "Os tokens funcionam, mas precisam de atenção.",
+      "error": "Um token não funciona mais."
+    },
+    "errors": {
+      "generic": "Não foi possível verificar os tokens.",
+      "app_not_configured": "Salve primeiro o ID e a chave secreta do app.",
+      "no_tokens": "Salve primeiro um token do WhatsApp ou da página.",
+      "meta_unreachable": "Não foi possível acessar a Meta. Tente novamente.",
+      "meta_error_190": "A Meta recusou a chave secreta do app. Confira no seu app da Meta.",
+      "meta_error_101": "A Meta recusou o ID do app. Confira no seu app da Meta."
+    },
+    "guide": {
+      "title": "Como configurar seu app da Meta",
+      "createApp": "Em developers.facebook.com, crie um app do tipo Empresa dentro do seu próprio portfólio empresarial.",
+      "products": "Adicione os produtos WhatsApp, Messenger e Instagram de que precisa, e Webhooks.",
+      "systemUser": "Em Configurações do negócio → Usuários do sistema, crie um usuário do sistema administrador e atribua a ele seu app, sua conta do WhatsApp e sua página.",
+      "permissions": "Gere um token com validade Nunca e as permissões whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages.",
+      "whatsapp": "Adicione seu número no WhatsApp Manager e anote o ID do número e o ID da conta do WhatsApp Business.",
+      "live": "Adicione uma URL de política de privacidade e mude o app para o modo ativo.",
+      "payment": "Adicione uma forma de pagamento para o WhatsApp nas configurações do negócio. A Meta cobra você diretamente.",
+      "paste": "Cole aqui o ID, a chave secreta do app e os tokens, e configure o webhook mostrado acima.",
+      "ownership": "O app da Meta, a conta do WhatsApp e seus custos pertencem à sua empresa. O WACRM é o software que você usa com eles."
+    },
+    "alert": {
+      "warningTitle": "Sua conexão com a Meta precisa de atenção",
+      "errorTitle": "Sua conexão com a Meta parou de funcionar",
+      "generic": "A verificação diária encontrou um problema com seu app da Meta ou seus tokens.",
+      "more": "{count, plural, one {Mais # problema.} other {Mais # problemas.}}",
+      "fix": "Corrigir",
+      "dismiss": "Dispensar"
+    }
+  },
+  "PlatformOperators": {
+    "title": "Equipe de administração",
+    "description": "Proprietários podem alterar tudo. O suporte vê todos os clientes, mas não altera nada.",
+    "none": "Por enquanto, só você.",
+    "role": "Função",
+    "role_owner": "Proprietário",
+    "role_support": "Suporte",
+    "email": "E-mail do login no WACRM",
+    "loginNeeded": "A pessoa precisa de um login no WACRM. Crie com Criar cliente, se necessário.",
+    "add": "Adicionar",
+    "added": "Adicionado à equipe de administração.",
+    "remove": "Remover",
+    "errors": {
+      "generic": "Não foi possível atualizar a equipe de administração.",
+      "owner_only": "Só proprietários podem alterar a equipe de administração.",
+      "user_not_found": "Nenhum login do WACRM usa este e-mail.",
+      "deployment_owner": "Esta pessoa já é a proprietária da instalação.",
+      "cannot_remove_self": "Você não pode remover a si mesmo.",
+      "invalid_input": "Informe um e-mail e uma função válidos.",
+      "preview_read_only": "Esta prévia é somente leitura."
+    }
+  },
+  "WorkspacePlanPanel": {
+    "title": "Seu plano",
+    "description": "Seu plano, limites e data de renovação. Para mudar ou renovar o plano, fale com seu provedor do WACRM.",
+    "loadFailed": "Não foi possível carregar seu plano.",
+    "plan": "Plano",
+    "noPlan": "Sem limites de plano",
+    "status": "Status",
+    "state_active": "Ativo",
+    "state_trial": "Teste",
+    "state_expired": "Expirado",
+    "state_suspended": "Suspenso",
+    "state_scheduled": "Ainda não começou",
+    "type_free": "Gratuito",
+    "type_trial": "Teste",
+    "type_paid": "Pago",
+    "type_lifetime": "Vitalício",
+    "cycle_monthly": "Mensal",
+    "cycle_yearly": "Anual",
+    "endsOn": "Termina em",
+    "noEnd": "Sem data de término",
+    "startsOn": "Começou em",
+    "daysLeft": "{days, plural, =0 {termina hoje} one {falta # dia} other {faltam # dias}}",
+    "usage": "Uso",
+    "limit_contacts": "Contatos",
+    "limit_team": "Vagas de administrador e agente",
+    "limit_whatsapp": "Números de WhatsApp",
+    "usedOf": "{used} de {limit}",
+    "usedUnlimited": "{used} · sem limite",
+    "features": "Recursos incluídos",
+    "feature_ai": "Agente de IA",
+    "feature_automation": "Automações e fluxos",
+    "feature_campaigns": "Transmissões",
+    "feature_api": "API",
+    "feature_webhooks": "Webhooks",
+    "feature_capi": "Retorno de conversões",
+    "contact": "Mudanças de plano e renovações são feitas pelo seu provedor do WACRM.",
+    "alert": {
+      "trialTitle": "{days, plural, =0 {Seu teste termina hoje} one {Seu teste termina em # dia} other {Seu teste termina em # dias}}",
+      "planTitle": "{days, plural, =0 {Seu plano termina hoje} one {Seu plano termina em # dia} other {Seu plano termina em # dias}}",
+      "body": "O acesso para depois de {date}. Fale com seu provedor do WACRM para renovar.",
+      "view": "Ver plano",
+      "dismiss": "Dispensar"
     }
   }
 }

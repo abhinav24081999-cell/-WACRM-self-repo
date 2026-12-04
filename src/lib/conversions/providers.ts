@@ -1,4 +1,5 @@
 import { sign } from 'node:crypto'
+import { META_GRAPH_VERSION } from '../../../supabase/functions/_shared/meta-ad-attribution'
 
 export type ConversionEvent = {
   id: string
@@ -19,16 +20,29 @@ export class DeliveryError extends Error {
   }
 }
 
-const metaRoutes: Record<string, string> = {
+const metaRoutes = {
   meta_instant_form: 'CRM', whatsapp: 'WHATSAPP', instagram_dm: 'INSTAGRAM', messenger: 'MESSENGER',
+} as const
+type MetaRoute = (typeof metaRoutes)[keyof typeof metaRoutes]
+
+export type MetaDestination = { dataset?: string; token?: string; businessAccount?: string; testCode?: string }
+
+/** Where one workspace's conversion events go. */
+export type ConversionSettings = {
+  meta: Partial<Record<MetaRoute, MetaDestination>>
+  /** Whether this workspace uses the deployment's Google Ads destination. */
+  google: boolean
+  live: boolean
 }
 
 export function feedbackWorkspace() {
   return process.env.CONVERSION_FEEDBACK_WORKSPACE_ID?.trim()
 }
 
-export function liveFeedbackEnabled() {
-  return process.env.VERCEL_ENV !== 'preview' && process.env.CONVERSION_FEEDBACK_ALLOW_LIVE === 'true'
+/** Preview deployments only ever send test events. */
+export function liveFeedbackEnabled(settings?: ConversionSettings) {
+  if (process.env.VERCEL_ENV === 'preview') return false
+  return settings ? settings.live : process.env.CONVERSION_FEEDBACK_ALLOW_LIVE === 'true'
 }
 
 export function isMessagingConversion(source: string) {
@@ -39,37 +53,58 @@ function numeric(value?: string) {
   return /^\d{1,40}$/.test(value ?? '') ? value : undefined
 }
 
-function metaConfig(source: string) {
-  const route = metaRoutes[source]
-  const dataset = numeric(process.env[`CONVERSION_META_${route}_DATASET_ID`]?.trim())
-  const token = process.env[`CONVERSION_META_${route}_ACCESS_TOKEN`]?.trim()
-  const businessAccount = numeric(process.env[`CONVERSION_META_${route}_ACCOUNT_ID`]?.trim())
-  return { dataset, token, businessAccount }
-}
-
-export function metaTestCode(source: string) {
-  const route = metaRoutes[source]
-  return route ? process.env[`CONVERSION_META_${route}_TEST_CODE`]?.trim() : undefined
+function routeFor(source: string): MetaRoute | undefined {
+  return Object.hasOwn(metaRoutes, source) ? metaRoutes[source as keyof typeof metaRoutes] : undefined
 }
 
 function googleAccount() {
   return numeric(process.env.CONVERSION_GOOGLE_CUSTOMER_ID?.trim().replaceAll('-', ''))
 }
 
-export function conversionTarget(source: string) {
-  return source === 'google_lead_form' || source === 'website_form' ? googleAccount() : metaConfig(source).dataset
+/** The deployment-wide destinations configured through environment variables. */
+export function envConversionSettings(): ConversionSettings {
+  const meta: ConversionSettings['meta'] = {}
+  for (const route of Object.values(metaRoutes)) {
+    meta[route] = {
+      dataset: numeric(process.env[`CONVERSION_META_${route}_DATASET_ID`]?.trim()),
+      token: process.env[`CONVERSION_META_${route}_ACCESS_TOKEN`]?.trim() || undefined,
+      businessAccount: numeric(process.env[`CONVERSION_META_${route}_ACCOUNT_ID`]?.trim()),
+      testCode: process.env[`CONVERSION_META_${route}_TEST_CODE`]?.trim() || undefined,
+    }
+  }
+  return {
+    meta,
+    google: true,
+    live: process.env.CONVERSION_FEEDBACK_ALLOW_LIVE === 'true',
+  }
 }
 
-export function messagingConversionAccount(source: string) {
-  return isMessagingConversion(source) ? metaConfig(source).businessAccount : undefined
+function metaConfig(source: string, settings: ConversionSettings) {
+  const route = routeFor(source)
+  return (route && settings.meta[route]) || {}
 }
 
-export function configuredSources() {
-  const ready = Object.keys(metaRoutes).filter(source => {
-    const { dataset, token, businessAccount } = metaConfig(source)
+export function metaTestCode(source: string, settings = envConversionSettings()) {
+  return metaConfig(source, settings).testCode
+}
+
+export function conversionTarget(source: string, settings = envConversionSettings()) {
+  return source === 'google_lead_form' || source === 'website_form'
+    ? (settings.google ? googleAccount() : undefined)
+    : metaConfig(source, settings).dataset
+}
+
+export function messagingConversionAccount(source: string, settings = envConversionSettings()) {
+  return isMessagingConversion(source) ? metaConfig(source, settings).businessAccount : undefined
+}
+
+export function configuredSources(settings = envConversionSettings()) {
+  const ready: string[] = Object.keys(metaRoutes).filter(source => {
+    const { dataset, token, businessAccount } = metaConfig(source, settings)
     return Boolean(dataset && token && (source === 'meta_instant_form' || businessAccount))
   })
-  if (googleAccount() && process.env.CONVERSION_GOOGLE_CLIENT_EMAIL && process.env.CONVERSION_GOOGLE_PRIVATE_KEY) {
+  if (settings.google && googleAccount() && process.env.CONVERSION_GOOGLE_CLIENT_EMAIL &&
+    process.env.CONVERSION_GOOGLE_PRIVATE_KEY) {
     ready.push('google_lead_form', 'website_form')
   }
   return ready
@@ -92,9 +127,14 @@ export function metaEventPayload(event: ConversionEvent) {
   const user_data = event.source === 'whatsapp' ? { whatsapp_business_account_id, ctwa_clid }
     : event.source === 'instagram_dm' ? { instagram_business_account_id: account_id, ig_sid: sender_id }
       : { page_id: account_id, page_scoped_user_id: sender_id }
+  // A messaging conversion is a Purchase, which Meta only accepts with its amount and currency.
+  const purchase = event.destination === 'Purchase'
+    ? { custom_data: { value: Number(event.identifiers.value), currency: event.identifiers.currency } }
+    : {}
   return {
     ...base, action_source: 'business_messaging', user_data,
     messaging_channel: event.source === 'instagram_dm' ? 'instagram' : event.source,
+    ...purchase,
   }
 }
 
@@ -153,14 +193,15 @@ export async function googleAccessToken(scope = 'https://www.googleapis.com/auth
   return result.data.access_token as string
 }
 
-export async function sendConversion(event: ConversionEvent, googleToken: () => Promise<string>) {
+export async function sendConversion(event: ConversionEvent, googleToken: () => Promise<string>,
+  settings = envConversionSettings()) {
   const headers = (token: string) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' })
-  if (event.provider_target && event.provider_target !== conversionTarget(event.source)) {
+  if (event.provider_target && event.provider_target !== conversionTarget(event.source, settings)) {
     throw new DeliveryError('provider_destination_changed')
   }
   if (event.source === 'google_lead_form' || event.source === 'website_form') {
     const customerId = googleAccount()
-    if (!customerId) throw new DeliveryError('google_customer_missing')
+    if (!customerId || !settings.google) throw new DeliveryError('google_customer_missing')
     const managerId = numeric(process.env.CONVERSION_GOOGLE_MANAGER_ID?.trim().replaceAll('-', ''))
     const body = googleEventPayload(event, customerId, managerId)
     const result = await post('https://datamanager.googleapis.com/v1/events:ingest', headers(await googleToken()), JSON.stringify(body))
@@ -170,7 +211,7 @@ export async function sendConversion(event: ConversionEvent, googleToken: () => 
     return typeof requestId === 'string' ? requestId.slice(0, 255) : null
   }
 
-  const { dataset, token, businessAccount } = metaConfig(event.source)
+  const { dataset, token, businessAccount, testCode } = metaConfig(event.source, settings)
   if (!dataset || !token) throw new DeliveryError('meta_destination_missing')
   if (event.source !== 'meta_instant_form' && (!businessAccount || businessAccount !==
     (event.source === 'whatsapp' ? event.identifiers.whatsapp_business_account_id : event.identifiers.account_id))) {
@@ -183,7 +224,6 @@ export async function sendConversion(event: ConversionEvent, googleToken: () => 
     throw new DeliveryError('meta_event_precedes_lead')
   }
   if (Date.now() - occurredAt > 7 * 24 * 60 * 60 * 1000) throw new DeliveryError('meta_event_expired')
-  const testCode = metaTestCode(event.source)
   if (event.test_mode && !testCode) throw new DeliveryError('meta_test_code_missing')
   const metaEvent = metaEventPayload(event)
   if (metaEvent.event_time > Math.floor(Date.now() / 1000)) throw new DeliveryError('meta_event_timestamp_pending', true)
@@ -191,7 +231,7 @@ export async function sendConversion(event: ConversionEvent, googleToken: () => 
   const messaging = isMessagingConversion(event.source)
   let result
   try {
-    result = await post(`https://graph.facebook.com/v27.0/${dataset}/events`, headers(token), JSON.stringify(payload))
+    result = await post(`https://graph.facebook.com/${META_GRAPH_VERSION}/${dataset}/events`, headers(token), JSON.stringify(payload))
   } catch (error) {
     if (messaging) throw new DeliveryError('messaging_delivery_uncertain', false, true)
     throw error

@@ -27,9 +27,12 @@ const selectClass =
 export function CommercialWorkspace({
   workspace,
   protectAccess,
+  readOnly = false,
 }: {
   workspace: WorkspaceCommercial;
   protectAccess: boolean;
+  /** Support operators can see the commercial record but not change it. */
+  readOnly?: boolean;
 }) {
   const t = useTranslations('PlatformCommercial');
   const locale = useLocale();
@@ -168,7 +171,7 @@ export function CommercialWorkspace({
             </p>
           )}
           <form key={sub?.updated_at ?? 'new'} onSubmit={saveSubscription}>
-            <fieldset disabled={busy || protectAccess} className="grid gap-3">
+            <fieldset disabled={busy || protectAccess || readOnly} className="grid gap-3">
               <div className="grid gap-2">
                 <Label htmlFor="access-type">{t('accessType')}</Label>
                 <select
@@ -246,7 +249,7 @@ export function CommercialWorkspace({
             <p className="text-muted-foreground mt-1 text-sm">{t('manual')}</p>
           </div>
           <form onSubmit={recordPayment}>
-            <fieldset disabled={busy} className="grid gap-3">
+            <fieldset disabled={busy || readOnly} className="grid gap-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label htmlFor="amount">{t('amount')}</Label>
@@ -312,7 +315,7 @@ export function CommercialWorkspace({
                     <Button
                       variant="outline"
                       className="h-10"
-                      disabled={busy}
+                      disabled={busy || readOnly}
                       onClick={() => {
                         setMessage(null);
                         setVoiding(payment);

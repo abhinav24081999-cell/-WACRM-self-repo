@@ -14,7 +14,7 @@ app secrets. This page walks through the three setups.
 | Phone Number ID, WABA ID, access token, verify token, two-step PIN | `whatsapp_config` (one row per wacrm account, token encrypted) | per account |
 | Webhook callback URL | your Meta App → WhatsApp → Configuration | per Meta App |
 | `META_APP_SECRET` | server environment | per deployment — **may list several** |
-| `META_APP_ID` | server environment | per deployment — single value |
+| `META_APP_ID` | server environment | fallback for workspaces without a saved App ID |
 
 Meta signs every webhook delivery with the secret of the App the WABA
 is subscribed to. wacrm checks that signature against
@@ -53,6 +53,17 @@ Constraints:
   handshake (`GET /api/whatsapp/webhook`) accepts any account's token.
   Using the same string in every account keeps this simple.
 
+## Recommended: each client's own app, per-workspace webhook
+
+When every client brings their own Meta App, no env change or redeploy is
+needed. The client saves their app ID and app secret in **Settings →
+Conversion feedback → Your Meta app**, then sets
+`https://<your host>/api/meta/webhook/<workspace id>` and the shown verify
+token as the callback for WhatsApp (`messages`), Page and Instagram.
+Deliveries there are checked with that workspace's own app secret only, and
+WhatsApp changes are kept only for the workspace's own phone number ID and
+WABA. Setup B below is the older env-based alternative.
+
 ## Setup B — WABAs under different Meta Apps
 
 Sometimes the WABAs cannot share an app: two clients each own their own
@@ -83,29 +94,15 @@ so wacrm needs all of them.
 Rotating a secret: add the new one to the list, redeploy, then rotate
 in Meta, then remove the old one. Deliveries keep verifying throughout.
 
-## Setup C — what is not supported: a per-account Meta App ID
+## Meta App ID per workspace
 
-`META_APP_ID` is used for exactly one thing: Meta's Resumable Upload
-when a message template has an **image header** (the header sample must
-be an app-scoped upload handle, not a URL). It is a single value.
-
-With setup B, every account's image-header template upload therefore
-goes through the one app named in `META_APP_ID`, authenticated with
-that account's own token. If the account's token was generated under a
-different app's portfolio, Meta rejects the upload and the template
-submit returns that error. Text-only templates, sending, receiving and
-everything else are unaffected.
-
-Workarounds until a per-account app id exists:
-
-* Put the WABAs that need image-header templates under the app named
-  in `META_APP_ID`; or
-* Create image-header templates directly in WhatsApp Manager — once
-  approved, wacrm lists and sends them like any other template.
-
-A per-account `app_id` column on `whatsapp_config` would lift this; it
-is not planned for the near term because the only consumer is the
-template header upload.
+Meta's Resumable Upload, used when a message template has an image, video
+or document header, is app-scoped. WACRM uploads through the App ID the
+workspace saved in **Settings → Conversion feedback → Your Meta app**, with
+that workspace's own token. The WhatsApp settings check also compares the
+WABA's subscribed apps with this App ID and warns when the WABA is
+subscribed to a different app. `META_APP_ID` is only the fallback for
+workspaces that have not saved an App ID.
 
 ## Checking a multi-WABA deployment
 

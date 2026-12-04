@@ -68,7 +68,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const { accountId, userId, supabase } = await requireRole('admin');
-    const limit = checkRateLimit(
+    const limit = await checkRateLimit(
       'webhook-manager:' + userId,
       RATE_LIMITS.adminAction
     );
