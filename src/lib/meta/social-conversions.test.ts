@@ -80,3 +80,16 @@ it('sends live events without a Test Events code, and as tests while one is save
   await sendConversion({ ...event, source: 'instagram_dm', identifiers: { account_id: '1784', sender_id: '9001' } }, async () => '', settings)
   expect(JSON.parse(String(fetch.mock.calls[1][1]?.body))).toMatchObject({ test_event_code: 'TEST2' })
 })
+
+it("lets the workspace's Send to Meta switch pause the env-configured workspace", async () => {
+  vi.stubEnv('CONVERSION_FEEDBACK_WORKSPACE_ID', workspace)
+  vi.stubEnv('CONVERSION_FEEDBACK_ALLOW_LIVE', 'true')
+  try {
+    read.mockResolvedValue({ accountId: workspace, liveEnabled: false, health: { tokenScopes: [] } })
+    expect((await loadConversionSettings(workspace)).live).toBe(false)
+    read.mockResolvedValue(null)
+    expect((await loadConversionSettings(workspace)).live).toBe(true)
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})

@@ -17,8 +17,14 @@ status, and opens the place where you fix it.
 3. Under **App settings → Basic**, copy the **App ID** and **App secret**.
    Add a privacy policy URL, then switch the app to **Live** mode.
 
-Because the app only uses your own business's assets, it does not need
-App Review.
+Whether the app needs App Review depends on who owns it and what it touches.
+An app owned by your own Business Portfolio, used by people with a role on
+it, with your own WhatsApp Business Account, Page and Instagram account, can
+usually use these permissions with Standard Access. If someone else's assets
+are involved, or Meta asks for Advanced Access, App Review is required. Check
+**App Review → Permissions and Features** in your app before going live, and
+note who owns the app, the WhatsApp Business Account, the Page and the
+datasets.
 
 ## 2. Create a token that never expires
 
@@ -31,7 +37,7 @@ App Review.
 
 | For | Permissions |
 | --- | --- |
-| WhatsApp | `whatsapp_business_management`, `whatsapp_business_messaging` |
+| WhatsApp | `whatsapp_business_management`, `whatsapp_business_messaging`; for Click-to-WhatsApp conversion events also `whatsapp_business_manage_events` |
 | Lead forms | `leads_retrieval`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, `pages_manage_ads` |
 | Messenger | `pages_messaging`, `pages_manage_metadata` |
 | Instagram | `instagram_basic`, `instagram_manage_messages` |
@@ -84,9 +90,11 @@ Converted goes to Meta by itself, and the inbox shows each lead's Meta status
 (sent, pending, failed or not sent). **Settings → Conversion feedback** shows
 which channels are working and has the one **Send to Meta** switch.
 
-To test first, save a Test Events code under **Testing and extras**; that
-channel's events then go to Events Manager → Test Events only, until you
-remove the code.
+A Test Events code (under **Testing and extras**) is optional. Events sent
+with it show in Events Manager → Test Events, but Meta still counts them for
+your ads, so use a code only with a separate test dataset. The channel line
+shows when Meta last accepted an event, which is how you know sending works.
+**Check tokens** warns when a token is missing an events permission.
 
 ## Daily health check
 

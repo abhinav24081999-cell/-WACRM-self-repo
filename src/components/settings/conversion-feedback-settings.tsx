@@ -50,6 +50,8 @@ type Connection = {
   sources: Source[];
   sendEnabled: boolean;
   metaTestSources: Source[];
+  /** When Meta last accepted an event from each source. Setup alone is not proof of delivery. */
+  lastAccepted: Partial<Record<Source, string>>;
 };
 type ChannelStatus = 'working' | 'testing' | 'paused' | 'setup';
 
@@ -159,8 +161,14 @@ export function ConversionFeedbackSettings({
       });
       if (!response.ok) throw new Error();
       // The retried event goes out now instead of waiting for the next scheduled run.
-      await fetch('/api/conversion-feedback/dispatch', { method: 'POST' });
-      toast.success(t('retried'));
+      const sent = await fetch('/api/conversion-feedback/dispatch', {
+        method: 'POST',
+      }).then(
+        (result) => result.ok,
+        () => false
+      );
+      // A requeued event that could not go out now is picked up by the scheduled run.
+      toast.success(t(sent ? 'retried' : 'requeued'));
       setRevision((value) => value + 1);
     } catch {
       toast.error(t('runError'));
@@ -236,6 +244,18 @@ export function ConversionFeedbackSettings({
                   <p className="text-muted-foreground text-xs">
                     {t(`channel.${status}`)}
                   </p>
+                  {status !== 'setup' && (
+                    <p className="text-muted-foreground text-xs">
+                      {connection?.lastAccepted?.[source]
+                        ? t('lastAccepted', {
+                            date: format.dateTime(
+                              new Date(connection.lastAccepted[source]!),
+                              'short'
+                            ),
+                          })
+                        : t('noneAccepted')}
+                    </p>
+                  )}
                 </div>
                 {status === 'setup' && (
                   <Button

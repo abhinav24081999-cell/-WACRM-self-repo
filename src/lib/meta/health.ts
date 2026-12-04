@@ -46,7 +46,10 @@ export async function checkWorkspaceHealth(accountId: string, now = Date.now()):
     || (whatsapp?.waba_id ? await readWhatsAppToken(accountId, whatsapp.waba_id) : undefined)
 
   const checks = [
-    { name: 'whatsapp', token: whatsappToken, required: WHATSAPP_SCOPES },
+    // Meta accepts Click-to-WhatsApp conversion events only with the manage-events permission.
+    { name: 'whatsapp', token: whatsappToken, required: [
+      ...WHATSAPP_SCOPES, ...(row.whatsappDatasetId ? ['whatsapp_business_manage_events'] : []),
+    ] },
     {
       name: 'page', token: row.pageAccessToken, required: [
         ...PAGE_SCOPES, ...(instagram ? INSTAGRAM_SCOPES : []),

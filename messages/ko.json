@@ -102,7 +102,9 @@
         "unknown": "알 수 없음",
         "aContact": "연락처",
         "automationFallback": "자동화"
-      }
+      },
+      "loadFailed": "최근 활동을 불러오지 못했습니다.",
+      "retry": "다시 시도"
     },
     "emptyState": {
       "title": "아직 데이터가 충분하지 않습니다"
@@ -1778,8 +1780,8 @@
     "sendingOn": "Meta 전송이 켜져 있습니다.",
     "sendingOff": "Meta 전송이 일시 중지되었습니다. 다시 켤 때까지 새 이벤트는 대기합니다.",
     "channel": {
-      "working": "작동 중: 이벤트가 자동으로 Meta에 전송됩니다.",
-      "testing": "테스트 이벤트만 전송됩니다. 실제 전송하려면 Test Events 코드를 삭제하세요.",
+      "working": "준비됨: Qualified와 Converted가 자동으로 Meta에 전송됩니다.",
+      "testing": "테스트 코드가 저장됨: 이 이벤트는 Test Events에 표시되지만 광고에도 계속 반영됩니다. 테스트용 데이터 세트에서만 코드를 사용하세요.",
       "paused": "일시 중지됨: Meta로 전송을 켜세요.",
       "setup": "설정 필요: Meta 연결 페이지에서 데이터 세트를 연결하세요."
     },
@@ -1803,7 +1805,10 @@
       "more": "가져올 리드가 더 있습니다.",
       "end": "이 양식의 리드를 모두 처리했습니다.",
       "failed": "Meta에서 리드를 가져오지 못했습니다."
-    }
+    },
+    "lastAccepted": "Meta가 마지막으로 수락한 시간: {date}",
+    "noneAccepted": "Meta가 아직 이벤트를 수락하지 않았습니다.",
+    "requeued": "다시 대기열에 추가했습니다. 다음 실행 때 전송됩니다."
   },
   "Settings": {
     "pageTitle": "설정",
@@ -2160,7 +2165,8 @@
       "wabaIdNotNumeric": "WhatsApp 비즈니스 계정 ID는 숫자만 포함해야 합니다. Meta → WhatsApp → API 설정에서 복사하세요.",
       "wabaSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있어 수신 웹훅을 받을 수 있습니다.",
       "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요.",
-      "wabaOtherApp": "WhatsApp 계정이 저장한 앱 ID와 다른 Meta 앱에 구독되어 있습니다. 내 앱에 구독하기 전까지 메시지가 WACRM에 도착하지 않습니다."
+      "wabaOtherApp": "WhatsApp 계정이 저장한 앱 ID와 다른 Meta 앱에 구독되어 있습니다. 내 앱에 구독하기 전까지 메시지가 WACRM에 도착하지 않습니다.",
+      "webhookOwnApp": "워크스페이스 전용 콜백 URL입니다. 설정 → Meta 연결에 표시된 확인 토큰과 함께 사용하세요."
     },
     "sections": {
       "webhooks": "웹훅",
@@ -3459,7 +3465,7 @@
     "subscribe": "페이지 리드 구독",
     "subscribed": "페이지가 리드를 구독했습니다.",
     "subscribedTo": "{page} 페이지가 리드를 구독했습니다.",
-    "findDataset": "WhatsApp 데이터 세트 찾기",
+    "findDataset": "WhatsApp 데이터 세트 찾기 또는 만들기",
     "datasetReady": "WhatsApp 데이터 세트 {dataset}이(가) 준비되었습니다.",
     "check": "연결 확인",
     "checkOk": "연결됨",
@@ -3498,9 +3504,9 @@
     "socialTitle": "Instagram 및 Messenger 전환",
     "socialDatasets": "Messenger 데이터 세트: {messenger}. Instagram 데이터 세트: {instagram}.",
     "socialDatasetsMissing": "Instagram 및 Messenger를 연결한 다음 Instagram 및 Messenger 데이터 세트 찾기를 사용하세요. 페이지 토큰에 page_events 및 instagram_manage_events 권한이 필요합니다.",
-    "findSocialDatasets": "Instagram 및 Messenger 데이터 세트 찾기",
+    "findSocialDatasets": "Instagram 및 Messenger 데이터 세트 찾기 또는 만들기",
     "testTitle": "테스트 및 추가 항목(선택)",
-    "testHelp": "실제 이벤트를 보내려면 비워 두세요. Test Events 코드가 있으면 삭제할 때까지 해당 채널의 이벤트가 Meta Test Events로만 전송됩니다."
+    "testHelp": "일반 전송에서는 비워 두세요. Test Events 코드가 있으면 이 채널의 이벤트가 이벤트 관리자 → Test Events에 표시되지만, Meta는 여전히 광고에 반영하므로 별도의 테스트 데이터 세트에서만 사용하세요."
   },
   "MetaConnection": {
     "title": "Meta 연결",
@@ -3579,7 +3585,7 @@
       "no_recent_delivery": "WhatsApp으로 답장을 보냈지만 7일 동안 Meta 웹훅이 도착하지 않았습니다. Meta 앱의 콜백 URL, 확인 토큰, 필드를 확인하세요.",
       "rejected": "Meta가 앱 ID 또는 앱 시크릿을 거부했습니다. 설정에서 확인하세요.",
       "paused": "Meta 전송이 일시 중지되었습니다. 전환 피드백에서 켜세요.",
-      "test_code": "Test Events 코드가 저장되어 있어 해당 이벤트는 Test Events로만 전송됩니다. 실제 전송하려면 삭제하세요."
+      "test_code": "Test Events 코드가 저장되어 있습니다. 해당 이벤트는 Test Events에 표시되지만 광고에도 계속 반영됩니다. 테스트 데이터 세트가 아니라면 삭제하세요."
     },
     "tokenResult": {
       "ok": "토큰이 정상입니다.",
@@ -3613,7 +3619,11 @@
       "more": "{count, plural, other {문제가 #개 더 있습니다.}}",
       "fix": "해결하기",
       "dismiss": "닫기"
-    }
+    },
+    "loading": "Meta 설정을 불러오는 중…",
+    "loadFailed": "Meta 설정을 불러오지 못했습니다.",
+    "loadDenied": "워크스페이스 관리자만 Meta 연결을 볼 수 있습니다.",
+    "retry": "다시 시도"
   },
   "PlatformOperators": {
     "title": "관리자 팀",

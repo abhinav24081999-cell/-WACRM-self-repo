@@ -80,11 +80,16 @@ function DashboardPageInner() {
     refresh(range)
   }, [range, refresh])
 
+  const [activityRevision, setActivityRevision] = useState(0)
   useEffect(() => {
     loadActivity(createClient(), 50)
       .then(setActivity)
       .catch((err) => console.error('[dashboard] activity failed:', err))
       .finally(() => setActivityLoading(false))
+  }, [activityRevision])
+  const retryActivity = useCallback(() => {
+    setActivityLoading(true)
+    setActivityRevision((value) => value + 1)
   }, [])
 
   useEffect(() => {
@@ -180,7 +185,7 @@ function DashboardPageInner() {
             </div>
           </div>
 
-          <ActivityFeed items={activity} loading={activityLoading} />
+          <ActivityFeed items={activity} loading={activityLoading} onRetry={retryActivity} />
         </>
       )}
     </div>

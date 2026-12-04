@@ -102,7 +102,9 @@
         "unknown": "Desconhecido",
         "aContact": "um contato",
         "automationFallback": "Automação"
-      }
+      },
+      "loadFailed": "Não foi possível carregar a atividade recente.",
+      "retry": "Tentar de novo"
     },
     "emptyState": {
       "title": "Ainda não há dados suficientes"
@@ -1778,8 +1780,8 @@
     "sendingOn": "O envio para a Meta está ativado.",
     "sendingOff": "O envio para a Meta está pausado. Novos eventos aguardam até você ativá-lo de novo.",
     "channel": {
-      "working": "Funcionando: os eventos vão para a Meta automaticamente.",
-      "testing": "Somente eventos de teste. Remova o código de Test Events para ir ao vivo.",
+      "working": "Pronto: Qualificado e Convertido vão para a Meta automaticamente.",
+      "testing": "Código de teste salvo: esses eventos aparecem no Test Events, mas continuam contando para os anúncios. Use um código só com um conjunto de dados de teste.",
       "paused": "Pausado: ative Enviar para a Meta.",
       "setup": "Precisa de configuração: conecte o conjunto de dados na página de conexão com a Meta."
     },
@@ -1803,7 +1805,10 @@
       "more": "Há mais leads disponíveis.",
       "end": "Todos os leads deste formulário foram processados.",
       "failed": "Não foi possível importar os leads da Meta."
-    }
+    },
+    "lastAccepted": "Último aceito pela Meta: {date}",
+    "noneAccepted": "A Meta ainda não aceitou nenhum evento.",
+    "requeued": "Na fila de novo. Será enviado na próxima execução."
   },
   "Settings": {
     "pageTitle": "Configurações",
@@ -2160,7 +2165,8 @@
       "wabaIdNotNumeric": "O ID da conta do WhatsApp Business deve conter apenas dígitos. Copie-o em Meta → WhatsApp → Configuração da API.",
       "wabaSubscribed": "A conta do WhatsApp Business está inscrita neste app — os webhooks de entrada podem ser entregues.",
       "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la.",
-      "wabaOtherApp": "Sua conta do WhatsApp está inscrita em um app da Meta diferente do ID do app que você salvou. As mensagens não chegarão ao WACRM até você inscrevê-la no seu próprio app."
+      "wabaOtherApp": "Sua conta do WhatsApp está inscrita em um app da Meta diferente do ID do app que você salvou. As mensagens não chegarão ao WACRM até você inscrevê-la no seu próprio app.",
+      "webhookOwnApp": "A URL de callback do seu próprio espaço de trabalho. Use-a com o token de verificação mostrado em Configurações → Conexão com a Meta."
     },
     "sections": {
       "webhooks": "Webhooks",
@@ -3459,7 +3465,7 @@
     "subscribe": "Inscrever página em leads",
     "subscribed": "Página inscrita em leads.",
     "subscribedTo": "{page} está inscrita em leads.",
-    "findDataset": "Encontrar conjunto de dados do WhatsApp",
+    "findDataset": "Encontrar ou criar o conjunto de dados do WhatsApp",
     "datasetReady": "O conjunto de dados do WhatsApp {dataset} está pronto.",
     "check": "Verificar conexão",
     "checkOk": "Conectado",
@@ -3498,9 +3504,9 @@
     "socialTitle": "Conversões do Instagram e do Messenger",
     "socialDatasets": "Conjunto de dados do Messenger: {messenger}. Conjunto de dados do Instagram: {instagram}.",
     "socialDatasetsMissing": "Conecte o Instagram e o Messenger e depois use Encontrar conjuntos de dados do Instagram e do Messenger. O token da página precisa das permissões page_events e instagram_manage_events.",
-    "findSocialDatasets": "Encontrar conjuntos de dados do Instagram e do Messenger",
+    "findSocialDatasets": "Encontrar ou criar os conjuntos de dados do Instagram e Messenger",
     "testTitle": "Testes e extras (opcional)",
-    "testHelp": "Deixe em branco para enviar eventos reais. Um código de Test Events envia os eventos desse canal somente para o Test Events da Meta, até você removê-lo."
+    "testHelp": "Deixe em branco para o envio normal. Um código de Test Events faz os eventos deste canal aparecerem em Gerenciador de Eventos → Test Events, mas a Meta continua contando-os para os anúncios, então use-o só com um conjunto de dados de teste separado."
   },
   "MetaConnection": {
     "title": "Conexão com a Meta",
@@ -3579,7 +3585,7 @@
       "no_recent_delivery": "Respostas foram enviadas pelo WhatsApp, mas nenhum webhook da Meta chegou em 7 dias. Confira a URL, o token de verificação e os campos no seu app da Meta.",
       "rejected": "A Meta recusou o ID ou a chave secreta do seu app. Confira em Configurações.",
       "paused": "O envio para a Meta está pausado. Ative-o em Feedback de conversão.",
-      "test_code": "Há um código de Test Events salvo, então esses eventos vão só para o Test Events. Remova-o para ir ao vivo."
+      "test_code": "Há um código de Test Events salvo. Esses eventos aparecem no Test Events, mas continuam contando para os anúncios. Remova-o, a menos que seja um conjunto de dados de teste."
     },
     "tokenResult": {
       "ok": "Os tokens estão certos.",
@@ -3613,7 +3619,11 @@
       "more": "{count, plural, one {Mais # problema.} other {Mais # problemas.}}",
       "fix": "Corrigir",
       "dismiss": "Dispensar"
-    }
+    },
+    "loading": "Carregando sua configuração da Meta…",
+    "loadFailed": "Não foi possível carregar sua configuração da Meta.",
+    "loadDenied": "Só administradores do espaço de trabalho podem ver a conexão com a Meta.",
+    "retry": "Tentar de novo"
   },
   "PlatformOperators": {
     "title": "Equipe de administração",

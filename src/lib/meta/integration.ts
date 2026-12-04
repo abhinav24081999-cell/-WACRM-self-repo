@@ -77,6 +77,7 @@ export async function loadConversionSettings(accountId: string): Promise<Convers
       settings.meta[route] = { dataset, token: connection.accessToken, businessAccount: connection.externalId, testCode }
     }
   }
-  settings.live = settings.live || row.liveEnabled
+  // The workspace's own "Send to Meta" switch decides, so a pause also holds for the env-configured workspace.
+  settings.live = row.liveEnabled
   return settings
 }

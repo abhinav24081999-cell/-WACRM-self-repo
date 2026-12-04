@@ -13,11 +13,14 @@ live event within seconds.
 
 **Settings → Conversion feedback** (workspace admins) shows:
 - one line per channel (Lead forms, WhatsApp, Instagram, Messenger, and Google
-  when configured): *Working*, *Test Events only*, *Paused* or *Needs setup*,
-  with a button to the Meta connection page where it is set up;
+  when configured): *Ready*, *Test code saved*, *Paused* or *Needs setup*,
+  with a button to the Meta connection page where it is set up. *Ready* only
+  means the setup is complete; the line also shows when Meta last accepted an
+  event from that channel, which is the proof that delivery works;
 - the single **Send to Meta** switch. It is on by default; turning it off
   pauses delivery, and waiting events go out when it is turned back on;
-- recent events, with **Retry** on a failed one;
+- recent events, with **Retry** on a failed one. Retry says *Sent again* only
+  when the immediate run succeeded, otherwise *Queued again* for the next run;
 - **Advanced**, folded away: event names and delivery mode (automatic, manual
   or off) per channel and stage, and the Instant Form lead import. Manual
   rules are queued from a lead's detail view once it has reached that stage.
@@ -28,10 +31,17 @@ Keys, tokens, datasets and Test Events codes are entered only on
 ### Test Events codes are optional
 
 Events are live by default. A Test Events code saved for a channel (under
-**Testing and extras** on the Meta connection page) sends that channel's
-events to Meta Test Events only, and they are recorded as *Tested*. Remove the
-code to go live; the Meta connection checklist warns while one is saved.
-Vercel preview deployments never send live events.
+**Testing and extras** on the Meta connection page) adds `test_event_code`, so
+the events also show in Events Manager → Test Events and are recorded as
+*Tested*. They are **not** isolated: Meta still receives them in that dataset
+and can use them for ads targeting and measurement. Use a code only with a
+separate test dataset, never on the dataset your campaigns use. The Meta
+connection checklist warns while a code is saved. Vercel preview deployments
+never send live events.
+
+The workspace's **Send to Meta** switch always decides, including for the
+workspace named by `CONVERSION_FEEDBACK_WORKSPACE_ID`; the environment flag only
+applies when that workspace has not saved its own Meta app.
 
 ### Delivery timing
 
@@ -124,8 +134,9 @@ again after saving.
    automatic Qualified (`QualifiedLead`) and Converted (`Purchase`) rules.
    Connecting a different Page or Instagram account clears its dataset, so
    find the datasets again afterwards.
-6. That's it: events are live. To try a channel first, save its Test Events
-   code, check Events Manager → Test Events, then remove the code.
+6. That's it: events are live. To try a channel first, point it at a
+   separate test dataset with its Test Events code, check Events Manager →
+   Test Events, then switch back to the real dataset and remove the code.
 
 Once a workspace connects its Meta app, ad-referred WhatsApp, Instagram and
 Messenger chats also become leads for it.
@@ -164,8 +175,9 @@ or customer names. Only activate destinations you are authorized to share data w
 
 ## Testing and delivery
 
-1. To test, save the channel's Test Events code, then mark a lead from that
-   channel Qualified. Verify it in Meta Test Events, then remove the code.
+1. To test, use a separate test dataset and its Test Events code, then mark a
+   lead from that channel Qualified. Verify it in Meta Test Events, then
+   restore the real dataset and remove the code.
 2. Migration `20261204160000` moved older test-mode rules and waiting events
    to live and turned **Send to Meta** on for existing workspaces.
 3. Review **Recent events**. API acceptance is separate from attribution or
