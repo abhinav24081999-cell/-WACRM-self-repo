@@ -9,7 +9,7 @@ import {
 } from "@/lib/inbox/conversations";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
-import type { Conversation, ConversationStatus, Tag } from "@/types";
+import type { Conversation, Tag } from "@/types";
 import { Search, ChevronDown, X } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
@@ -43,11 +43,6 @@ interface ConversationListProps {
   initialFilter?: InboxFilter;
 }
 
-const STATUS_COLORS: Record<ConversationStatus, string> = {
-  open: "bg-primary",
-  pending: "bg-amber-500",
-  closed: "bg-muted-foreground",
-};
 
 
 export function ConversationList({
@@ -564,13 +559,6 @@ function ConversationItem({
                   {conversation.unread_count}
                 </span>
               )}
-              <span
-                className={cn(
-                  "h-2 w-2 rounded-full",
-                  STATUS_COLORS[conversation.status]
-                )}
-                title={conversation.status}
-              />
             </div>
           </div>
         </div>

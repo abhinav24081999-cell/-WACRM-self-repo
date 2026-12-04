@@ -344,7 +344,7 @@
       "attempts": "{count} intentos",
       "sentAt": "Enviado {date}",
       "status": {
-        "accepted": "Aceptado",
+        "accepted": "Enviado",
         "pending": "Pendiente",
         "sending": "Enviando",
         "failed": "Fallido",
@@ -428,7 +428,9 @@
       "assigneeNoLongerMember": "Ese compañero ya no es miembro de esta cuenta",
       "networkError": "error de red",
       "documentFallback": "Documento",
-      "you": "Tú"
+      "you": "Tú",
+      "call": "Llamar",
+      "callContact": "Llamar a {name}"
     },
     "sessionTimer": {
       "expired": "Expirada",

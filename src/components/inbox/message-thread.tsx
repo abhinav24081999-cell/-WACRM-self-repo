@@ -28,6 +28,7 @@ import {
   RefreshCw,
   PanelRightOpen,
   PanelRightClose,
+  Phone,
 } from "lucide-react";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
@@ -1060,6 +1061,19 @@ export function MessageThread({
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Call from the agent's own phone: the tel: link opens the device's dialer. */}
+          {!social && contact.phone && (
+            <a
+              href={`tel:${contact.phone.startsWith("+") ? "" : "+"}${contact.phone.replace(/[^\d+]/g, "")}`}
+              aria-label={t("callContact", { name: displayName })}
+              title={t("call")}
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-md px-2 text-xs text-emerald-700 transition-colors hover:bg-muted dark:text-emerald-300"
+            >
+              <Phone className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t("call")}</span>
+            </a>
+          )}
+
           {/* Contact-panel toggle — desktop only. The contact sidebar
               eats a chunk of horizontal width that crowds the thread on
               smaller laptops; this lets agents reclaim it when they just

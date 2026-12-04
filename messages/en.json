@@ -344,7 +344,7 @@
       "attempts": "{count} attempts",
       "sentAt": "Sent {date}",
       "status": {
-        "accepted": "Accepted",
+        "accepted": "Sent",
         "pending": "Pending",
         "sending": "Sending",
         "failed": "Failed",
@@ -428,7 +428,9 @@
       "assigneeNoLongerMember": "That teammate is no longer a member of this account",
       "networkError": "network error",
       "documentFallback": "Document",
-      "you": "You"
+      "you": "You",
+      "call": "Call",
+      "callContact": "Call {name}"
     },
     "sessionTimer": {
       "expired": "Expired",

@@ -344,7 +344,7 @@
       "attempts": "시도 {count}회",
       "sentAt": "전송 {date}",
       "status": {
-        "accepted": "수락됨",
+        "accepted": "전송됨",
         "pending": "대기 중",
         "sending": "전송 중",
         "failed": "실패",
@@ -428,7 +428,9 @@
       "assigneeNoLongerMember": "해당 팀원은 더 이상 이 계정의 멤버가 아닙니다",
       "networkError": "네트워크 오류",
       "documentFallback": "문서",
-      "you": "나"
+      "you": "나",
+      "call": "전화",
+      "callContact": "{name}에게 전화"
     },
     "sessionTimer": {
       "expired": "만료됨",
