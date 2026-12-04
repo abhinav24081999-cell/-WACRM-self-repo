@@ -3510,7 +3510,10 @@
       "expiring": "O {token} expira em menos de 7 dias.",
       "short_lived": "O {token} é um token de usuário temporário. Use um token de usuário do sistema que nunca expira.",
       "other_app": "O {token} pertence a outro app da Meta.",
-      "missing": "Falta a permissão {permission} no {token}."
+      "missing": "Falta a permissão {permission} no {token}.",
+      "quality_red": "A classificação de qualidade do seu número do WhatsApp está VERMELHA. A Meta pode limitar ou bloquear as mensagens.",
+      "no_recent_delivery": "Respostas foram enviadas pelo WhatsApp, mas nenhum webhook da Meta chegou em 7 dias. Confira a URL, o token de verificação e os campos no seu app da Meta.",
+      "rejected": "A Meta recusou o ID ou a chave secreta do seu app. Confira em Configurações."
     },
     "tokenResult": {
       "ok": "Os tokens estão certos.",
@@ -3536,6 +3539,14 @@
       "payment": "Adicione uma forma de pagamento para o WhatsApp nas configurações do negócio. A Meta cobra você diretamente.",
       "paste": "Cole aqui o ID, a chave secreta do app e os tokens, e configure o webhook mostrado acima.",
       "ownership": "O app da Meta, a conta do WhatsApp e seus custos pertencem à sua empresa. O WACRM é o software que você usa com eles."
+    },
+    "alert": {
+      "warningTitle": "Sua conexão com a Meta precisa de atenção",
+      "errorTitle": "Sua conexão com a Meta parou de funcionar",
+      "generic": "A verificação diária encontrou um problema com seu app da Meta ou seus tokens.",
+      "more": "{count, plural, one {Mais # problema.} other {Mais # problemas.}}",
+      "fix": "Corrigir",
+      "dismiss": "Dispensar"
     }
   }
 }

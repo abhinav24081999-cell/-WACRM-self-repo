@@ -80,3 +80,15 @@ delivery on the Meta connection page.
 Add your CRM dataset for lead forms, and click **Find WhatsApp dataset** for
 Click-to-WhatsApp. Check that events arrive in Events Manager → Test Events,
 then turn on **Send live events**.
+
+## Daily health check
+
+Once a day WACRM checks your connection with your own app:
+- whether each token is still valid, when it expires, and whether it has
+  the permissions above;
+- your WhatsApp number's quality rating;
+- whether Meta still delivers webhooks while you send replies.
+
+If something needs attention, workspace admins see a banner with a **Fix
+it** link to **Settings → Meta connection**. You can also run the same
+check at any time with **Check tokens**.

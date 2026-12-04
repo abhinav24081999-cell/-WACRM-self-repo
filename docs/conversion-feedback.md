@@ -130,6 +130,11 @@ or customer names. Only activate destinations you are authorized to share data w
    sent within seconds; the scheduled run retries and catches up. Use
    `Authorization: Bearer <CRON_SECRET>` with a Vercel scheduler or the
    app's existing `x-cron-secret` / `AUTOMATION_CRON_SECRET` convention.
+   `GET /api/meta/health/cron` uses the same secret. It runs daily
+   (`vercel.json`) and checks each workspace's own Meta app: token validity,
+   expiry and permissions, WhatsApp number quality, and silent webhooks. The
+   result appears in **Settings → Meta connection** and as a banner for the
+   workspace's admins.
 5. After authorization, enable live sending and switch the tested rules to
    **Live mode**. Keep the destination for a queued event stable across retries.
 

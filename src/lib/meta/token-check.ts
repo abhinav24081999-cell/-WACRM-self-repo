@@ -13,7 +13,7 @@ export type TokenInspection = {
   error?: string
 }
 
-export type TokenProblem = 'invalid' | 'expired' | 'expiring' | 'short_lived' | 'other_app' | `missing:${string}`
+export type TokenProblem = 'invalid' | 'expired' | 'expiring' | 'short_lived' | 'other_app' | 'quality_red' | 'no_recent_delivery' | `missing:${string}`
 
 export type TokenHealth = { status: 'ok' | 'warning' | 'error'; problems: TokenProblem[] }
 

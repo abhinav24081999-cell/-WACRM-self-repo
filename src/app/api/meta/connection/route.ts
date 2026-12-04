@@ -1,9 +1,7 @@
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { readMetaIntegration, readWhatsAppToken, saveMetaHealth } from '@/lib/meta/integration-store'
-import {
-  INSTAGRAM_SCOPES, PAGE_SCOPES, WHATSAPP_SCOPES, combineHealth, inspectToken, tokenHealth, type TokenHealth, type TokenInspection,
-} from '@/lib/meta/token-check'
+import { checkWorkspaceHealth } from '@/lib/meta/health'
+import { readMetaIntegration } from '@/lib/meta/integration-store'
 import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
 
 // The client's Meta setup as one checklist: what is done, what needs attention, and where to fix it.
@@ -92,42 +90,12 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null) as { action?: unknown } | null
     if (body?.action !== 'check_tokens') return new Response(null, { status: 400 })
 
-    const row = await readMetaIntegration(accountId)
-    if (!row?.appId || !row.appSecret) return Response.json({ error: 'app_not_configured' }, { status: 409 })
-    const [whatsapp, social] = await Promise.all([whatsappConfig(accountId), socialLabels(accountId)])
-    const whatsappToken = row.whatsappAccessToken
-      || (whatsapp?.waba_id ? await readWhatsAppToken(accountId, whatsapp.waba_id) : undefined)
-
-    const checks: { name: 'whatsapp' | 'page'; token?: string; required: string[] }[] = [
-      { name: 'whatsapp', token: whatsappToken, required: WHATSAPP_SCOPES },
-      { name: 'page', token: row.pageAccessToken, required: social.instagram ? [...PAGE_SCOPES, ...INSTAGRAM_SCOPES] : PAGE_SCOPES },
-    ]
-    const results: Record<string, { health: TokenHealth; type?: string; expiresAt: string | null }> = {}
-    const inspected: TokenInspection[] = []
-    for (const check of checks) {
-      if (!check.token) continue
-      try {
-        const token = await inspectToken(row.appId, row.appSecret, check.token)
-        inspected.push(token)
-        results[check.name] = { health: tokenHealth(token, check.required, row.appId), type: token.type, expiresAt: token.expiresAt }
-      } catch (error) {
-        const code = error instanceof Error ? error.message : 'meta_unreachable'
-        // Meta refusing the app credentials themselves (190/101) is a problem with the saved app, not the token.
-        return Response.json({ error: code.startsWith('meta_') ? code : 'meta_unreachable' }, { status: 502 })
-      }
+    const result = await checkWorkspaceHealth(accountId)
+    if (!result.ok) {
+      const status = result.error === 'app_not_configured' || result.error === 'no_tokens' ? 409 : 502
+      return Response.json({ error: result.error }, { status })
     }
-    if (!inspected.length) return Response.json({ error: 'no_tokens' }, { status: 409 })
-
-    const combined = combineHealth(Object.values(results).map(item => item.health))
-    const expiries = inspected.map(token => token.expiresAt).filter((value): value is string => Boolean(value)).sort()
-    await saveMetaHealth(accountId, {
-      tokenType: results.whatsapp?.type ?? results.page?.type,
-      tokenExpiresAt: expiries[0] ?? null,
-      tokenScopes: [...new Set(inspected.flatMap(token => token.scopes))],
-      status: combined.status,
-      error: Object.entries(results).flatMap(([name, item]) => item.health.problems.map(problem => `${name}:${problem}`)).join(',') || null,
-    })
-    return Response.json({ status: combined.status, tokens: results })
+    return Response.json({ status: result.status, tokens: result.tokens })
   } catch (error) {
     return toErrorResponse(error)
   }

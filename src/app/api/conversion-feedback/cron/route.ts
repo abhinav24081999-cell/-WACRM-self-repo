@@ -1,4 +1,4 @@
-import { verifyTokenMatches } from '@/lib/whatsapp/webhook-signature'
+import { rejectCronRequest } from '@/lib/cron-auth'
 import { feedbackWorkspace } from '@/lib/conversions/providers'
 import { drainConversionQueue } from '@/lib/conversions/worker'
 import { listMetaIntegrationAccounts } from '@/lib/meta/integration-store'
@@ -6,14 +6,8 @@ import { listMetaIntegrationAccounts } from '@/lib/meta/integration-store'
 export const maxDuration = 60
 
 export async function GET(request: Request) {
-  const bearer = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1]
-  const legacy = request.headers.get('x-cron-secret')
-  const cronSecret = process.env.CRON_SECRET
-  const automationSecret = process.env.AUTOMATION_CRON_SECRET
-  if (!cronSecret && !automationSecret) return new Response(null, { status: 503 })
-  const matches = (cronSecret && bearer && verifyTokenMatches(cronSecret, bearer)) ||
-    (automationSecret && legacy && verifyTokenMatches(automationSecret, legacy))
-  if (!matches) return new Response(null, { status: 401 })
+  const rejected = rejectCronRequest(request)
+  if (rejected) return rejected
   try {
     const env = feedbackWorkspace()
     const workspaces = [...new Set([...(env ? [env] : []), ...await listMetaIntegrationAccounts()])]

@@ -1,6 +1,7 @@
 {
   "regions": ["hnd1"],
   "crons": [
-    { "path": "/api/conversion-feedback/cron", "schedule": "0 2 * * *" }
+    { "path": "/api/conversion-feedback/cron", "schedule": "0 2 * * *" },
+    { "path": "/api/meta/health/cron", "schedule": "30 3 * * *" }
   ]
 }

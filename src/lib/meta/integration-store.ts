@@ -193,3 +193,13 @@ export async function saveMetaHealth(accountId: string, health: {
   }).eq('account_id', accountId)
   if (error) throw error
 }
+
+/** Workspaces with their own Meta app, the longest since their last health check first. */
+export async function listWorkspacesDueForHealthCheck(limit = 200) {
+  const { data, error } = await supabaseAdmin().from('meta_lead_integrations').select('account_id')
+    .not('app_id', 'is', null).not('app_secret', 'is', null)
+    .order('health_checked_at', { ascending: true, nullsFirst: true }).limit(limit)
+    .returns<{ account_id: string }[]>()
+  if (error) throw error
+  return (data ?? []).map(row => row.account_id)
+}
