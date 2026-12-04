@@ -127,7 +127,10 @@ or customer names. Only activate destinations you are authorized to share data w
    campaign reporting. Use the response ID for provider diagnostics.
 4. Configure a scheduler to call `GET /api/conversion-feedback/cron`. It
    processes every workspace that connected a Meta app. Events are normally
-   sent within seconds; the scheduled run retries and catches up. Use
+   sent within seconds; the scheduled run retries and catches up. Each run
+   starts at a random workspace and gives every workspace an equal share of
+   its 40 seconds; workspaces with events still waiting get another turn if
+   time is left, and the response reports how many were `unfinished`. Use
    `Authorization: Bearer <CRON_SECRET>` with a Vercel scheduler or the
    app's existing `x-cron-secret` / `AUTOMATION_CRON_SECRET` convention.
    `GET /api/meta/health/cron` uses the same secret. It runs daily

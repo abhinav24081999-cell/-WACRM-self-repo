@@ -60,10 +60,13 @@ export async function runConversionQueue(accountId: string) {
 /** Sends what is due now, including a Converted event that waited for its Qualified event. */
 export async function drainConversionQueue(accountId: string, deadline = Date.now() + 20_000) {
   const totals = { processed: 0, accepted: 0, tested: 0, retrying: 0, failed: 0, needsReview: 0 }
-  for (let batch = 0; batch < 20 && Date.now() < deadline; batch++) {
+  // `more` is true when this run stopped with events still waiting, so a scheduler can come back to it.
+  let more = false
+  for (let batch = 0; ; batch++) {
+    if (batch >= 20 || Date.now() >= deadline) { more = true; break }
     const result = await runConversionQueue(accountId)
     if (!result.processed) break
     for (const key of Object.keys(totals) as (keyof typeof totals)[]) totals[key] += result[key]
   }
-  return totals
+  return { ...totals, more }
 }
