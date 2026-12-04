@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { webhookFields } from './meta-app-settings';
+import { MetaAppSettings, webhookFields } from './meta-app-settings';
 import type { SettingsSection } from './settings-sections';
 import { useMetaProblemText } from './use-meta-problem-text';
 
@@ -13,7 +13,7 @@ type StepId = 'app' | 'token' | 'whatsapp' | 'webhook' | 'page' | 'conversions';
 type Step = {
   id: StepId;
   status: 'done' | 'attention' | 'todo';
-  fixIn: 'whatsapp' | 'conversion-feedback';
+  fixIn: 'whatsapp' | 'meta' | 'conversion-feedback';
   problems: string[];
   detail?: Record<string, unknown>;
 };
@@ -21,7 +21,7 @@ type Step = {
 const guideSteps = ['createApp', 'products', 'systemUser', 'permissions', 'whatsapp', 'live', 'payment', 'paste'] as const;
 const deliveryKinds = ['whatsapp', 'social', 'leads'] as const;
 
-/** One checklist of the client's own Meta setup, linking each step to where it is fixed. */
+/** The client's own Meta setup: a checklist of what works, and the form for the app's keys below it. */
 export function MetaConnection({ onSelect }: { onSelect: (section: SettingsSection) => void }) {
   const t = useTranslations('MetaConnection');
   const format = useFormatter();
@@ -101,7 +101,9 @@ export function MetaConnection({ onSelect }: { onSelect: (section: SettingsSecti
                     {t('checkTokens')}
                   </Button>
                 )}
-                <Button type="button" size="sm" variant={step.status === 'done' ? 'ghost' : 'outline'} onClick={() => onSelect(step.fixIn)}>
+                <Button type="button" size="sm" variant={step.status === 'done' ? 'ghost' : 'outline'} onClick={() => step.fixIn === 'meta'
+                    ? document.getElementById('meta-app')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    : onSelect(step.fixIn)}>
                   {t('open')}
                 </Button>
               </div>
@@ -117,6 +119,11 @@ export function MetaConnection({ onSelect }: { onSelect: (section: SettingsSecti
         </ol>
         <p className="mt-3 text-xs text-muted-foreground">{t('guide.ownership')}</p>
       </details>
+
+      {/* The one place where the app's keys, tokens and datasets are entered. */}
+      <div id="meta-app" className="scroll-mt-4">
+        <MetaAppSettings onChanged={() => setRevision(value => value + 1)} />
+      </div>
     </section>
   );
 }

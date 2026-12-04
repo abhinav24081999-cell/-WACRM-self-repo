@@ -13,6 +13,7 @@ import {
 } from '@/lib/flows/meta-send'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { deliverConversionsNow } from '@/lib/conversions/dispatch'
 import { sendSocialAiReply } from '@/lib/social/ai-reply'
 import type { InboxChannel } from '@/lib/social/channels'
 
@@ -215,6 +216,8 @@ export async function dispatchInboundToAiReply(
         p_follow_up: assessment.followUp,
       })
       if (error) console.error('[ai auto-reply] could not record assessment', error.code)
+      // A lead the AI marked Qualified or Converted is reported to Meta now, not at the next scheduled run.
+      else await deliverConversionsNow(accountId)
     }
 
     if (handoff || !text) {

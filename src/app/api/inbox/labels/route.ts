@@ -2,14 +2,13 @@ import { after } from "next/server";
 import { getCurrentAccount, toErrorResponse } from "@/lib/auth/account";
 import { hasMinRole } from "@/lib/auth/roles";
 import { configuredSources, liveFeedbackEnabled, messagingConversionAccount } from "@/lib/conversions/providers";
-import { drainConversionQueue } from "@/lib/conversions/worker";
+import { deliverConversionsNow } from "@/lib/conversions/dispatch";
 import { supabaseAdmin } from "@/lib/flows/admin-client";
 import {
   INBOX_LABEL_BATCH, META_INBOX_SOURCES, inboxCapiLabel, inboxLeadKey, inboxThreadKey,
   type InboxLabels, type InboxMetaLead, type InboxMetaRule, type InboxTag, type InboxThreadIdentity,
 } from "@/lib/inbox/labels";
 import { loadConversionSettings } from "@/lib/meta/integration";
-import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { readCappedBody } from "@/lib/whatsapp/webhook-body";
 
 export const maxDuration = 30;
@@ -124,12 +123,7 @@ export async function POST(request: Request) {
       // Send waiting events right away instead of at the next scheduled run, so a lead marked Qualified
       // or Converted (by an agent or by AI) shows Meta's answer within seconds. The budget keeps polling
       // from turning into a request per label refresh.
-      if (waiting && (await checkRateLimit(`capi-dispatch:${accountId}`, RATE_LIMITS.capiDispatch)).success) {
-        after(async () => {
-          try { await drainConversionQueue(accountId, Date.now() + 15_000); }
-          catch (error) { console.error("[capi] Immediate conversion delivery failed", error); }
-        });
-      }
+      if (waiting) after(() => deliverConversionsNow(accountId));
     }
 
     return Response.json(result, { headers: { "Cache-Control": "private, no-store" } });

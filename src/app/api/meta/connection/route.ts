@@ -10,7 +10,7 @@ import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit
 export const maxDuration = 30
 
 type StepStatus = 'done' | 'attention' | 'todo'
-type Step = { id: string; status: StepStatus; fixIn: 'whatsapp' | 'conversion-feedback'; problems: string[]; detail?: Record<string, unknown> }
+type Step = { id: string; status: StepStatus; fixIn: 'whatsapp' | 'meta' | 'conversion-feedback'; problems: string[]; detail?: Record<string, unknown> }
 
 async function whatsappConfig(accountId: string) {
   const { data, error } = await supabaseAdmin().from('whatsapp_config').select('phone_number_id, waba_id, status')
@@ -43,14 +43,16 @@ export async function GET(request: Request) {
     const datasets = Boolean((row?.crmDatasetId && row.crmAccessToken) || row?.whatsappDatasetId
       || row?.messengerDatasetId || row?.instagramDatasetId)
 
+    const sending = row?.liveEnabled ?? true
+    const testing = Boolean(row?.crmTestCode || row?.whatsappTestCode || row?.messengerTestCode || row?.instagramTestCode)
     const steps: Step[] = [
       {
-        id: 'app', fixIn: 'conversion-feedback', detail: { appId: row?.appId ?? null, appName: row?.appName ?? null },
+        id: 'app', fixIn: 'meta', detail: { appId: row?.appId ?? null, appName: row?.appName ?? null },
         status: appSaved && row?.appName ? 'done' : appSaved ? 'attention' : 'todo',
         problems: appSaved && !row?.appName ? ['app_unverified'] : [],
       },
       {
-        id: 'token', fixIn: 'conversion-feedback',
+        id: 'token', fixIn: 'meta',
         detail: { type: health?.tokenType ?? null, expiresAt: health?.tokenExpiresAt ?? null, checkedAt: health?.checkedAt ?? null },
         status: !health?.status ? 'todo' : health.status === 'ok' ? 'done' : 'attention',
         problems: health?.status ? tokenProblems : appSaved ? ['not_checked'] : [],
@@ -61,20 +63,21 @@ export async function GET(request: Request) {
         problems: whatsapp?.phone_number_id && !whatsappConnected ? ['whatsapp_not_connected'] : [],
       },
       {
-        id: 'webhook', fixIn: 'conversion-feedback',
+        id: 'webhook', fixIn: 'meta',
         detail: { url: `${new URL(request.url).origin}/api/meta/webhook/${accountId}`, verifyToken: row?.verifyToken ?? null, deliveries },
         status: Object.values(deliveries).some(Boolean) ? 'done' : row?.verifyToken ? 'attention' : 'todo',
         problems: row?.verifyToken && !Object.values(deliveries).some(Boolean) ? ['no_delivery'] : [],
       },
       {
-        id: 'page', fixIn: 'conversion-feedback', detail: { pageId: row?.pageId ?? null, ...social },
+        id: 'page', fixIn: 'meta', detail: { pageId: row?.pageId ?? null, ...social },
         status: pageSaved && social.messenger ? 'done' : pageSaved ? 'attention' : 'todo',
         problems: pageSaved && !social.messenger ? ['social_not_connected'] : [],
       },
       {
-        id: 'conversions', fixIn: 'conversion-feedback', detail: { live: row?.liveEnabled ?? false },
-        status: datasets && row?.liveEnabled ? 'done' : datasets ? 'attention' : 'todo',
-        problems: datasets && !row?.liveEnabled ? ['test_mode'] : [],
+        id: 'conversions', fixIn: 'conversion-feedback', detail: { live: sending },
+        status: datasets && sending && !testing ? 'done' : datasets ? 'attention' : 'todo',
+        // A saved Test Events code keeps that channel's events out of reporting until it is removed.
+        problems: datasets ? [...(sending ? [] : ['paused']), ...(testing ? ['test_code'] : [])] : [],
       },
     ]
     return Response.json({ steps }, { headers: { 'Cache-Control': 'private, no-store' } })

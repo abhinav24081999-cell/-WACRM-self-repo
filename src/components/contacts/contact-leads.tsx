@@ -111,6 +111,7 @@ export function ContactLeads({ accountId, contactId }: ContactScope) {
           lead={lead}
           canEdit={canEdit}
           onSaved={setSelected}
+          onDelivered={() => setFeedbackRevision(value => value + 1)}
           onBack={() => {
             setSelected(null);
             loadPage(page);
@@ -200,7 +201,11 @@ function QueueLeadFeedback({ lead, onQueued }: { lead: Lead; onQueued: () => voi
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'queue', leadId: lead.id, stage: selectedStage }),
       });
-      if (response.ok) { toast.success(t('queued')); onQueued(); }
+      if (response.ok) {
+        toast.success(t('queued'));
+        onQueued();
+        void fetch('/api/conversion-feedback/dispatch', { method: 'POST' }).then(onQueued, () => {});
+      }
       else toast.error(t(response.status === 422 ? 'missingMilestone' : 'queueError'));
     } catch { toast.error(t('queueError')); }
     finally { setBusy(false); }
@@ -221,10 +226,11 @@ function QueueLeadFeedback({ lead, onQueued }: { lead: Lead; onQueued: () => voi
   </div>;
 }
 
-function LeadForm({ accountId, contactId, lead, canEdit, onSaved, onBack }: ContactScope & {
+function LeadForm({ accountId, contactId, lead, canEdit, onSaved, onDelivered, onBack }: ContactScope & {
   lead: Lead | null;
   canEdit: boolean;
   onSaved: (lead: Lead) => void;
+  onDelivered: () => void;
   onBack: () => void;
 }) {
   const t = useTranslations('Contacts.leads');
@@ -278,6 +284,10 @@ function LeadForm({ accountId, contactId, lead, canEdit, onSaved, onBack }: Cont
     if (!data) return setSaveError(t('stale'));
     toast.success(t('saved'));
     onSaved(data as Lead);
+    // Qualified and Converted go to Meta right away; the status below refreshes with Meta's answer.
+    if ((changes.status === 'qualified' || changes.status === 'converted') && META_LEAD_SOURCES.includes(changes.source)) {
+      void fetch('/api/conversion-feedback/dispatch', { method: 'POST' }).then(onDelivered, () => {});
+    }
   }
 
   return (

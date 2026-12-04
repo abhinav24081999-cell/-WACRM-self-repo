@@ -70,16 +70,23 @@ delivery on the Meta connection page.
 1. Your Instagram account must be a **Professional** account linked to your
    Facebook Page. In the Instagram app, turn on **Settings → Messages →
    Connected tools → Allow access to messages**.
-2. In WACRM, **Settings → Conversion feedback → Your Meta app**, save the
+2. In WACRM, **Settings → Meta connection**, save the
    Page ID and Page token, then click **Connect Instagram & Messenger**.
    WACRM finds the linked Instagram account and subscribes the Page to
    messages and lead forms.
 
 ## 6. Conversions API
 
-Add your CRM dataset for lead forms, and click **Find WhatsApp dataset** for
-Click-to-WhatsApp. Check that events arrive in Events Manager → Test Events,
-then turn on **Send live events**.
+Add your CRM dataset for lead forms, click **Find WhatsApp dataset** for
+Click-to-WhatsApp, and **Find Instagram & Messenger datasets** for those chats.
+That's all: from then on, every lead you, your team or the AI mark Qualified or
+Converted goes to Meta by itself, and the inbox shows each lead's Meta status
+(sent, pending, failed or not sent). **Settings → Conversion feedback** shows
+which channels are working and has the one **Send to Meta** switch.
+
+To test first, save a Test Events code under **Testing and extras**; that
+channel's events then go to Events Manager → Test Events only, until you
+remove the code.
 
 ## Daily health check
 

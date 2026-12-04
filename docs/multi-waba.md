@@ -56,8 +56,7 @@ Constraints:
 ## Recommended: each client's own app, per-workspace webhook
 
 When every client brings their own Meta App, no env change or redeploy is
-needed. The client saves their app ID and app secret in **Settings →
-Conversion feedback → Your Meta app**, then sets
+needed. The client saves their app ID and app secret in **Settings → Meta connection**, then sets
 `https://<your host>/api/meta/webhook/<workspace id>` and the shown verify
 token as the callback for WhatsApp (`messages`), Page and Instagram.
 Deliveries there are checked with that workspace's own app secret only, and
@@ -98,7 +97,7 @@ in Meta, then remove the old one. Deliveries keep verifying throughout.
 
 Meta's Resumable Upload, used when a message template has an image, video
 or document header, is app-scoped. WACRM uploads through the App ID the
-workspace saved in **Settings → Conversion feedback → Your Meta app**, with
+workspace saved in **Settings → Meta connection**, with
 that workspace's own token. The WhatsApp settings check also compares the
 WABA's subscribed apps with this App ID and warns when the WABA is
 subscribed to a different app. `META_APP_ID` is only the fallback for

@@ -344,7 +344,7 @@
       "attempts": "{count} intentos",
       "sentAt": "Enviado {date}",
       "status": {
-        "accepted": "Aceptado",
+        "accepted": "Enviado",
         "pending": "Pendiente",
         "sending": "Enviando",
         "failed": "Fallido",
@@ -428,7 +428,9 @@
       "assigneeNoLongerMember": "Ese compañero ya no es miembro de esta cuenta",
       "networkError": "error de red",
       "documentFallback": "Documento",
-      "you": "Tú"
+      "you": "Tú",
+      "call": "Llamar",
+      "callContact": "Llamar a {name}"
     },
     "sessionTimer": {
       "expired": "Expirada",
@@ -1738,11 +1740,7 @@
     }
   },
   "ConversionFeedback": {
-    "title": "Comentarios de conversión",
-    "liveEnabled": "El envío en vivo está habilitado.",
-    "testOnly": "Solo modo de prueba.",
-    "configured": "Credenciales configuradas para {sources}.",
-    "connectionNeeded": "Añade credenciales del espacio y del proveedor para procesar eventos.",
+    "title": "Enviar Calificado y Convertido a Meta",
     "loadError": "No se pudieron cargar las reglas o el historial.",
     "adminOnly": "Solo los administradores pueden gestionar las conversiones.",
     "source": "Origen del lead",
@@ -1753,16 +1751,12 @@
     "manual": "Manual",
     "automatic": "Automático",
     "off": "Desactivado",
-    "testMode": "Modo de prueba",
-    "liveMode": "Modo en vivo",
     "save": "Guardar regla",
     "saved": "Regla guardada.",
     "saveError": "No se pudo guardar la regla.",
-    "history": "Historial de envíos",
+    "history": "Eventos recientes",
     "refresh": "Actualizar",
-    "process": "Procesar cola",
     "empty": "Aún no hay intentos de conversión.",
-    "processed": "{count} eventos procesados.",
     "runError": "No se pudo procesar la cola.",
     "attempts": "{count} intentos",
     "queue": "Poner conversión en cola",
@@ -1776,7 +1770,39 @@
       "accepted": "Aceptado por la API",
       "tested": "Probado",
       "failed": "Fallido",
-      "skipped": "Omitido"
+      "skipped": "Omitido",
+      "needs_review": "Requiere revisión"
+    },
+    "description": "Cuando un lead se marca como Calificado o Convertido, por ti, tu equipo o la IA, WACRM lo envía a Meta al instante. No hay nada más que hacer una vez conectado el canal.",
+    "sendSwitch": "Enviar a Meta",
+    "sendingOn": "El envío a Meta está activado.",
+    "sendingOff": "El envío a Meta está en pausa. Los nuevos eventos esperan hasta que lo vuelvas a activar.",
+    "channel": {
+      "working": "Funciona: los eventos van a Meta automáticamente.",
+      "testing": "Solo eventos de prueba. Elimina el código de Test Events para pasar a real.",
+      "paused": "En pausa: activa Enviar a Meta.",
+      "setup": "Falta configurar: conecta su conjunto de datos en la página de conexión con Meta."
+    },
+    "setUp": "Configurar",
+    "goLive": "Pasar a real",
+    "stagesHelp": "Solo se envían Calificado y Convertido. Un chat convertido se envía como Purchase, así que añade el valor del trato al marcarlo como Convertido.",
+    "testEvent": "Evento de prueba",
+    "reason": "Motivo: {reason}",
+    "retried": "Enviado de nuevo.",
+    "advanced": "Avanzado",
+    "advancedHelp": "Opcional. La configuración predeterminada ya envía ambas etapas automáticamente en cada canal conectado.",
+    "rulesTitle": "Nombres de eventos y entrega",
+    "import": {
+      "title": "Recuperar leads de formularios instantáneos de Meta",
+      "help": "Importa leads que llegaron a Meta mientras el webhook no estaba configurado, de 20 en 20.",
+      "formId": "ID del formulario instantáneo",
+      "start": "Importar leads",
+      "next": "Importar el siguiente lote",
+      "result": "{scanned} leídos · {imported} añadidos · {existing} ya en WACRM · {failed} fallidos.",
+      "retryPage": "Ejecuta el mismo lote otra vez para recuperar los leads fallidos.",
+      "more": "Hay más leads disponibles.",
+      "end": "Se procesaron todos los leads de este formulario.",
+      "failed": "No se pudieron importar los leads de Meta."
     }
   },
   "Settings": {
@@ -3165,7 +3191,7 @@
       "bodySampleEmpty": "El valor de ejemplo #{n} del cuerpo está vacío.",
       "headerSampleEmpty": "El valor de ejemplo #{n} del encabezado está vacío.",
       "languageRequired": "El idioma es obligatorio.",
-      "metaAppIdRequired": "Las plantillas con encabezado multimedia necesitan el ID de tu app de Meta. Guárdalo en Configuración → Retroalimentación de conversiones → Tu app de Meta, o quita el encabezado multimedia.",
+      "metaAppIdRequired": "Las plantillas con encabezado multimedia necesitan tu App ID de Meta. Guárdalo en Configuración → Conexión con Meta o quita el encabezado multimedia.",
       "headerUrlUnreachable": "No se pudo obtener la URL del medio del encabezado. Asegúrate de que sea accesible públicamente.",
       "headerUrlStatus": "La URL del encabezado {kind} devolvió {status}. Debe ser accesible públicamente.",
       "headerWrongType": "El encabezado {kind} debe ser {formats} (recibido: {contentType}).",
@@ -3419,17 +3445,15 @@
       "adsAccessToken": "Token de lectura de anuncios (opcional)",
       "crmDatasetId": "ID del conjunto de datos CRM",
       "crmAccessToken": "Token de la API de conversiones",
-      "crmTestCode": "Código de eventos de prueba",
+      "crmTestCode": "Código de Test Events de formularios instantáneos",
       "whatsappAccessToken": "Token de la API de conversiones (opcional, usa el token de WhatsApp)",
-      "whatsappTestCode": "Código de eventos de prueba",
+      "whatsappTestCode": "Código de Test Events de WhatsApp",
       "appId": "ID de la app",
       "messengerTestCode": "Código de eventos de prueba de Messenger",
       "instagramTestCode": "Código de eventos de prueba de Instagram"
     },
     "savedSecret": "Guardado. Escribe para reemplazar.",
     "notSaved": "No guardado",
-    "live": "Enviar eventos reales",
-    "liveHelp": "Desactivado: los eventos solo van a Eventos de prueba de Meta. Actívalo cuando lleguen al Administrador de eventos.",
     "save": "Guardar app de Meta",
     "saved": "App de Meta guardada.",
     "subscribe": "Suscribir página a leads",
@@ -3474,7 +3498,9 @@
     "socialTitle": "Conversiones de Instagram y Messenger",
     "socialDatasets": "Conjunto de datos de Messenger: {messenger}. Conjunto de datos de Instagram: {instagram}.",
     "socialDatasetsMissing": "Conecta Instagram y Messenger y luego usa Buscar conjuntos de datos de Instagram y Messenger. El token de la página necesita los permisos page_events e instagram_manage_events.",
-    "findSocialDatasets": "Buscar conjuntos de datos de Instagram y Messenger"
+    "findSocialDatasets": "Buscar conjuntos de datos de Instagram y Messenger",
+    "testTitle": "Pruebas y extras (opcional)",
+    "testHelp": "Déjalos vacíos para enviar eventos reales. Un código de Test Events envía los eventos de ese canal solo a Test Events de Meta, hasta que lo elimines."
   },
   "MetaConnection": {
     "title": "Conexión con Meta",
@@ -3511,7 +3537,7 @@
       },
       "conversions": {
         "title": "API de conversiones",
-        "help": "Añade tus conjuntos de datos, revisa los eventos de prueba y activa los eventos reales."
+        "help": "Conecta un conjunto de datos por canal. Los eventos pasan a real solos; el código de Test Events es solo para pruebas."
       }
     },
     "detail": {
@@ -3525,8 +3551,8 @@
       "verifyTokenMissing": "Se crea al guardar tu app de Meta por primera vez",
       "fields": "Campos",
       "waiting": "Esperando la primera entrega",
-      "live": "Los eventos reales están activados.",
-      "test": "Modo de prueba: los eventos solo van a eventos de prueba."
+      "live": "Los eventos van a Meta en cuanto un lead se marca como Calificado o Convertido.",
+      "test": "El envío a Meta está en pausa."
     },
     "deliveries": {
       "whatsapp": "Última entrega de WhatsApp",
@@ -3543,7 +3569,6 @@
       "whatsapp_not_connected": "El número está guardado pero aún no está conectado.",
       "no_delivery": "Aún no ha llegado ninguna entrega del webhook. Revisa la URL, el token de verificación y los campos en tu app de Meta.",
       "social_not_connected": "Usa Conectar Instagram y Messenger.",
-      "test_mode": "Los eventos solo van a eventos de prueba. Activa los eventos reales cuando lleguen.",
       "invalid": "El {token} no es válido. Genera uno nuevo.",
       "expired": "El {token} ha caducado. Genera uno nuevo.",
       "expiring": "El {token} caduca en menos de 7 días.",
@@ -3552,7 +3577,9 @@
       "missing": "Al {token} le falta el permiso {permission}.",
       "quality_red": "La calificación de calidad de tu número de WhatsApp es ROJA. Meta puede limitar o bloquear sus mensajes.",
       "no_recent_delivery": "Se enviaron respuestas por WhatsApp, pero no llegó ningún webhook de Meta en 7 días. Revisa la URL, el token de verificación y los campos en tu app de Meta.",
-      "rejected": "Meta rechazó el ID o el secreto de tu app. Revísalos en Configuración."
+      "rejected": "Meta rechazó el ID o el secreto de tu app. Revísalos en Configuración.",
+      "paused": "El envío a Meta está en pausa. Actívalo en Comentarios de conversión.",
+      "test_code": "Hay un código de Test Events guardado, así que esos eventos solo van a Test Events. Elimínalo para pasar a real."
     },
     "tokenResult": {
       "ok": "Los tokens están bien.",

@@ -117,6 +117,8 @@ it("labels each requested lead and sends waiting events right away", async () =>
   await after.mock.calls[0][0]();
   expect(drain).toHaveBeenCalledWith("workspace", expect.any(Number));
 
+  // The per-workspace budget, not the label refresh rate, decides how often a delivery run starts.
   for (let call = 0; call < 10; call++) await POST(request({leadIds: [id]}));
-  expect(after).toHaveBeenCalledTimes(6);
+  for (const [task] of after.mock.calls.slice(1)) await task();
+  expect(drain).toHaveBeenCalledTimes(6);
 });

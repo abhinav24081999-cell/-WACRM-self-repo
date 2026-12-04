@@ -84,6 +84,7 @@ function metaConfig(source: string, settings: ConversionSettings) {
   return (route && settings.meta[route]) || {}
 }
 
+/** The channel's Test Events code. While one is saved, that channel's events are sent as tests. */
 export function metaTestCode(source: string, settings = envConversionSettings()) {
   return metaConfig(source, settings).testCode
 }
@@ -227,7 +228,8 @@ export async function sendConversion(event: ConversionEvent, googleToken: () => 
   if (event.test_mode && !testCode) throw new DeliveryError('meta_test_code_missing')
   const metaEvent = metaEventPayload(event)
   if (metaEvent.event_time > Math.floor(Date.now() / 1000)) throw new DeliveryError('meta_event_timestamp_pending', true)
-  const payload = { data: [metaEvent], ...(event.test_mode && { test_event_code: testCode }) }
+  // A saved Test Events code sends this channel's events as tests; without one they go live.
+  const payload = { data: [metaEvent], ...(testCode && { test_event_code: testCode }) }
   const messaging = isMessagingConversion(event.source)
   let result
   try {

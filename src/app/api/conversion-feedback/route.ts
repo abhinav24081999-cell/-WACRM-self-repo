@@ -15,7 +15,8 @@ export async function GET() {
     const sources = configuredSources(settings)
     const available = sources.length > 0
     return Response.json({
-      available, sources, live: available && liveFeedbackEnabled(settings),
+      // `sendEnabled` is the workspace's "Send to Meta" switch; `live` is whether events actually go live here.
+      available, sources, live: available && liveFeedbackEnabled(settings), sendEnabled: settings.live,
       metaTestSources: sources.filter(source => Boolean(metaTestCode(source, settings))),
       metaIntake: {
         callbackConfigured: Boolean(await formVerifyTokenFor(accountId)),
@@ -42,15 +43,16 @@ export async function POST(request: Request) {
     try { body = JSON.parse(raw) } catch { return new Response(null, { status: 400 }) }
     if (body?.action === 'run') return Response.json(await drainConversionQueue(accountId))
     if (body?.action === 'save') {
-      const { source, stage, destination, delivery, test_mode } = body.rule ?? {}
+      // Rules are always live; a channel's Test Events code decides whether its events are tests.
+      const { source, stage, destination, delivery } = body.rule ?? {}
       if (typeof source !== 'string' || !['qualified', 'converted'].includes(stage) ||
         typeof destination !== 'string' || !/^[a-z\d_ ]{1,80}$/i.test(destination) ||
-        !['manual', 'automatic', 'off'].includes(delivery) || typeof test_mode !== 'boolean') {
+        !['manual', 'automatic', 'off'].includes(delivery)) {
         return new Response(null, { status: 400 })
       }
       const { data, error } = await supabaseAdmin().rpc('save_conversion_feedback_rule', {
         p_account_id: accountId, p_source: source, p_stage: stage, p_destination: destination,
-        p_delivery: delivery, p_test_mode: test_mode, p_allow_live: allowLive,
+        p_delivery: delivery, p_test_mode: false, p_allow_live: allowLive,
       })
       if (error) return new Response(null, { status: error.code === '23514' ? 400 : 503 })
       return new Response(null, { status: data ? 204 : 409 })

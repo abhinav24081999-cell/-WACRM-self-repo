@@ -60,3 +60,23 @@ it('sends a Messenger Purchase to its dataset and refuses a chat from another Pa
   await expect(sendConversion({ ...event, identifiers: { ...event.identifiers, account_id: '43' } }, async () => '', settings))
     .rejects.toMatchObject({ reason: 'meta_business_account_mismatch' })
 })
+
+it('sends live events without a Test Events code, and as tests while one is saved', async () => {
+  read.mockResolvedValue({
+    accountId: workspace, liveEnabled: true, health: { tokenScopes: [] }, messengerDatasetId: '700', instagramDatasetId: '800',
+    instagramTestCode: 'TEST2',
+  })
+  social.mockImplementation(async (_account: string, channel: 'messenger' | 'instagram') => connections[channel])
+  const settings = await loadConversionSettings(workspace)
+  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () =>
+    Response.json({ events_received: 1, fbtrace_id: 'trace' }))
+  vi.stubGlobal('fetch', fetch)
+  const event = {
+    id: 'evt', source: 'messenger', destination: 'QualifiedLead', test_mode: false, attempts: 0, attempt_limit: 5,
+    event_time: new Date(Date.now() - 60_000).toISOString(), identifiers: { account_id: '42', sender_id: '9001' },
+  }
+  await sendConversion(event, async () => '', settings)
+  expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).not.toHaveProperty('test_event_code')
+  await sendConversion({ ...event, source: 'instagram_dm', identifiers: { account_id: '1784', sender_id: '9001' } }, async () => '', settings)
+  expect(JSON.parse(String(fetch.mock.calls[1][1]?.body))).toMatchObject({ test_event_code: 'TEST2' })
+})
