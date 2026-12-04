@@ -102,7 +102,9 @@
         "unknown": "Unknown",
         "aContact": "a contact",
         "automationFallback": "Automation"
-      }
+      },
+      "loadFailed": "Could not load recent activity.",
+      "retry": "Try again"
     },
     "emptyState": {
       "title": "Not enough data yet"
@@ -1778,8 +1780,8 @@
     "sendingOn": "Sending to Meta is on.",
     "sendingOff": "Sending to Meta is paused. New events wait until you turn it back on.",
     "channel": {
-      "working": "Working: events go to Meta automatically.",
-      "testing": "Test Events only. Remove the Test Events code to go live.",
+      "working": "Ready: Qualified and Converted go to Meta automatically.",
+      "testing": "Test code saved: these events show in Test Events but still count for ads. Use a code only with a test dataset.",
       "paused": "Paused: turn on Send to Meta.",
       "setup": "Needs setup: connect its dataset on the Meta connection page."
     },
@@ -1803,7 +1805,10 @@
       "more": "More leads are available.",
       "end": "All leads from this form are done.",
       "failed": "Could not import leads from Meta."
-    }
+    },
+    "lastAccepted": "Last accepted by Meta: {date}",
+    "noneAccepted": "Meta has not accepted an event yet.",
+    "requeued": "Queued again. It will be sent at the next run."
   },
   "Settings": {
     "pageTitle": "Settings",
@@ -2160,7 +2165,8 @@
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
       "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
-      "wabaOtherApp": "Your WhatsApp account is subscribed to a different Meta app than the App ID you saved. Messages won’t reach WACRM until you subscribe it to your own app."
+      "wabaOtherApp": "Your WhatsApp account is subscribed to a different Meta app than the App ID you saved. Messages won’t reach WACRM until you subscribe it to your own app.",
+      "webhookOwnApp": "Your workspace's own callback URL. Use it with the verify token shown in Settings → Meta connection."
     },
     "sections": {
       "webhooks": "Webhooks",
@@ -3459,7 +3465,7 @@
     "subscribe": "Subscribe Page to leads",
     "subscribed": "Page subscribed to leads.",
     "subscribedTo": "{page} is subscribed to leads.",
-    "findDataset": "Find WhatsApp dataset",
+    "findDataset": "Find or create WhatsApp dataset",
     "datasetReady": "WhatsApp dataset {dataset} is ready.",
     "check": "Check connection",
     "checkOk": "Connected",
@@ -3498,9 +3504,9 @@
     "socialTitle": "Instagram and Messenger conversions",
     "socialDatasets": "Messenger dataset: {messenger}. Instagram dataset: {instagram}.",
     "socialDatasetsMissing": "Connect Instagram & Messenger, then use Find Instagram & Messenger datasets. The Page token needs the page_events and instagram_manage_events permissions.",
-    "findSocialDatasets": "Find Instagram & Messenger datasets",
+    "findSocialDatasets": "Find or create Instagram & Messenger datasets",
     "testTitle": "Testing and extras (optional)",
-    "testHelp": "Leave these empty to send live events. A Test Events code sends that channel's events to Meta Test Events only, until you remove it."
+    "testHelp": "Leave these empty for normal sending. A Test Events code makes this channel's events show in Events Manager → Test Events, but Meta still counts them for ads, so use one only with a separate test dataset."
   },
   "MetaConnection": {
     "title": "Meta connection",
@@ -3579,7 +3585,7 @@
       "no_recent_delivery": "Replies went out on WhatsApp, but no webhook from Meta arrived for 7 days. Check the callback URL, verify token and fields in your Meta app.",
       "rejected": "Meta rejected your App ID or App secret. Check them in Settings.",
       "paused": "Sending to Meta is paused. Turn it on in Conversion feedback.",
-      "test_code": "A Test Events code is saved, so those events go to Test Events only. Remove it to go live."
+      "test_code": "A Test Events code is saved. Those events show in Test Events but still count for ads. Remove it unless this is a test dataset."
     },
     "tokenResult": {
       "ok": "Tokens look good.",
@@ -3613,7 +3619,11 @@
       "more": "{count, plural, one {# more problem.} other {# more problems.}}",
       "fix": "Fix it",
       "dismiss": "Dismiss"
-    }
+    },
+    "loading": "Loading your Meta setup…",
+    "loadFailed": "Could not load your Meta setup.",
+    "loadDenied": "Only workspace admins can see the Meta connection.",
+    "retry": "Try again"
   },
   "PlatformOperators": {
     "title": "Admin team",

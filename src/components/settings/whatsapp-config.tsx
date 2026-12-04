@@ -135,10 +135,27 @@ export function WhatsAppConfig() {
   const [registrationProbe, setRegistrationProbe] =
     useState<RegistrationProbe | null>(null);
 
+  // A workspace with its own Meta app uses its own callback for every Meta product
+  // (Settings → Meta connection). The shared URL remains for older single-app installs.
+  const [ownMetaApp, setOwnMetaApp] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/meta/integration', { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (active) setOwnMetaApp(Boolean(data?.appId));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const webhookUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/api/whatsapp/webhook`
-      : '';
+    typeof window === 'undefined'
+      ? ''
+      : ownMetaApp && accountId
+        ? `${window.location.origin}/api/meta/webhook/${accountId}`
+        : `${window.location.origin}/api/whatsapp/webhook`;
 
   const fetchConfig = useCallback(async (acctId: string) => {
     setLoading(true);
@@ -862,6 +879,9 @@ export function WhatsAppConfig() {
           <CardContent>
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('webhookUrl')}</Label>
+              {ownMetaApp && (
+                <p className="text-xs text-muted-foreground">{t('webhookOwnApp')}</p>
+              )}
               <div className="flex gap-2">
                 <Input
                   readOnly

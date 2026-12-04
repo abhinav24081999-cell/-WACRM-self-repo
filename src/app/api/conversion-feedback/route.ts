@@ -14,7 +14,15 @@ export async function GET() {
     const settings = await loadConversionSettings(accountId)
     const sources = configuredSources(settings)
     const available = sources.length > 0
+    // The newest event Meta accepted per source: proof of delivery, unlike a saved setup.
+    const lastAccepted = Object.fromEntries((await Promise.all(sources.map(async source => {
+      const { data } = await supabaseAdmin().from('conversion_feedback_events').select('sent_at')
+        .eq('account_id', accountId).eq('source', source).eq('state', 'accepted').not('sent_at', 'is', null)
+        .order('sent_at', { ascending: false }).limit(1).maybeSingle<{ sent_at: string }>()
+      return data ? [[source, data.sent_at]] : []
+    }))).flat())
     return Response.json({
+      lastAccepted,
       // `sendEnabled` is the workspace's "Send to Meta" switch; `live` is whether events actually go live here.
       available, sources, live: available && liveFeedbackEnabled(settings), sendEnabled: settings.live,
       metaTestSources: sources.filter(source => Boolean(metaTestCode(source, settings))),

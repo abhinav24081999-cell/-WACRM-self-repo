@@ -19,6 +19,8 @@ import { Skeleton } from './skeleton'
 interface ActivityFeedProps {
   items: ActivityItem[] | null
   loading: boolean
+  /** Loading failed: show the error and a retry instead of an endless skeleton. */
+  onRetry?: () => void
 }
 
 const PAGE_SIZES = [5, 10, 20, 50] as const
@@ -34,7 +36,7 @@ const KIND_ICON: Record<ActivityKind, ComponentType<{ className?: string }>> = {
 
 import { useTranslations } from 'next-intl'
 
-export function ActivityFeed({ items, loading }: ActivityFeedProps) {
+export function ActivityFeed({ items, loading, onRetry }: ActivityFeedProps) {
   const t = useTranslations('Dashboard.activityFeed')
   // Start at 5 — a quick scan of the most recent events without
   // dominating vertical real estate. User expands explicitly via the
@@ -62,7 +64,15 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
         </Link>
       </header>
 
-      {loading || !items ? (
+      {!loading && !items && onRetry ? (
+        <div role="alert" className="space-y-2 p-5 text-sm">
+          <p>{t('loadFailed')}</p>
+          <button type="button" onClick={onRetry}
+            className="rounded-md border border-border px-3 py-1 text-xs font-medium hover:bg-muted">
+            {t('retry')}
+          </button>
+        </div>
+      ) : loading || !items ? (
         <div className="space-y-2 p-5">
           {Array.from({ length: 5 }).map((_, i) => (
             <Skeleton key={i} className="h-10 w-full" />

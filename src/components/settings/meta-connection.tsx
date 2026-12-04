@@ -26,15 +26,24 @@ export function MetaConnection({ onSelect }: { onSelect: (section: SettingsSecti
   const t = useTranslations('MetaConnection');
   const format = useFormatter();
   const [steps, setSteps] = useState<Step[] | null>(null);
+  // A failed load shows why and offers a retry instead of a blank panel.
+  const [loadError, setLoadError] = useState<'denied' | 'failed' | null>(null);
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
     void fetch('/api/meta/connection', { cache: 'no-store' })
-      .then(response => response.ok ? response.json() as Promise<{ steps: Step[] }> : null)
-      .then(data => { if (active && data) setSteps(data.steps); })
-      .catch(() => undefined);
+      .then(async response => {
+        if (!active) return;
+        if (response.status === 401 || response.status === 403) return setLoadError('denied');
+        if (!response.ok) return setLoadError('failed');
+        const data = await response.json() as { steps: Step[] };
+        if (!active) return;
+        setLoadError(null);
+        setSteps(data.steps);
+      })
+      .catch(() => { if (active) setLoadError('failed'); });
     return () => { active = false; };
   }, [revision]);
 
@@ -62,7 +71,18 @@ export function MetaConnection({ onSelect }: { onSelect: (section: SettingsSecti
 
   const problem = useMetaProblemText();
 
-  if (!steps) return null;
+  if (!steps) {
+    if (loadError === 'denied') return <p className="text-sm text-muted-foreground">{t('loadDenied')}</p>;
+    if (loadError) {
+      return (
+        <div role="alert" className="space-y-2 rounded-lg border p-4">
+          <p className="text-sm">{t('loadFailed')}</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => setRevision(value => value + 1)}>{t('retry')}</Button>
+        </div>
+      );
+    }
+    return <p role="status" className="text-sm text-muted-foreground">{t('loading')}</p>;
+  }
   const done = steps.filter(step => step.status === 'done').length;
 
   return (

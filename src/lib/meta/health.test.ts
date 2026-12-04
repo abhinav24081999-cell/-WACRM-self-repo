@@ -80,3 +80,11 @@ it('needs the workspace app', async () => {
   m.read.mockResolvedValue({ accountId: account, liveEnabled: false, health: { tokenScopes: [] } })
   expect(await checkWorkspaceHealth(account, now)).toEqual({ ok: false, error: 'app_not_configured' })
 })
+
+it('asks for the WhatsApp events permission once a WhatsApp dataset is saved', async () => {
+  m.read.mockResolvedValue({ accountId: account, appId: '123', appSecret: 'secret', liveEnabled: true, whatsappDatasetId: '900',
+    health: { tokenScopes: [], whatsappWebhookAt: '2026-12-03T00:00:00Z' } })
+  expect(await checkWorkspaceHealth(account, now)).toMatchObject({
+    problems: expect.arrayContaining(['whatsapp:missing:whatsapp_business_manage_events']),
+  })
+})
