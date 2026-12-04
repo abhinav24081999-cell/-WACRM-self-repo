@@ -2132,7 +2132,8 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "wabaOtherApp": "Tu cuenta de WhatsApp está suscrita a una app de Meta distinta del ID de app que guardaste. Los mensajes no llegarán a WACRM hasta que la suscribas a tu propia app."
     },
     "sections": {
       "webhooks": "Webhooks",
@@ -3133,7 +3134,7 @@
       "bodySampleEmpty": "El valor de ejemplo #{n} del cuerpo está vacío.",
       "headerSampleEmpty": "El valor de ejemplo #{n} del encabezado está vacío.",
       "languageRequired": "El idioma es obligatorio.",
-      "metaAppIdRequired": "Las plantillas con encabezado multimedia necesitan META_APP_ID configurado (se usa para el Resumable Upload de Meta). Agrégalo a tu entorno o quita el encabezado multimedia.",
+      "metaAppIdRequired": "Las plantillas con encabezado multimedia necesitan el ID de tu app de Meta. Guárdalo en Configuración → Retroalimentación de conversiones → Tu app de Meta, o quita el encabezado multimedia.",
       "headerUrlUnreachable": "No se pudo obtener la URL del medio del encabezado. Asegúrate de que sea accesible públicamente.",
       "headerUrlStatus": "La URL del encabezado {kind} devolvió {status}. Debe ser accesible públicamente.",
       "headerWrongType": "El encabezado {kind} debe ser {formats} (recibido: {contentType}).",

@@ -2132,7 +2132,8 @@
       "phoneNumberIdNotNumeric": "O Phone Number ID deve conter apenas dígitos. Copie o id numérico em Meta → WhatsApp → Configuração da API, não o número de telefone em si.",
       "wabaIdNotNumeric": "O ID da conta do WhatsApp Business deve conter apenas dígitos. Copie-o em Meta → WhatsApp → Configuração da API.",
       "wabaSubscribed": "A conta do WhatsApp Business está inscrita neste app — os webhooks de entrada podem ser entregues.",
-      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la."
+      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la.",
+      "wabaOtherApp": "Sua conta do WhatsApp está inscrita em um app da Meta diferente do ID do app que você salvou. As mensagens não chegarão ao WACRM até você inscrevê-la no seu próprio app."
     },
     "sections": {
       "webhooks": "Webhooks",
@@ -3133,7 +3134,7 @@
       "bodySampleEmpty": "O valor de exemplo #{n} do corpo está vazio.",
       "headerSampleEmpty": "O valor de exemplo #{n} do cabeçalho está vazio.",
       "languageRequired": "O idioma é obrigatório.",
-      "metaAppIdRequired": "Modelos com cabeçalho de mídia precisam de META_APP_ID configurado (usado no Resumable Upload da Meta). Adicione-o ao seu ambiente ou remova o cabeçalho de mídia.",
+      "metaAppIdRequired": "Modelos com cabeçalho de mídia precisam do ID do seu app da Meta. Salve-o em Configurações → Feedback de conversões → Seu app da Meta, ou remova o cabeçalho de mídia.",
       "headerUrlUnreachable": "Não foi possível buscar a URL da mídia do cabeçalho. Verifique se ela está acessível publicamente.",
       "headerUrlStatus": "A URL do cabeçalho {kind} retornou {status}. Ela precisa estar acessível publicamente.",
       "headerWrongType": "O cabeçalho {kind} deve ser {formats} (recebido: {contentType}).",

@@ -2132,7 +2132,8 @@
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
-      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it."
+      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
+      "wabaOtherApp": "Your WhatsApp account is subscribed to a different Meta app than the App ID you saved. Messages won’t reach WACRM until you subscribe it to your own app."
     },
     "sections": {
       "webhooks": "Webhooks",
@@ -3133,7 +3134,7 @@
       "bodySampleEmpty": "Body sample value #{n} is empty.",
       "headerSampleEmpty": "Header sample value #{n} is empty.",
       "languageRequired": "Language is required.",
-      "metaAppIdRequired": "Media-header templates need META_APP_ID set (used for Meta’s Resumable Upload). Add it to your environment, or remove the media header.",
+      "metaAppIdRequired": "Media-header templates need your Meta App ID. Save it in Settings → Conversion feedback → Your Meta app, or remove the media header.",
       "headerUrlUnreachable": "Could not fetch the header media URL. Make sure it is publicly reachable.",
       "headerUrlStatus": "Header {kind} URL returned {status}. It must be publicly reachable.",
       "headerWrongType": "Header {kind} must be {formats} (got {contentType}).",

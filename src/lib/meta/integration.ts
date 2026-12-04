@@ -35,6 +35,12 @@ export async function leadCaptureEnabled(accountId: string) {
   return metaLeadWorkspace() === accountId || Boolean(await readMetaIntegration(accountId))
 }
 
+/** The workspace's own Meta app ID, or the deployment's META_APP_ID for installs that predate it. */
+export async function metaAppIdFor(accountId: string) {
+  const row = await readMetaIntegration(accountId)
+  return row?.appId || process.env.META_APP_ID?.trim() || undefined
+}
+
 export async function adsTokenForAccount(accountId: string) {
   const row = await readMetaIntegration(accountId)
   return row?.adsAccessToken || row?.pageAccessToken || adsTokenFor(accountId)
