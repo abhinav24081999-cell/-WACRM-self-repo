@@ -20,6 +20,7 @@ import type { Workspace } from './dashboard-data';
 import type { Plan, WorkspacePlan } from '@/lib/auth/workspace-plan';
 import { WorkspacePlanForm } from './workspace-plan-form';
 import { MetaHealthBadge } from './meta-health-badge';
+import { WorkspaceUsers } from './workspace-users';
 import { useMetaProblemText } from '@/components/settings/use-meta-problem-text';
 
 export function WorkspaceDetails({
@@ -135,6 +136,7 @@ export function WorkspaceDetails({
             </ul>
           )}
         </section>
+        <WorkspaceUsers accountId={workspace.id} readOnly={readOnly} />
         {!readOnly && (
           <Link
             href={`/platform-admin/commercial/${workspace.id}`}

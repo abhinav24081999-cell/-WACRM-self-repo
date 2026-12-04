@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { getPlatformOwner, isSharedPreview } from '@/lib/auth/platform-admin';
+import { RESET_REQUIRED } from '@/lib/auth/reset-flag';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
 import { getT } from '@/lib/i18n/translate';
 import {
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
       password,
       email_confirm: true,
       user_metadata: { full_name: name },
-      app_metadata: { wacrm_provisioned_by: actor.id },
+      app_metadata: { wacrm_provisioned_by: actor.id, [RESET_REQUIRED]: true },
     });
     if (error) {
       if (

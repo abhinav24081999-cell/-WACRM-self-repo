@@ -35,6 +35,7 @@ export async function GET() {
   return Response.json({
     role: operator.role,
     me: operator.user.id,
+    deploymentOwner: operator.user.id === process.env.WACRM_PLATFORM_ADMIN_USER_ID?.trim(),
     operators: (data ?? []).map(row => ({
       userId: row.user_id,
       role: row.role,

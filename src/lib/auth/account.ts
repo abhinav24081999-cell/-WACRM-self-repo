@@ -30,6 +30,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/server";
 import { hasMinRole, isAccountRole, type AccountRole } from "./roles";
+import { mustChangePassword } from "./reset-flag";
 import { getT } from "@/lib/i18n/translate";
 import { workspaceActionAllowed, workspaceFeatureAllowed } from "./workspace-entitlements";
 import { PLAN_FEATURES, ROLE_ACTIONS, type PlanFeature, type WorkspaceAction } from "./workspace-plan";
@@ -117,6 +118,10 @@ export async function getCurrentAccount(): Promise<AccountContext> {
   } = await supabase.auth.getUser();
   if (userErr || !user) {
     throw new UnauthorizedError();
+  }
+  // The middleware already sends these people to /change-password; this keeps every route safe too.
+  if (mustChangePassword(user)) {
+    throw new ForbiddenError("password_change_required");
   }
 
   const { data, error } = await supabase

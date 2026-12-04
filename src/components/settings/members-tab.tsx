@@ -76,6 +76,7 @@ import { InviteMemberDialog } from './invite-member-dialog';
 import { SettingsPanelHead } from './settings-panel-head';
 import { ROLE_META } from './role-meta';
 import { RolePermissions } from './role-permissions';
+import { ResetPasswordButton } from '@/components/users/reset-password-button';
 import { ProvisionUserForm } from '@/components/users/provision-user-form';
 
 interface Member {
@@ -474,6 +475,15 @@ export function MembersTab() {
                         user moused over. Now red is the default
                         state with a darker shade on hover so the
                         affordance reads at-a-glance. */}
+                    {/* Password reset: only the workspace owner, for team members (docs/password-resets.md). */}
+                    {accountRole === 'owner' && !isOwnerRow && !isSelf && (
+                      <ResetPasswordButton
+                        endpoint={`/api/account/members/${member.user_id}/password`}
+                        person={member.full_name || member.email || t('unnamed')}
+                        disabled={isBusy}
+                      />
+                    )}
+
                     {canManageMembers && !isOwnerRow && !isSelf && (
                       <Button
                         variant="outline"

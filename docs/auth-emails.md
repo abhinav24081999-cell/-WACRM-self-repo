@@ -1,7 +1,8 @@
 # WACRM access and auth emails
 
-WACRM uses Supabase Auth for sign-in and password reset. The platform
-administrator creates customer logins. Team invitations can be accepted
+WACRM uses Supabase Auth for sign-in. The platform administrator creates
+customer logins, and admins reset passwords
+([password resets](password-resets.md)); there is no emailed reset link. Team invitations can be accepted
 after signing in with an existing or newly provisioned login.
 
 ## Releasing secure access
@@ -21,7 +22,8 @@ after signing in with an existing or newly provisioned login.
    and Admin button, password resets, and the hosted Auth settings.
    The Admin form creates a login with an initial password. Verify the
    recipient's email before creating the login and share the password
-   privately. Ask the customer to change it in their profile.
+   privately. The customer must choose their own password at the first
+   sign-in.
 
 The Admin button requires a matching Supabase user ID. Unsetting
 `WACRM_PLATFORM_ADMIN_USER_ID` and redeploying disables that entry point
@@ -73,7 +75,6 @@ forwards to the page the flow needs:
 
 | Flow | Started from | Link returns to |
 |---|---|---|
-| Password reset | `/forgot-password` | `/auth/callback?next=/reset-password` |
 
 "The app's own origin" is the origin the browser loaded the page from
 (`window.location.origin`) — `https://crm.example.com` in production,
@@ -146,12 +147,10 @@ The default flow is PKCE: the browser that *requested* the email holds
 a one-time code verifier in a cookie, and `/auth/callback` needs it to
 complete the exchange. Open the link on a different device or browser
 and the callback lands on `/login` with a message saying the link
-couldn't be used. Two things to know:
+couldn't be used. One thing to know:
 
 - **Email confirmation still succeeded.** Supabase verified the address
   before redirecting; the user can simply sign in.
-- **Password reset must be finished in the same browser** it was
-  requested from — or request a new link there.
 
 To make links device-independent, switch the Supabase email templates
 (**Authentication → Email Templates**) to the token-hash form, which
@@ -160,9 +159,6 @@ To make links device-independent, switch the Supabase email templates
 ```html
 <!-- Confirm signup -->
 <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/dashboard">Confirm your email</a>
-
-<!-- Reset password -->
-<a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password">Reset your password</a>
 ```
 
 These links are built from the **Site URL**, so that setting must be

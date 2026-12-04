@@ -13,7 +13,8 @@
     "signIn": "Iniciar sesión",
     "linkExpired": "Ese enlace ha caducado. Usa «¿Olvidaste tu contraseña?» para solicitar otro.",
     "linkInvalid": "No se pudo iniciar sesión con ese enlace. Para restablecer tu contraseña, solicita un enlace nuevo y ábrelo en el mismo navegador.",
-    "accessHelp": "¿Necesitas acceso? Contacta con el administrador de WACRM."
+    "accessHelp": "¿Necesitas acceso? Contacta con el administrador de WACRM.",
+    "forgotPasswordAskAdmin": "¿Olvidaste tu contraseña? Pide a tu administrador que la restablezca."
   },
   "Sidebar": {
     "title": "Bankshakha",
@@ -2250,7 +2251,8 @@
     },
     "security": {
       "title": "Acceso y seguridad",
-      "description": "Cambia tu contraseña y cierra sesión en tus dispositivos. Esto mantiene tu cuenta segura."
+      "description": "Cambia tu contraseña y cierra sesión en tus dispositivos. Esto mantiene tu cuenta segura.",
+      "passwordManaged": "Tu contraseña la gestiona tu administrador. Si necesitas una nueva, pide al propietario de tu espacio de trabajo o al administrador de WACRM que la restablezca."
     },
     "browserNotifications": {
       "title": "Notificaciones del navegador",
@@ -2675,7 +2677,7 @@
     "email": "Correo electrónico",
     "creating": "Creando cliente…",
     "created": "Cliente creado",
-    "shareCredentials": "Comparte esta contraseña con {email} de forma segura. Pídele que la cambie en su perfil tras iniciar sesión. Solo se muestra aquí una vez.",
+    "shareCredentials": "Comparte esta contraseña con {email} de forma segura. Elegirá su propia contraseña al iniciar sesión por primera vez. Solo se muestra aquí una vez.",
     "initialPassword": "Contraseña inicial",
     "done": "Listo",
     "previewReadOnly": "En esta vista previa se ha desactivado la creación de clientes porque comparte la base de datos de producción.",
@@ -2694,7 +2696,9 @@
     "emailLabel": "Correo electrónico",
     "emailPlaceholder": "you@example.com",
     "sending": "Enviando...",
-    "sendLink": "Enviar enlace de restablecimiento"
+    "sendLink": "Enviar enlace de restablecimiento",
+    "askAdminTitle": "¿Olvidaste tu contraseña?",
+    "askAdminDesc": "Pide al propietario de tu espacio de trabajo o al administrador de WACRM que la restablezca. Recibirás una contraseña temporal y elegirás la tuya al iniciar sesión."
   },
   "ResetPasswordPage": {
     "title": "Elige una nueva contraseña",
@@ -3648,6 +3652,55 @@
       "body": "El acceso se detiene después del {date}. Contacta a tu proveedor de WACRM para renovar.",
       "view": "Ver plan",
       "dismiss": "Descartar"
+    }
+  },
+  "PasswordReset": {
+    "button": "Restablecer contraseña",
+    "confirmTitle": "¿Restablecer la contraseña?",
+    "confirmDesc": "{person} recibirá una nueva contraseña temporal y se cerrarán todas sus sesiones. Deberá elegir su propia contraseña la próxima vez que inicie sesión.",
+    "doneTitle": "Contraseña temporal",
+    "doneDesc": "Comparte esta contraseña con {person} de forma segura. Solo se muestra una vez.",
+    "temporaryPassword": "Contraseña temporal",
+    "copy": "Copiar",
+    "done": "Listo",
+    "cancel": "Cancelar",
+    "confirm": "Restablecer contraseña",
+    "resetting": "Restableciendo...",
+    "usersTitle": "Usuarios",
+    "usersLoading": "Cargando usuarios...",
+    "usersFailed": "No se pudieron cargar los usuarios.",
+    "usersEmpty": "Aún no hay usuarios.",
+    "errors": {
+      "reset_failed": "No se pudo restablecer la contraseña. Inténtalo de nuevo.",
+      "self": "No puedes restablecer tu propia contraseña aquí.",
+      "not_found": "Este usuario ya no existe.",
+      "deployment_owner": "La contraseña del propietario principal de la plataforma solo se puede cambiar en Supabase.",
+      "platform_owner": "Solo el propietario principal de la plataforma puede restablecer la contraseña de otro propietario de la plataforma.",
+      "platform_operator": "Esta persona es operadora de la plataforma. Pide al propietario de la plataforma que restablezca su contraseña.",
+      "workspace_owner": "La contraseña del propietario de un espacio de trabajo la restablece el propietario de la plataforma.",
+      "access_denied": "No tienes permiso para restablecer contraseñas.",
+      "preview_read_only": "Las implementaciones de vista previa no pueden restablecer contraseñas."
+    }
+  },
+  "ChangePasswordPage": {
+    "title": "Elige tu contraseña",
+    "desc": "Iniciaste sesión con una contraseña temporal. Elige tu propia contraseña para continuar.",
+    "passwordLabel": "Nueva contraseña",
+    "passwordPlaceholder": "Al menos {min} caracteres",
+    "confirmLabel": "Confirma la nueva contraseña",
+    "submit": "Guardar contraseña",
+    "saving": "Guardando...",
+    "signOut": "Cerrar sesión",
+    "tooShort": "Usa al menos {min} caracteres.",
+    "mismatch": "Las contraseñas no coinciden.",
+    "errors": {
+      "invalid_password": "Usa entre 8 y 72 caracteres.",
+      "mismatch": "Las contraseñas no coinciden.",
+      "weak_password": "Esta contraseña es demasiado débil o apareció en una filtración de datos. Elige otra.",
+      "same_password": "Elige una contraseña distinta de la temporal.",
+      "update_failed": "No se pudo guardar tu contraseña. Inténtalo de nuevo.",
+      "not_required": "Tu contraseña ya está configurada. Pide a tu administrador que la restablezca si lo necesitas.",
+      "unauthorized": "Tu sesión terminó. Vuelve a iniciar sesión con la contraseña temporal."
     }
   }
 }

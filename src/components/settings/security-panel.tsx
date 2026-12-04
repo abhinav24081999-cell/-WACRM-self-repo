@@ -1,6 +1,5 @@
 'use client';
 
-import { PasswordForm } from './password-form';
 import { SessionsCard } from './sessions-card';
 import { SettingsPanelHead } from './settings-panel-head';
 import { useTranslations } from 'next-intl';
@@ -18,7 +17,8 @@ export function SecurityPanel() {
         description={t('description')}
       />
       <div className="space-y-4">
-        <PasswordForm />
+        {/* Passwords are reset by an admin, never changed here (docs/password-resets.md). */}
+        <p className="rounded-lg border p-4 text-sm text-muted-foreground">{t('passwordManaged')}</p>
         <SessionsCard />
       </div>
     </section>

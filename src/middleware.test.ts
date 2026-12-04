@@ -10,7 +10,7 @@ import { NextRequest } from "next/server";
 //                      i.e. the freshly *rotated* auth token. The whole point
 //                      of the test is that these must survive onto whatever
 //                      response the middleware returns — including redirects.
-let mockUser: { id: string } | null = null;
+let mockUser: { id: string; app_metadata?: Record<string, unknown> } | null = null;
 let refreshedCookies: Array<{
   name: string;
   value: string;
@@ -149,6 +149,37 @@ describe("middleware — every dashboard route requires a session", () => {
     const res = await middleware(new NextRequest(`https://app.test${route}`));
 
     expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
+  });
+});
+
+describe("middleware — temporary password", () => {
+  const flagged = { id: "user-1", app_metadata: { wacrm_password_reset_required: true } };
+
+  it("sends a person with a temporary password to /change-password from any page", async () => {
+    mockUser = flagged;
+    for (const path of ["/dashboard", "/settings", "/platform-admin", "/login"]) {
+      const res = await middleware(new NextRequest(`https://app.test${path}`));
+      expect(res.status).toBe(307);
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/change-password");
+    }
+  });
+
+  it("refuses their API calls except choosing the new password", async () => {
+    mockUser = flagged;
+    const blocked = await middleware(new NextRequest("https://app.test/api/contacts"));
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toEqual({ error: "password_change_required" });
+    const allowed = await middleware(new NextRequest("https://app.test/api/auth/change-password", { method: "POST" }));
+    expect(allowed.status).toBe(200);
+    expect((await middleware(new NextRequest("https://app.test/change-password"))).status).toBe(200);
+  });
+
+  it("leaves people without the flag alone, and sends signed-out visitors of /change-password to sign in", async () => {
+    mockUser = { id: "user-1", app_metadata: {} };
+    expect((await middleware(new NextRequest("https://app.test/dashboard"))).status).toBe(200);
+    mockUser = null;
+    const res = await middleware(new NextRequest("https://app.test/change-password"));
     expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
   });
 });
