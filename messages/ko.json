@@ -2149,7 +2149,8 @@
       "inbox": "인박스",
       "members": "팀원",
       "api": "API 키",
-      "conversion-feedback": "전환 피드백"
+      "conversion-feedback": "전환 피드백",
+      "meta": "Meta 연결"
     },
     "groups": {
       "account": "계정",
@@ -3435,5 +3436,106 @@
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "연결 안 됨",
     "socialConnected": "Messenger {messenger} 연결됨. Instagram: {instagram}."
+  },
+  "MetaConnection": {
+    "title": "Meta 연결",
+    "description": "내 Meta 앱으로 WhatsApp, Instagram, Messenger, 리드 양식을 연결합니다. 아래 단계를 따르세요. 작동하면 각 단계가 초록색으로 바뀝니다.",
+    "progress": "{total}단계 중 {done}단계 완료",
+    "open": "열기",
+    "checkTokens": "토큰 확인",
+    "none": "연결 안 됨",
+    "status": {
+      "done": "완료",
+      "attention": "확인 필요",
+      "todo": "시작 안 함"
+    },
+    "steps": {
+      "app": {
+        "title": "Meta 앱",
+        "help": "앱 ID와 앱 시크릿을 저장한 뒤 연결 확인을 누르세요."
+      },
+      "token": {
+        "title": "액세스 토큰",
+        "help": "만료되지 않는 시스템 사용자 토큰을 사용하세요. 토큰 확인으로 권한과 만료일을 볼 수 있습니다."
+      },
+      "whatsapp": {
+        "title": "WhatsApp 번호",
+        "help": "전화번호 ID, WhatsApp 비즈니스 계정 ID, 토큰을 저장한 뒤 번호를 등록하세요."
+      },
+      "webhook": {
+        "title": "웹훅",
+        "help": "Meta 앱에서 WhatsApp, 페이지, Instagram에 이 콜백 URL과 확인 토큰을 설정하고 아래 필드를 선택하세요."
+      },
+      "page": {
+        "title": "Facebook 페이지, Instagram 및 Messenger",
+        "help": "페이지 ID와 페이지 토큰을 저장한 뒤 Instagram 및 Messenger 연결을 누르세요."
+      },
+      "conversions": {
+        "title": "전환 API",
+        "help": "데이터 세트를 추가하고 테스트 이벤트를 확인한 뒤 실시간 이벤트를 켜세요."
+      }
+    },
+    "detail": {
+      "app": "연결된 앱: {name}",
+      "token": "토큰 유형: {type}. {checked}에 확인함.",
+      "expires": "{date}에 만료됩니다.",
+      "neverExpires": "만료되지 않습니다.",
+      "page": "Messenger: {messenger} · Instagram: {instagram}",
+      "url": "콜백 URL",
+      "verifyToken": "확인 토큰",
+      "verifyTokenMissing": "Meta 앱을 처음 저장할 때 생성됩니다",
+      "fields": "필드",
+      "waiting": "첫 전송을 기다리는 중",
+      "live": "실시간 이벤트가 켜져 있습니다.",
+      "test": "테스트 모드: 이벤트가 테스트 이벤트로만 전송됩니다."
+    },
+    "deliveries": {
+      "whatsapp": "마지막 WhatsApp 전송",
+      "social": "마지막 Instagram/Messenger 전송",
+      "leads": "마지막 리드 양식 전송"
+    },
+    "tokens": {
+      "whatsapp": "WhatsApp 토큰",
+      "page": "페이지 토큰"
+    },
+    "problems": {
+      "app_unverified": "연결 확인으로 앱 ID와 시크릿을 확인하세요.",
+      "not_checked": "아직 토큰을 확인하지 않았습니다.",
+      "whatsapp_not_connected": "번호는 저장되었지만 아직 연결되지 않았습니다.",
+      "no_delivery": "아직 웹훅 전송이 없습니다. Meta 앱의 콜백 URL, 확인 토큰, 필드를 확인하세요.",
+      "social_not_connected": "Instagram 및 Messenger 연결을 누르세요.",
+      "test_mode": "이벤트가 테스트 이벤트로만 전송됩니다. 도착하면 실시간 이벤트를 켜세요.",
+      "invalid": "{token}이 유효하지 않습니다. 새로 생성하세요.",
+      "expired": "{token}이 만료되었습니다. 새로 생성하세요.",
+      "expiring": "{token}이 7일 안에 만료됩니다.",
+      "short_lived": "{token}은 임시 사용자 토큰입니다. 만료되지 않는 시스템 사용자 토큰을 사용하세요.",
+      "other_app": "{token}이 다른 Meta 앱에 속해 있습니다.",
+      "missing": "{token}에 {permission} 권한이 없습니다."
+    },
+    "tokenResult": {
+      "ok": "토큰이 정상입니다.",
+      "warning": "토큰은 작동하지만 확인이 필요합니다.",
+      "error": "토큰 하나가 더 이상 작동하지 않습니다."
+    },
+    "errors": {
+      "generic": "토큰을 확인하지 못했습니다.",
+      "app_not_configured": "먼저 앱 ID와 앱 시크릿을 저장하세요.",
+      "no_tokens": "먼저 WhatsApp 또는 페이지 토큰을 저장하세요.",
+      "meta_unreachable": "Meta에 연결할 수 없습니다. 다시 시도하세요.",
+      "meta_error_190": "Meta가 앱 시크릿을 거부했습니다. Meta 앱에서 확인하세요.",
+      "meta_error_101": "Meta가 앱 ID를 거부했습니다. Meta 앱에서 확인하세요."
+    },
+    "guide": {
+      "title": "Meta 앱 설정 방법",
+      "createApp": "developers.facebook.com에서 내 비즈니스 포트폴리오 안에 비즈니스 유형의 앱을 만드세요.",
+      "products": "필요한 WhatsApp, Messenger, Instagram 제품과 웹훅을 추가하세요.",
+      "systemUser": "비즈니스 설정 → 시스템 사용자에서 관리자 시스템 사용자를 만들고 앱, WhatsApp 계정, 페이지를 할당하세요.",
+      "permissions": "만료 없음으로 토큰을 생성하고 whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic, instagram_manage_messages 권한을 선택하세요.",
+      "whatsapp": "WhatsApp 관리자에서 전화번호를 추가하고 전화번호 ID와 WhatsApp 비즈니스 계정 ID를 확인하세요.",
+      "live": "개인정보 처리방침 URL을 추가하고 앱을 라이브 모드로 전환하세요.",
+      "payment": "비즈니스 설정에서 WhatsApp 결제 수단을 추가하세요. Meta가 직접 청구합니다.",
+      "paste": "앱 ID, 앱 시크릿, 토큰을 여기에 붙여넣고 위의 웹훅을 설정하세요.",
+      "ownership": "Meta 앱, WhatsApp 계정 및 그 비용은 귀사에 속합니다. WACRM은 이를 함께 사용하는 소프트웨어입니다."
+    }
   }
 }

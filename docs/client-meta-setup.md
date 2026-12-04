@@ -1,0 +1,82 @@
+# Connecting your own Meta app to WACRM
+
+WACRM works with your own Meta app. The app, your WhatsApp Business Account,
+your Facebook Page and Instagram account, and what Meta charges for messages
+all belong to your business. WACRM is the software you use with them.
+
+In WACRM, **Settings → Meta connection** shows each step below with its
+status, and opens the place where you fix it.
+
+## 1. Create the app
+
+1. Go to [developers.facebook.com](https://developers.facebook.com), choose
+   **My Apps → Create app**, and pick the **Business** type. Create it inside
+   your own Business Portfolio.
+2. Add the products you need: **WhatsApp**, **Messenger**, **Instagram** and
+   **Webhooks**.
+3. Under **App settings → Basic**, copy the **App ID** and **App secret**.
+   Add a privacy policy URL, then switch the app to **Live** mode.
+
+Because the app only uses your own business's assets, it does not need
+App Review.
+
+## 2. Create a token that never expires
+
+1. In **Business settings → Users → System users**, add an **admin** system
+   user.
+2. Assign it your app, your WhatsApp Business Account and your Facebook Page
+   with full control.
+3. Choose **Generate new token**, select your app, set expiry to **Never**
+   and tick these permissions:
+
+| For | Permissions |
+| --- | --- |
+| WhatsApp | `whatsapp_business_management`, `whatsapp_business_messaging` |
+| Lead forms | `leads_retrieval`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, `pages_manage_ads` |
+| Messenger | `pages_messaging`, `pages_manage_metadata` |
+| Instagram | `instagram_basic`, `instagram_manage_messages` |
+| Conversions API | `ads_management` or `business_management` |
+
+Tokens from Graph API Explorer expire within hours. WACRM warns when a
+token is temporary, expiring, from another app or missing a permission.
+Use **Check tokens** on the Meta connection page after saving them.
+
+## 3. WhatsApp
+
+1. In WhatsApp Manager, add your phone number and note its **phone number
+   ID** and the **WhatsApp Business Account ID**.
+2. Add a payment method for WhatsApp in **Business settings → Payments**.
+   Meta bills your business directly.
+3. In WACRM, **Settings → WhatsApp**, save the phone number ID, the
+   WhatsApp Business Account ID and the token, then register the number.
+
+## 4. Webhook
+
+WACRM shows one callback URL (`/api/meta/webhook/<your workspace>`) and one
+verify token. Save your App ID and App secret in WACRM first. In your Meta
+app, use both for each product and tick these fields:
+
+| Product | Fields |
+| --- | --- |
+| WhatsApp (`whatsapp_business_account`) | `messages` |
+| Page | `messages`, `messaging_postbacks`, `messaging_referrals`, `leadgen` |
+| Instagram | `messages`, `messaging_referral` |
+
+Every delivery is checked with your App secret. Each channel shows its last
+delivery on the Meta connection page.
+
+## 5. Facebook Page, Instagram and Messenger
+
+1. Your Instagram account must be a **Professional** account linked to your
+   Facebook Page. In the Instagram app, turn on **Settings → Messages →
+   Connected tools → Allow access to messages**.
+2. In WACRM, **Settings → Conversion feedback → Your Meta app**, save the
+   Page ID and Page token, then click **Connect Instagram & Messenger**.
+   WACRM finds the linked Instagram account and subscribes the Page to
+   messages and lead forms.
+
+## 6. Conversions API
+
+Add your CRM dataset for lead forms, and click **Find WhatsApp dataset** for
+Click-to-WhatsApp. Check that events arrive in Events Manager → Test Events,
+then turn on **Send live events**.

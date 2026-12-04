@@ -21,6 +21,7 @@ import { MembersTab } from '@/components/settings/members-tab';
 import { WebhookManager } from '@/components/settings/webhook-manager';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
 import { ConversionFeedbackSettings } from '@/components/settings/conversion-feedback-settings';
+import { MetaConnection } from '@/components/settings/meta-connection';
 import {
   resolveSection,
   type SettingsSection,
@@ -78,6 +79,7 @@ function SettingsPageInner() {
     security: <SecurityPanel />,
     appearance: <AppearancePanel />,
     whatsapp: <WhatsAppConfig />,
+    meta: <MetaConnection onSelect={go} />,
     templates: <TemplateManager />,
     'quick-replies': <QuickRepliesManager />,
     fields: <FieldsAndTagsPanel />,

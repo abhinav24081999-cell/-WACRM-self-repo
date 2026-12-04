@@ -35,7 +35,7 @@ const groups: { title: 'appTitle' | 'formsTitle' | 'crmTitle' | 'whatsappTitle';
 ];
 
 // Every product of the client's app points at the same per-workspace callback URL.
-const webhookFields = [
+export const webhookFields = [
   ['whatsapp_business_account', 'messages'],
   ['page', 'messages, messaging_postbacks, messaging_referrals, leadgen'],
   ['instagram', 'messages, messaging_referral'],

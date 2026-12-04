@@ -2149,7 +2149,8 @@
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
       "api": "Chaves de API",
-      "conversion-feedback": "Feedback de conversão"
+      "conversion-feedback": "Feedback de conversão",
+      "meta": "Conexão com a Meta"
     },
     "groups": {
       "account": "Conta",
@@ -3435,5 +3436,106 @@
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "não conectado",
     "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}."
+  },
+  "MetaConnection": {
+    "title": "Conexão com a Meta",
+    "description": "Seu próprio app da Meta conecta WhatsApp, Instagram, Messenger e formulários de leads. Siga estas etapas; cada uma fica verde quando funciona.",
+    "progress": "{done} de {total} etapas concluídas",
+    "open": "Abrir",
+    "checkTokens": "Verificar tokens",
+    "none": "não conectado",
+    "status": {
+      "done": "Concluído",
+      "attention": "Precisa de atenção",
+      "todo": "Não iniciado"
+    },
+    "steps": {
+      "app": {
+        "title": "App da Meta",
+        "help": "Salve o ID e a chave secreta do app e use Verificar conexão."
+      },
+      "token": {
+        "title": "Tokens de acesso",
+        "help": "Use um token de usuário do sistema que nunca expira. Verifique os tokens para ver permissões e validade."
+      },
+      "whatsapp": {
+        "title": "Número do WhatsApp",
+        "help": "Salve o ID do número, o ID da conta do WhatsApp Business e o token, e registre o número."
+      },
+      "webhook": {
+        "title": "Webhook",
+        "help": "No seu app da Meta, defina esta URL de callback e este token para WhatsApp, Página e Instagram, e marque estes campos."
+      },
+      "page": {
+        "title": "Página do Facebook, Instagram e Messenger",
+        "help": "Salve o ID e o token da página e use Conectar Instagram e Messenger."
+      },
+      "conversions": {
+        "title": "API de Conversões",
+        "help": "Adicione seus conjuntos de dados, confira os eventos de teste e ative os eventos reais."
+      }
+    },
+    "detail": {
+      "app": "App conectado: {name}",
+      "token": "Tipo de token: {type}. Verificado em {checked}.",
+      "expires": "Expira em {date}.",
+      "neverExpires": "Nunca expira.",
+      "page": "Messenger: {messenger} · Instagram: {instagram}",
+      "url": "URL de callback",
+      "verifyToken": "Token de verificação",
+      "verifyTokenMissing": "Criado quando você salvar o app da Meta pela primeira vez",
+      "fields": "Campos",
+      "waiting": "Aguardando a primeira entrega",
+      "live": "Os eventos reais estão ativados.",
+      "test": "Modo de teste: os eventos vão apenas para eventos de teste."
+    },
+    "deliveries": {
+      "whatsapp": "Última entrega do WhatsApp",
+      "social": "Última entrega do Instagram/Messenger",
+      "leads": "Última entrega de formulários"
+    },
+    "tokens": {
+      "whatsapp": "token do WhatsApp",
+      "page": "token da página"
+    },
+    "problems": {
+      "app_unverified": "Use Verificar conexão para confirmar o ID e a chave secreta do app.",
+      "not_checked": "Os tokens ainda não foram verificados.",
+      "whatsapp_not_connected": "O número está salvo, mas ainda não está conectado.",
+      "no_delivery": "Nenhuma entrega do webhook chegou ainda. Confira a URL, o token de verificação e os campos no seu app da Meta.",
+      "social_not_connected": "Use Conectar Instagram e Messenger.",
+      "test_mode": "Os eventos vão apenas para eventos de teste. Ative os eventos reais quando chegarem.",
+      "invalid": "O {token} é inválido. Gere um novo.",
+      "expired": "O {token} expirou. Gere um novo.",
+      "expiring": "O {token} expira em menos de 7 dias.",
+      "short_lived": "O {token} é um token de usuário temporário. Use um token de usuário do sistema que nunca expira.",
+      "other_app": "O {token} pertence a outro app da Meta.",
+      "missing": "Falta a permissão {permission} no {token}."
+    },
+    "tokenResult": {
+      "ok": "Os tokens estão certos.",
+      "warning": "Os tokens funcionam, mas precisam de atenção.",
+      "error": "Um token não funciona mais."
+    },
+    "errors": {
+      "generic": "Não foi possível verificar os tokens.",
+      "app_not_configured": "Salve primeiro o ID e a chave secreta do app.",
+      "no_tokens": "Salve primeiro um token do WhatsApp ou da página.",
+      "meta_unreachable": "Não foi possível acessar a Meta. Tente novamente.",
+      "meta_error_190": "A Meta recusou a chave secreta do app. Confira no seu app da Meta.",
+      "meta_error_101": "A Meta recusou o ID do app. Confira no seu app da Meta."
+    },
+    "guide": {
+      "title": "Como configurar seu app da Meta",
+      "createApp": "Em developers.facebook.com, crie um app do tipo Empresa dentro do seu próprio portfólio empresarial.",
+      "products": "Adicione os produtos WhatsApp, Messenger e Instagram de que precisa, e Webhooks.",
+      "systemUser": "Em Configurações do negócio → Usuários do sistema, crie um usuário do sistema administrador e atribua a ele seu app, sua conta do WhatsApp e sua página.",
+      "permissions": "Gere um token com validade Nunca e as permissões whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages.",
+      "whatsapp": "Adicione seu número no WhatsApp Manager e anote o ID do número e o ID da conta do WhatsApp Business.",
+      "live": "Adicione uma URL de política de privacidade e mude o app para o modo ativo.",
+      "payment": "Adicione uma forma de pagamento para o WhatsApp nas configurações do negócio. A Meta cobra você diretamente.",
+      "paste": "Cole aqui o ID, a chave secreta do app e os tokens, e configure o webhook mostrado acima.",
+      "ownership": "O app da Meta, a conta do WhatsApp e seus custos pertencem à sua empresa. O WACRM é o software que você usa com eles."
+    }
   }
 }

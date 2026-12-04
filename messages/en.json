@@ -2149,7 +2149,8 @@
       "inbox": "Inbox",
       "members": "Team members",
       "api": "API keys",
-      "conversion-feedback": "Conversion feedback"
+      "conversion-feedback": "Conversion feedback",
+      "meta": "Meta connection"
     },
     "groups": {
       "account": "Account",
@@ -3435,5 +3436,106 @@
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "not connected",
     "socialConnected": "Connected Messenger {messenger}. Instagram: {instagram}."
+  },
+  "MetaConnection": {
+    "title": "Meta connection",
+    "description": "Your own Meta app connects WhatsApp, Instagram, Messenger and lead forms. Follow these steps; each turns green when it works.",
+    "progress": "{done} of {total} steps done",
+    "open": "Open",
+    "checkTokens": "Check tokens",
+    "none": "not connected",
+    "status": {
+      "done": "Done",
+      "attention": "Needs attention",
+      "todo": "Not started"
+    },
+    "steps": {
+      "app": {
+        "title": "Meta app",
+        "help": "Save your App ID and App secret, then use Check connection."
+      },
+      "token": {
+        "title": "Access tokens",
+        "help": "Use a System User token that never expires. Check tokens to see its permissions and expiry."
+      },
+      "whatsapp": {
+        "title": "WhatsApp number",
+        "help": "Save the phone number ID, WhatsApp Business Account ID and token, then register the number."
+      },
+      "webhook": {
+        "title": "Webhook",
+        "help": "In your Meta app, set this callback URL and verify token for WhatsApp, Page and Instagram, and tick these fields."
+      },
+      "page": {
+        "title": "Facebook Page, Instagram & Messenger",
+        "help": "Save the Page ID and Page token, then use Connect Instagram & Messenger."
+      },
+      "conversions": {
+        "title": "Conversions API",
+        "help": "Add your datasets, check Test Events, then turn on live events."
+      }
+    },
+    "detail": {
+      "app": "Connected app: {name}",
+      "token": "Token type: {type}. Checked {checked}.",
+      "expires": "Expires {date}.",
+      "neverExpires": "Never expires.",
+      "page": "Messenger: {messenger} · Instagram: {instagram}",
+      "url": "Callback URL",
+      "verifyToken": "Verify token",
+      "verifyTokenMissing": "Created when you first save your Meta app",
+      "fields": "Fields",
+      "waiting": "Waiting for the first delivery",
+      "live": "Live events are on.",
+      "test": "Test mode: events go to Test Events only."
+    },
+    "deliveries": {
+      "whatsapp": "Last WhatsApp delivery",
+      "social": "Last Instagram/Messenger delivery",
+      "leads": "Last lead form delivery"
+    },
+    "tokens": {
+      "whatsapp": "WhatsApp token",
+      "page": "Page token"
+    },
+    "problems": {
+      "app_unverified": "Use Check connection to confirm the App ID and secret.",
+      "not_checked": "Tokens have not been checked yet.",
+      "whatsapp_not_connected": "The number is saved but not connected yet.",
+      "no_delivery": "No webhook delivery has arrived yet. Check the callback URL, verify token and fields in your Meta app.",
+      "social_not_connected": "Use Connect Instagram & Messenger.",
+      "test_mode": "Events go to Test Events only. Turn on live events when they arrive.",
+      "invalid": "The {token} is invalid. Generate a new one.",
+      "expired": "The {token} has expired. Generate a new one.",
+      "expiring": "The {token} expires within 7 days.",
+      "short_lived": "The {token} is a temporary user token. Use a System User token that never expires.",
+      "other_app": "The {token} belongs to a different Meta app.",
+      "missing": "The {token} is missing the {permission} permission."
+    },
+    "tokenResult": {
+      "ok": "Tokens look good.",
+      "warning": "Tokens work but need attention.",
+      "error": "A token no longer works."
+    },
+    "errors": {
+      "generic": "Could not check the tokens.",
+      "app_not_configured": "Save the App ID and App secret first.",
+      "no_tokens": "Save a WhatsApp or Page token first.",
+      "meta_unreachable": "Meta could not be reached. Try again.",
+      "meta_error_190": "Meta rejected the App secret. Check it in your Meta app.",
+      "meta_error_101": "Meta rejected the App ID. Check it in your Meta app."
+    },
+    "guide": {
+      "title": "How to set up your Meta app",
+      "createApp": "At developers.facebook.com, create an app of type Business inside your own Business Portfolio.",
+      "products": "Add the WhatsApp, Messenger and Instagram products you need, and Webhooks.",
+      "systemUser": "In Business settings → System users, create an admin system user and assign it your app, WhatsApp account and Page.",
+      "permissions": "Generate a token with expiry Never and the permissions whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic and instagram_manage_messages.",
+      "whatsapp": "Add your phone number in WhatsApp Manager and note its phone number ID and WhatsApp Business Account ID.",
+      "live": "Add a privacy policy URL and switch the app to Live mode.",
+      "payment": "Add a payment method for WhatsApp in your Business settings. Meta bills you directly.",
+      "paste": "Paste the App ID, App secret and tokens here, then set the webhook shown above.",
+      "ownership": "The Meta app, WhatsApp account and their costs belong to your business. WACRM is the software you use with them."
+    }
   }
 }

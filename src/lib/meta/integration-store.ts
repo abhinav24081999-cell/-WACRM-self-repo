@@ -177,3 +177,19 @@ export async function readSocialConnection(accountId: string, channel: StoredSoc
   if (!data || !accessToken) return null
   return { channel: data.channel, externalId: data.external_id, pageId: data.page_id, label: data.label, accessToken }
 }
+
+/** Saves the result of a token check on the workspace's Meta app record. */
+export async function saveMetaHealth(accountId: string, health: {
+  tokenType?: string; tokenExpiresAt: string | null; tokenScopes: string[]; status: 'ok' | 'warning' | 'error'; error: string | null
+}) {
+  const tokenType = ['system_user', 'user', 'page', 'app'].includes(health.tokenType ?? '') ? health.tokenType : 'unknown'
+  const { error } = await supabaseAdmin().from('meta_lead_integrations').update({
+    token_type: tokenType,
+    token_expires_at: health.tokenExpiresAt,
+    token_scopes: health.tokenScopes.slice(0, 100),
+    health_status: health.status,
+    health_error: health.error?.slice(0, 500) ?? null,
+    health_checked_at: new Date().toISOString(),
+  }).eq('account_id', accountId)
+  if (error) throw error
+}

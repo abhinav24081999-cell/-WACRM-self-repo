@@ -1,0 +1,171 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { webhookFields } from './meta-app-settings';
+import type { SettingsSection } from './settings-sections';
+
+type StepId = 'app' | 'token' | 'whatsapp' | 'webhook' | 'page' | 'conversions';
+type Step = {
+  id: StepId;
+  status: 'done' | 'attention' | 'todo';
+  fixIn: 'whatsapp' | 'conversion-feedback';
+  problems: string[];
+  detail?: Record<string, unknown>;
+};
+
+const guideSteps = ['createApp', 'products', 'systemUser', 'permissions', 'whatsapp', 'live', 'payment', 'paste'] as const;
+const deliveryKinds = ['whatsapp', 'social', 'leads'] as const;
+
+/** One checklist of the client's own Meta setup, linking each step to where it is fixed. */
+export function MetaConnection({ onSelect }: { onSelect: (section: SettingsSection) => void }) {
+  const t = useTranslations('MetaConnection');
+  const format = useFormatter();
+  const [steps, setSteps] = useState<Step[] | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/meta/connection', { cache: 'no-store' })
+      .then(response => response.ok ? response.json() as Promise<{ steps: Step[] }> : null)
+      .then(data => { if (active && data) setSteps(data.steps); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [revision]);
+
+  async function checkTokens() {
+    setBusy(true);
+    try {
+      const response = await fetch('/api/meta/connection', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check_tokens' }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        toast.error(t.has(`errors.${result.error}`) ? t(`errors.${result.error}`) : t('errors.generic'));
+        return;
+      }
+      toast.success(t(`tokenResult.${result.status}`));
+      setRevision(value => value + 1);
+    } catch {
+      toast.error(t('errors.generic'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const date = (value: unknown) => typeof value === 'string' ? format.dateTime(new Date(value), { dateStyle: 'medium' }) : '';
+
+  function problem(code: string) {
+    // Token problems are stored as `<token>:<problem>` or `<token>:missing:<permission>`.
+    const [token, kind, permission] = code.split(':');
+    if (kind === 'missing') return t('problems.missing', { token: t(`tokens.${token}`), permission });
+    if (kind && t.has(`problems.${kind}`)) return t(`problems.${kind}`, { token: t.has(`tokens.${token}`) ? t(`tokens.${token}`) : token });
+    return t.has(`problems.${code}`) ? t(`problems.${code}`) : code;
+  }
+
+  if (!steps) return null;
+  const done = steps.filter(step => step.status === 'done').length;
+
+  return (
+    <section className="space-y-4">
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold">{t('title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('description')}</p>
+        <p className="text-sm font-medium">{t('progress', { done, total: steps.length })}</p>
+      </div>
+
+      <ol className="space-y-3">
+        {steps.map((step, index) => (
+          <li key={step.id} className="rounded-lg border p-4">
+            <div className="flex flex-wrap items-start gap-3">
+              <span aria-hidden className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', {
+                'bg-primary': step.status === 'done',
+                'bg-amber-400': step.status === 'attention',
+                'bg-muted-foreground/40': step.status === 'todo',
+              })} />
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="font-medium">
+                  {index + 1}. {t(`steps.${step.id}.title`)}
+                  <span className="ml-2 text-xs font-normal text-muted-foreground">{t(`status.${step.status}`)}</span>
+                </p>
+                <p className="text-sm text-muted-foreground">{t(`steps.${step.id}.help`)}</p>
+                <StepDetail step={step} date={date} />
+                {step.problems.length > 0 && (
+                  <ul className="list-disc pl-5 text-sm text-amber-600 dark:text-amber-300">
+                    {step.problems.map(code => <li key={code}>{problem(code)}</li>)}
+                  </ul>
+                )}
+              </div>
+              <div className="flex gap-2">
+                {step.id === 'token' && (
+                  <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void checkTokens()}>
+                    {t('checkTokens')}
+                  </Button>
+                )}
+                <Button type="button" size="sm" variant={step.status === 'done' ? 'ghost' : 'outline'} onClick={() => onSelect(step.fixIn)}>
+                  {t('open')}
+                </Button>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <details className="rounded-lg border p-4">
+        <summary className="cursor-pointer font-medium">{t('guide.title')}</summary>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+          {guideSteps.map(key => <li key={key}>{t(`guide.${key}`)}</li>)}
+        </ol>
+        <p className="mt-3 text-xs text-muted-foreground">{t('guide.ownership')}</p>
+      </details>
+    </section>
+  );
+}
+
+function StepDetail({ step, date }: { step: Step; date: (value: unknown) => string }) {
+  const t = useTranslations('MetaConnection');
+  const detail = step.detail ?? {};
+  if (step.id === 'app' && detail.appName) return <p className="text-sm">{t('detail.app', { name: String(detail.appName) })}</p>;
+  if (step.id === 'token' && detail.checkedAt) {
+    return (
+      <p className="text-sm">
+        {t('detail.token', { type: String(detail.type ?? 'unknown'), checked: date(detail.checkedAt) })}{' '}
+        {detail.expiresAt ? t('detail.expires', { date: date(detail.expiresAt) }) : t('detail.neverExpires')}
+      </p>
+    );
+  }
+  if (step.id === 'page' && (detail.messenger || detail.instagram)) {
+    return (
+      <p className="text-sm">
+        {t('detail.page', { messenger: String(detail.messenger ?? t('none')), instagram: String(detail.instagram ?? t('none')) })}
+      </p>
+    );
+  }
+  if (step.id === 'webhook') {
+    const deliveries = (detail.deliveries ?? {}) as Record<string, string | null>;
+    return (
+      <dl className="grid gap-1 rounded-md bg-muted p-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-3">
+        <dt className="text-muted-foreground">{t('detail.url')}</dt>
+        <dd className="break-all font-mono text-xs">{String(detail.url ?? '')}</dd>
+        <dt className="text-muted-foreground">{t('detail.verifyToken')}</dt>
+        <dd className="break-all font-mono text-xs">{detail.verifyToken ? String(detail.verifyToken) : t('detail.verifyTokenMissing')}</dd>
+        <dt className="text-muted-foreground">{t('detail.fields')}</dt>
+        <dd className="space-y-0.5 font-mono text-xs">
+          {webhookFields.map(([object, fields]) => <p key={object}>{object}: {fields}</p>)}
+        </dd>
+        {deliveryKinds.map(kind => (
+          <div key={kind} className="contents">
+            <dt className="text-muted-foreground">{t(`deliveries.${kind}`)}</dt>
+            <dd className="text-xs">{deliveries[kind] ? date(deliveries[kind]) : t('detail.waiting')}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+  if (step.id === 'conversions') return <p className="text-sm">{t(detail.live ? 'detail.live' : 'detail.test')}</p>;
+  return null;
+}

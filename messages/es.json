@@ -2149,7 +2149,8 @@
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
       "api": "Claves de API",
-      "conversion-feedback": "Comentarios de conversión"
+      "conversion-feedback": "Comentarios de conversión",
+      "meta": "Conexión con Meta"
     },
     "groups": {
       "account": "Cuenta",
@@ -3435,5 +3436,106 @@
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "no conectado",
     "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}."
+  },
+  "MetaConnection": {
+    "title": "Conexión con Meta",
+    "description": "Tu propia app de Meta conecta WhatsApp, Instagram, Messenger y los formularios de clientes potenciales. Sigue estos pasos; cada uno se pone en verde cuando funciona.",
+    "progress": "{done} de {total} pasos completados",
+    "open": "Abrir",
+    "checkTokens": "Comprobar tokens",
+    "none": "no conectado",
+    "status": {
+      "done": "Listo",
+      "attention": "Requiere atención",
+      "todo": "Sin empezar"
+    },
+    "steps": {
+      "app": {
+        "title": "App de Meta",
+        "help": "Guarda el ID y el secreto de tu app y usa Comprobar conexión."
+      },
+      "token": {
+        "title": "Tokens de acceso",
+        "help": "Usa un token de usuario del sistema que no caduque. Comprueba los tokens para ver sus permisos y su caducidad."
+      },
+      "whatsapp": {
+        "title": "Número de WhatsApp",
+        "help": "Guarda el ID del número, el ID de la cuenta de WhatsApp Business y el token, y registra el número."
+      },
+      "webhook": {
+        "title": "Webhook",
+        "help": "En tu app de Meta, configura esta URL de devolución de llamada y este token para WhatsApp, Página e Instagram, y marca estos campos."
+      },
+      "page": {
+        "title": "Página de Facebook, Instagram y Messenger",
+        "help": "Guarda el ID y el token de la página y usa Conectar Instagram y Messenger."
+      },
+      "conversions": {
+        "title": "API de conversiones",
+        "help": "Añade tus conjuntos de datos, revisa los eventos de prueba y activa los eventos reales."
+      }
+    },
+    "detail": {
+      "app": "App conectada: {name}",
+      "token": "Tipo de token: {type}. Comprobado {checked}.",
+      "expires": "Caduca el {date}.",
+      "neverExpires": "No caduca.",
+      "page": "Messenger: {messenger} · Instagram: {instagram}",
+      "url": "URL de devolución de llamada",
+      "verifyToken": "Token de verificación",
+      "verifyTokenMissing": "Se crea al guardar tu app de Meta por primera vez",
+      "fields": "Campos",
+      "waiting": "Esperando la primera entrega",
+      "live": "Los eventos reales están activados.",
+      "test": "Modo de prueba: los eventos solo van a eventos de prueba."
+    },
+    "deliveries": {
+      "whatsapp": "Última entrega de WhatsApp",
+      "social": "Última entrega de Instagram/Messenger",
+      "leads": "Última entrega de formularios"
+    },
+    "tokens": {
+      "whatsapp": "token de WhatsApp",
+      "page": "token de página"
+    },
+    "problems": {
+      "app_unverified": "Usa Comprobar conexión para confirmar el ID y el secreto de la app.",
+      "not_checked": "Los tokens aún no se han comprobado.",
+      "whatsapp_not_connected": "El número está guardado pero aún no está conectado.",
+      "no_delivery": "Aún no ha llegado ninguna entrega del webhook. Revisa la URL, el token de verificación y los campos en tu app de Meta.",
+      "social_not_connected": "Usa Conectar Instagram y Messenger.",
+      "test_mode": "Los eventos solo van a eventos de prueba. Activa los eventos reales cuando lleguen.",
+      "invalid": "El {token} no es válido. Genera uno nuevo.",
+      "expired": "El {token} ha caducado. Genera uno nuevo.",
+      "expiring": "El {token} caduca en menos de 7 días.",
+      "short_lived": "El {token} es un token de usuario temporal. Usa un token de usuario del sistema que no caduque.",
+      "other_app": "El {token} pertenece a otra app de Meta.",
+      "missing": "Al {token} le falta el permiso {permission}."
+    },
+    "tokenResult": {
+      "ok": "Los tokens están bien.",
+      "warning": "Los tokens funcionan pero requieren atención.",
+      "error": "Un token ya no funciona."
+    },
+    "errors": {
+      "generic": "No se pudieron comprobar los tokens.",
+      "app_not_configured": "Primero guarda el ID y el secreto de la app.",
+      "no_tokens": "Primero guarda un token de WhatsApp o de página.",
+      "meta_unreachable": "No se pudo contactar con Meta. Inténtalo de nuevo.",
+      "meta_error_190": "Meta rechazó el secreto de la app. Revísalo en tu app de Meta.",
+      "meta_error_101": "Meta rechazó el ID de la app. Revísalo en tu app de Meta."
+    },
+    "guide": {
+      "title": "Cómo configurar tu app de Meta",
+      "createApp": "En developers.facebook.com, crea una app de tipo Negocio dentro de tu propio portfolio comercial.",
+      "products": "Añade los productos de WhatsApp, Messenger e Instagram que necesites, y Webhooks.",
+      "systemUser": "En Configuración del negocio → Usuarios del sistema, crea un usuario del sistema administrador y asígnale tu app, tu cuenta de WhatsApp y tu página.",
+      "permissions": "Genera un token con caducidad Nunca y los permisos whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages.",
+      "whatsapp": "Añade tu número en WhatsApp Manager y anota su ID de número y el ID de la cuenta de WhatsApp Business.",
+      "live": "Añade una URL de política de privacidad y pasa la app al modo en vivo.",
+      "payment": "Añade un método de pago para WhatsApp en la configuración del negocio. Meta te factura directamente.",
+      "paste": "Pega aquí el ID, el secreto de la app y los tokens, y configura el webhook que se muestra arriba.",
+      "ownership": "La app de Meta, la cuenta de WhatsApp y sus costes pertenecen a tu empresa. WACRM es el software que usas con ellos."
+    }
   }
 }
