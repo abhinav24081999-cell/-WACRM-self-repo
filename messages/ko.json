@@ -3418,7 +3418,9 @@
       "crmTestCode": "테스트 이벤트 코드",
       "whatsappAccessToken": "전환 API 토큰(선택, WhatsApp 토큰 사용)",
       "whatsappTestCode": "테스트 이벤트 코드",
-      "appId": "앱 ID"
+      "appId": "앱 ID",
+      "messengerTestCode": "Messenger 테스트 이벤트 코드",
+      "instagramTestCode": "Instagram 테스트 이벤트 코드"
     },
     "savedSecret": "저장됨. 바꾸려면 입력하세요.",
     "notSaved": "저장 안 됨",
@@ -3438,7 +3440,9 @@
       "page": "Facebook 페이지",
       "crmDataset": "CRM 데이터 세트",
       "whatsappDataset": "WhatsApp 데이터 세트",
-      "app": "Meta 앱"
+      "app": "Meta 앱",
+      "messengerDataset": "Messenger 데이터 세트",
+      "instagramDataset": "Instagram 데이터 세트"
     },
     "invalidField": "{field}을(를) 확인하세요.",
     "errors": {
@@ -3451,7 +3455,8 @@
       "app_in_use": "다른 워크스페이스가 이미 이 Meta 앱을 사용하고 있습니다. 워크스페이스마다 별도의 앱이 필요합니다.",
       "social_in_use": "다른 워크스페이스가 이미 이 페이지 또는 Instagram 계정을 사용 중입니다.",
       "app_not_configured": "먼저 앱 ID와 앱 시크릿을 저장하세요.",
-      "page_mismatch": "Meta가 다른 페이지를 반환했습니다. 페이지 ID와 토큰을 확인하세요."
+      "page_mismatch": "Meta가 다른 페이지를 반환했습니다. 페이지 ID와 토큰을 확인하세요.",
+      "social_not_connected": "먼저 Instagram 및 Messenger를 연결하세요."
     },
     "stagesHelp": "유효 리드와 전환됨 단계만 Meta로 전송됩니다. 전환된 채팅 리드는 거래 금액과 함께 구매로 전송됩니다. 다른 단계는 CRM에만 남습니다.",
     "appTitle": "Meta 앱",
@@ -3461,7 +3466,11 @@
     "socialHelp": "저장된 페이지 토큰을 사용합니다. Instagram 프로페셔널 계정이 이 페이지에 연결되어 있고 Instagram에서 메시지 액세스가 켜져 있어야 합니다.",
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "연결 안 됨",
-    "socialConnected": "Messenger {messenger} 연결됨. Instagram: {instagram}."
+    "socialConnected": "Messenger {messenger} 연결됨. Instagram: {instagram}.",
+    "socialTitle": "Instagram 및 Messenger 전환",
+    "socialDatasets": "Messenger 데이터 세트: {messenger}. Instagram 데이터 세트: {instagram}.",
+    "socialDatasetsMissing": "Instagram 및 Messenger를 연결한 다음 Instagram 및 Messenger 데이터 세트 찾기를 사용하세요. 페이지 토큰에 page_events 및 instagram_manage_events 권한이 필요합니다.",
+    "findSocialDatasets": "Instagram 및 Messenger 데이터 세트 찾기"
   },
   "MetaConnection": {
     "title": "Meta 연결",
@@ -3559,7 +3568,7 @@
       "createApp": "developers.facebook.com에서 내 비즈니스 포트폴리오 안에 비즈니스 유형의 앱을 만드세요.",
       "products": "필요한 WhatsApp, Messenger, Instagram 제품과 웹훅을 추가하세요.",
       "systemUser": "비즈니스 설정 → 시스템 사용자에서 관리자 시스템 사용자를 만들고 앱, WhatsApp 계정, 페이지를 할당하세요.",
-      "permissions": "만료 없음으로 토큰을 생성하고 whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic, instagram_manage_messages 권한을 선택하세요.",
+      "permissions": "만료 없음으로 토큰을 생성하고 whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic, instagram_manage_messages 권한을 선택하세요. Instagram 및 Messenger 전환에는 page_events 및 instagram_manage_events 권한도 추가하세요.",
       "whatsapp": "WhatsApp 관리자에서 전화번호를 추가하고 전화번호 ID와 WhatsApp 비즈니스 계정 ID를 확인하세요.",
       "live": "개인정보 처리방침 URL을 추가하고 앱을 라이브 모드로 전환하세요.",
       "payment": "비즈니스 설정에서 WhatsApp 결제 수단을 추가하세요. Meta가 직접 청구합니다.",

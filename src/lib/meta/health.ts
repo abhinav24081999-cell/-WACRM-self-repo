@@ -47,7 +47,13 @@ export async function checkWorkspaceHealth(accountId: string, now = Date.now()):
 
   const checks = [
     { name: 'whatsapp', token: whatsappToken, required: WHATSAPP_SCOPES },
-    { name: 'page', token: row.pageAccessToken, required: instagram ? [...PAGE_SCOPES, ...INSTAGRAM_SCOPES] : PAGE_SCOPES },
+    {
+      name: 'page', token: row.pageAccessToken, required: [
+        ...PAGE_SCOPES, ...(instagram ? INSTAGRAM_SCOPES : []),
+        // Instagram and Messenger conversion events need these on the Page token.
+        ...(row.messengerDatasetId ? ['page_events'] : []), ...(row.instagramDatasetId ? ['instagram_manage_events'] : []),
+      ],
+    },
   ]
   const tokens: Record<string, TokenDetail> = {}
   const inspected: TokenInspection[] = []

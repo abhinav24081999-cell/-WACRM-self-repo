@@ -35,7 +35,7 @@ App Review.
 | Lead forms | `leads_retrieval`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, `pages_manage_ads` |
 | Messenger | `pages_messaging`, `pages_manage_metadata` |
 | Instagram | `instagram_basic`, `instagram_manage_messages` |
-| Conversions API | `ads_management` or `business_management` |
+| Conversions API | `ads_management` or `business_management`; for Messenger and Instagram events also `page_events` and `instagram_manage_events` |
 
 Tokens from Graph API Explorer expire within hours. WACRM warns when a
 token is temporary, expiring, from another app or missing a permission.

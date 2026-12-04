@@ -3418,7 +3418,9 @@
       "crmTestCode": "Código de eventos de teste",
       "whatsappAccessToken": "Token da API de Conversões (opcional, usa o token do WhatsApp)",
       "whatsappTestCode": "Código de eventos de teste",
-      "appId": "ID do app"
+      "appId": "ID do app",
+      "messengerTestCode": "Código de eventos de teste do Messenger",
+      "instagramTestCode": "Código de eventos de teste do Instagram"
     },
     "savedSecret": "Salvo. Digite para substituir.",
     "notSaved": "Não salvo",
@@ -3438,7 +3440,9 @@
       "page": "Página do Facebook",
       "crmDataset": "Conjunto de dados CRM",
       "whatsappDataset": "Conjunto de dados do WhatsApp",
-      "app": "App da Meta"
+      "app": "App da Meta",
+      "messengerDataset": "Conjunto de dados do Messenger",
+      "instagramDataset": "Conjunto de dados do Instagram"
     },
     "invalidField": "Verifique {field}.",
     "errors": {
@@ -3451,7 +3455,8 @@
       "app_in_use": "Outro espaço de trabalho já usa este app da Meta. Cada espaço precisa do seu próprio app.",
       "social_in_use": "Outro espaço de trabalho já usa esta página ou conta do Instagram.",
       "app_not_configured": "Salve primeiro o ID e a chave secreta do app.",
-      "page_mismatch": "A Meta retornou outra página. Verifique o ID da página e o token."
+      "page_mismatch": "A Meta retornou outra página. Verifique o ID da página e o token.",
+      "social_not_connected": "Conecte o Instagram e o Messenger primeiro."
     },
     "stagesHelp": "Somente Qualificado e Convertido são enviados à Meta. Um lead de chat convertido é enviado como compra com seu valor. As outras etapas ficam no CRM.",
     "appTitle": "App da Meta",
@@ -3461,7 +3466,11 @@
     "socialHelp": "Usa o token da página salvo. Sua conta profissional do Instagram precisa estar vinculada a esta página, com o acesso a mensagens ativado no Instagram.",
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "não conectado",
-    "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}."
+    "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}.",
+    "socialTitle": "Conversões do Instagram e do Messenger",
+    "socialDatasets": "Conjunto de dados do Messenger: {messenger}. Conjunto de dados do Instagram: {instagram}.",
+    "socialDatasetsMissing": "Conecte o Instagram e o Messenger e depois use Encontrar conjuntos de dados do Instagram e do Messenger. O token da página precisa das permissões page_events e instagram_manage_events.",
+    "findSocialDatasets": "Encontrar conjuntos de dados do Instagram e do Messenger"
   },
   "MetaConnection": {
     "title": "Conexão com a Meta",
@@ -3559,7 +3568,7 @@
       "createApp": "Em developers.facebook.com, crie um app do tipo Empresa dentro do seu próprio portfólio empresarial.",
       "products": "Adicione os produtos WhatsApp, Messenger e Instagram de que precisa, e Webhooks.",
       "systemUser": "Em Configurações do negócio → Usuários do sistema, crie um usuário do sistema administrador e atribua a ele seu app, sua conta do WhatsApp e sua página.",
-      "permissions": "Gere um token com validade Nunca e as permissões whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages.",
+      "permissions": "Gere um token com validade Nunca e as permissões whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages. Para as conversões do Instagram e do Messenger, adicione também page_events e instagram_manage_events.",
       "whatsapp": "Adicione seu número no WhatsApp Manager e anote o ID do número e o ID da conta do WhatsApp Business.",
       "live": "Adicione uma URL de política de privacidade e mude o app para o modo ativo.",
       "payment": "Adicione uma forma de pagamento para o WhatsApp nas configurações do negócio. A Meta cobra você diretamente.",

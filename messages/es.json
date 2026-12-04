@@ -3418,7 +3418,9 @@
       "crmTestCode": "Código de eventos de prueba",
       "whatsappAccessToken": "Token de la API de conversiones (opcional, usa el token de WhatsApp)",
       "whatsappTestCode": "Código de eventos de prueba",
-      "appId": "ID de la app"
+      "appId": "ID de la app",
+      "messengerTestCode": "Código de eventos de prueba de Messenger",
+      "instagramTestCode": "Código de eventos de prueba de Instagram"
     },
     "savedSecret": "Guardado. Escribe para reemplazar.",
     "notSaved": "No guardado",
@@ -3438,7 +3440,9 @@
       "page": "Página de Facebook",
       "crmDataset": "Conjunto de datos CRM",
       "whatsappDataset": "Conjunto de datos de WhatsApp",
-      "app": "App de Meta"
+      "app": "App de Meta",
+      "messengerDataset": "Conjunto de datos de Messenger",
+      "instagramDataset": "Conjunto de datos de Instagram"
     },
     "invalidField": "Revisa {field}.",
     "errors": {
@@ -3451,7 +3455,8 @@
       "app_in_use": "Otro espacio de trabajo ya usa esta app de Meta. Cada espacio necesita su propia app.",
       "social_in_use": "Otro espacio de trabajo ya usa esta página o cuenta de Instagram.",
       "app_not_configured": "Primero guarda el ID y el secreto de la app.",
-      "page_mismatch": "Meta devolvió otra página. Revisa el ID de página y el token."
+      "page_mismatch": "Meta devolvió otra página. Revisa el ID de página y el token.",
+      "social_not_connected": "Primero conecta Instagram y Messenger."
     },
     "stagesHelp": "Solo se envían a Meta Calificado y Convertido. Un lead de chat convertido se envía como compra con su valor. Las demás etapas se quedan en el CRM.",
     "appTitle": "App de Meta",
@@ -3461,7 +3466,11 @@
     "socialHelp": "Usa el token de página guardado. Tu cuenta profesional de Instagram debe estar vinculada a esta página, con el acceso a mensajes activado en Instagram.",
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "no conectado",
-    "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}."
+    "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}.",
+    "socialTitle": "Conversiones de Instagram y Messenger",
+    "socialDatasets": "Conjunto de datos de Messenger: {messenger}. Conjunto de datos de Instagram: {instagram}.",
+    "socialDatasetsMissing": "Conecta Instagram y Messenger y luego usa Buscar conjuntos de datos de Instagram y Messenger. El token de la página necesita los permisos page_events e instagram_manage_events.",
+    "findSocialDatasets": "Buscar conjuntos de datos de Instagram y Messenger"
   },
   "MetaConnection": {
     "title": "Conexión con Meta",
@@ -3559,7 +3568,7 @@
       "createApp": "En developers.facebook.com, crea una app de tipo Negocio dentro de tu propio portfolio comercial.",
       "products": "Añade los productos de WhatsApp, Messenger e Instagram que necesites, y Webhooks.",
       "systemUser": "En Configuración del negocio → Usuarios del sistema, crea un usuario del sistema administrador y asígnale tu app, tu cuenta de WhatsApp y tu página.",
-      "permissions": "Genera un token con caducidad Nunca y los permisos whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages.",
+      "permissions": "Genera un token con caducidad Nunca y los permisos whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages. Para las conversiones de Instagram y Messenger, añade también page_events e instagram_manage_events.",
       "whatsapp": "Añade tu número en WhatsApp Manager y anota su ID de número y el ID de la cuenta de WhatsApp Business.",
       "live": "Añade una URL de política de privacidad y pasa la app al modo en vivo.",
       "payment": "Añade un método de pago para WhatsApp en la configuración del negocio. Meta te factura directamente.",

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { readMetaIntegration, readWhatsAppToken } from '@/lib/meta/integration-store'
+import { readMetaIntegration, readSocialConnection, readWhatsAppToken } from '@/lib/meta/integration-store'
 import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
@@ -46,16 +46,19 @@ function metaFailure(error: unknown) {
 }
 
 /** Creates the recommended rules once the matching destination exists. Rules the workspace already has are kept. */
-async function ensureDefaultRules(accountId: string, forms: boolean, whatsapp: boolean, live: boolean) {
+async function ensureDefaultRules(accountId: string, sources: { forms?: boolean; whatsapp?: boolean; messenger?: boolean; instagram?: boolean }, live: boolean) {
+  const messaging = (source: string) => [
+    { source, stage: 'qualified', destination: 'QualifiedLead' },
+    { source, stage: 'converted', destination: 'Purchase' },
+  ]
   const rows = [
-    ...(forms ? [
+    ...(sources.forms ? [
       { source: 'meta_instant_form', stage: 'qualified', destination: 'Qualified Lead' },
       { source: 'meta_instant_form', stage: 'converted', destination: 'Converted' },
     ] : []),
-    ...(whatsapp ? [
-      { source: 'whatsapp', stage: 'qualified', destination: 'QualifiedLead' },
-      { source: 'whatsapp', stage: 'converted', destination: 'Purchase' },
-    ] : []),
+    ...(sources.whatsapp ? messaging('whatsapp') : []),
+    ...(sources.messenger ? messaging('messenger') : []),
+    ...(sources.instagram ? messaging('instagram_dm') : []),
   ].map(rule => ({ ...rule, account_id: accountId, delivery: 'automatic', test_mode: !live }))
   if (!rows.length) return
   const { error } = await supabaseAdmin().from('conversion_feedback_rules')
@@ -89,6 +92,10 @@ export async function GET(request: Request) {
       whatsappBusinessAccountId: row?.whatsappBusinessAccountId ?? whatsapp?.waba_id ?? null,
       whatsappDatasetId: row?.whatsappDatasetId ?? null,
       whatsappTestCode: row?.whatsappTestCode ?? null,
+      messengerDatasetId: row?.messengerDatasetId ?? null,
+      messengerTestCode: row?.messengerTestCode ?? null,
+      instagramDatasetId: row?.instagramDatasetId ?? null,
+      instagramTestCode: row?.instagramTestCode ?? null,
       liveEnabled: row?.liveEnabled ?? false,
       social: {
         messenger: social?.find(item => item.channel === 'messenger')?.label ?? null,
@@ -118,6 +125,7 @@ export async function PUT(request: Request) {
     for (const [key, column, pattern] of [
       ['appId', 'app_id', numericId], ['pageId', 'page_id', numericId], ['crmDatasetId', 'crm_dataset_id', numericId],
       ['crmTestCode', 'crm_test_code', testCode], ['whatsappTestCode', 'whatsapp_test_code', testCode],
+      ['messengerTestCode', 'messenger_test_code', testCode], ['instagramTestCode', 'instagram_test_code', testCode],
     ] as const) {
       const value = body[key]
       if (value === undefined) continue
@@ -156,7 +164,7 @@ export async function PUT(request: Request) {
       throw error
     }
     const saved = await readMetaIntegration(accountId)
-    await ensureDefaultRules(accountId, Boolean(saved?.crmDatasetId && saved.crmAccessToken), false, Boolean(saved?.liveEnabled))
+    await ensureDefaultRules(accountId, { forms: Boolean(saved?.crmDatasetId && saved.crmAccessToken) }, Boolean(saved?.liveEnabled))
     return new Response(null, { status: 204 })
   } catch (error) {
     return toErrorResponse(error)
@@ -207,6 +215,9 @@ export async function POST(request: Request) {
         }] : []),
       ]
       const db = supabaseAdmin()
+      const [previousMessenger, previousInstagram] = await Promise.all([
+        readSocialConnection(accountId, 'messenger'), readSocialConnection(accountId, 'instagram'),
+      ])
       const { error } = await db.from('social_connections').upsert(rows, { onConflict: 'account_id,channel' })
       if (error) {
         if (error.code === '23505') return Response.json({ error: 'social_in_use' }, { status: 409 })
@@ -216,7 +227,40 @@ export async function POST(request: Request) {
         const { error: removeError } = await db.from('social_connections').delete().eq('account_id', accountId).eq('channel', 'instagram')
         if (removeError) throw removeError
       }
+      // A dataset belongs to one Page or Instagram account. Another account needs its own dataset.
+      const stale = {
+        ...(row.messengerDatasetId && previousMessenger?.externalId !== row.pageId && { messenger_dataset_id: null }),
+        ...(row.instagramDatasetId && previousInstagram?.externalId !== instagramId && { instagram_dataset_id: null }),
+      }
+      if (Object.keys(stale).length) await save(accountId, stale)
       return Response.json({ messenger: pageName, instagram: instagramId ? username ?? instagramId : null })
+    }
+
+    if (body?.action === 'social_datasets') {
+      // Instagram and Messenger events go to the dataset of the Page and of its Instagram account. Meta
+      // returns the existing dataset, or creates one, on this call.
+      const [messenger, instagram] = await Promise.all([
+        readSocialConnection(accountId, 'messenger'), readSocialConnection(accountId, 'instagram'),
+      ])
+      if (!messenger && !instagram) return Response.json({ error: 'social_not_connected' }, { status: 409 })
+      const datasets: Record<'messenger' | 'instagram', string | null> = { messenger: null, instagram: null }
+      try {
+        for (const connection of [messenger, instagram]) {
+          if (!connection) continue
+          const created = await graphCall(`${connection.externalId}/dataset`, connection.accessToken, { method: 'POST' })
+          if (typeof created.id !== 'string' || !numericId.test(created.id)) {
+            return Response.json({ error: 'meta_dataset_missing' }, { status: 502 })
+          }
+          datasets[connection.channel] = created.id
+        }
+      } catch (error) { return metaFailure(error) }
+      await save(accountId, {
+        ...(datasets.messenger && { messenger_dataset_id: datasets.messenger }),
+        ...(datasets.instagram && { instagram_dataset_id: datasets.instagram }),
+      })
+      await ensureDefaultRules(accountId, { messenger: Boolean(datasets.messenger), instagram: Boolean(datasets.instagram) },
+        Boolean(row?.liveEnabled))
+      return Response.json({ messengerDatasetId: datasets.messenger, instagramDatasetId: datasets.instagram })
     }
 
     if (body?.action === 'check') {
@@ -244,6 +288,10 @@ export async function POST(request: Request) {
         probe('crmDataset', `${row?.crmDatasetId}?fields=id`, row?.crmDatasetId ? row.crmAccessToken : undefined),
         probe('whatsappDataset', `${row?.whatsappDatasetId}?fields=id`, row?.whatsappDatasetId
           ? row.whatsappAccessToken || await readWhatsAppToken(accountId, row.whatsappBusinessAccountId ?? '') : undefined),
+        ...([['messengerDataset', 'messenger', row?.messengerDatasetId], ['instagramDataset', 'instagram', row?.instagramDatasetId]] as const)
+          .flatMap(([name, channel, dataset]) => dataset
+            ? [readSocialConnection(accountId, channel).then(connection => probe(name, `${dataset}?fields=id`, connection?.accessToken))]
+            : []),
       ])
       return Response.json(result)
     }
@@ -271,7 +319,7 @@ export async function POST(request: Request) {
           whatsapp_business_account_id: waba, whatsapp_dataset_id: dataset,
           ...(!row?.verifyToken && { verify_token: encrypt(randomBytes(24).toString('base64url')) }),
         })
-        await ensureDefaultRules(accountId, false, true, Boolean(row?.liveEnabled))
+        await ensureDefaultRules(accountId, { whatsapp: true }, Boolean(row?.liveEnabled))
         return Response.json({ whatsappBusinessAccountId: waba, whatsappDatasetId: dataset })
       } catch (error) { return metaFailure(error) }
     }

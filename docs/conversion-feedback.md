@@ -80,7 +80,16 @@ again after saving.
    dataset**. WACRM finds or creates the WhatsApp Business Account's dataset,
    uses the WhatsApp token unless another one is saved, and adds automatic
    Qualified (`QualifiedLead`) and Converted (`Purchase`) rules.
-5. Check the Test Events in Events Manager, then turn on **Send live events**
+5. For Click-to-Instagram and Click-to-Messenger, connect Instagram &
+   Messenger first, save a Test Events code for each, then click **Find
+   Instagram & Messenger datasets**. Meta returns, or creates, the dataset of
+   the Page and of its Instagram account. Events are sent with the saved Page
+   token, which needs `page_events` (Messenger) and `instagram_manage_events`
+   (Instagram); **Check tokens** warns when one is missing. WACRM adds
+   automatic Qualified (`QualifiedLead`) and Converted (`Purchase`) rules.
+   Connecting a different Page or Instagram account clears its dataset, so
+   find the datasets again afterwards.
+6. Check the Test Events in Events Manager, then turn on **Send live events**
    and switch the rules to **Live mode**.
 
 Once a workspace connects its Meta app, ad-referred WhatsApp, Instagram and

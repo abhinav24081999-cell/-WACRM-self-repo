@@ -18,20 +18,25 @@ type Integration = {
   whatsappBusinessAccountId: string | null;
   whatsappDatasetId: string | null;
   whatsappTestCode: string | null;
+  messengerDatasetId: string | null;
+  messengerTestCode: string | null;
+  instagramDatasetId: string | null;
+  instagramTestCode: string | null;
   liveEnabled: boolean;
   social: { messenger: string | null; instagram: string | null };
   saved: Record<'appSecret' | 'pageAccessToken' | 'adsAccessToken' | 'crmAccessToken' | 'whatsappAccessToken', boolean>;
 };
 
-const plainFields = ['appId', 'pageId', 'crmDatasetId', 'crmTestCode', 'whatsappTestCode'] as const;
+const plainFields = ['appId', 'pageId', 'crmDatasetId', 'crmTestCode', 'whatsappTestCode', 'messengerTestCode', 'instagramTestCode'] as const;
 const secretFields = ['appSecret', 'pageAccessToken', 'adsAccessToken', 'crmAccessToken', 'whatsappAccessToken'] as const;
 type Field = (typeof plainFields)[number] | (typeof secretFields)[number];
 
-const groups: { title: 'appTitle' | 'formsTitle' | 'crmTitle' | 'whatsappTitle'; fields: Field[] }[] = [
+const groups: { title: 'appTitle' | 'formsTitle' | 'crmTitle' | 'whatsappTitle' | 'socialTitle'; fields: Field[] }[] = [
   { title: 'appTitle', fields: ['appId', 'appSecret'] },
   { title: 'formsTitle', fields: ['pageId', 'pageAccessToken', 'adsAccessToken'] },
   { title: 'crmTitle', fields: ['crmDatasetId', 'crmAccessToken', 'crmTestCode'] },
   { title: 'whatsappTitle', fields: ['whatsappAccessToken', 'whatsappTestCode'] },
+  { title: 'socialTitle', fields: ['messengerTestCode', 'instagramTestCode'] },
 ];
 
 // Every product of the client's app points at the same per-workspace callback URL.
@@ -119,6 +124,17 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
     }
   }
 
+  async function findSocialDatasets() {
+    const result = await call('POST', { action: 'social_datasets' });
+    if (result) {
+      toast.success(t('socialDatasets', {
+        messenger: result.messengerDatasetId ?? t('socialNone'), instagram: result.instagramDatasetId ?? t('socialNone'),
+      }));
+      setRevision(value => value + 1);
+      onChanged();
+    }
+  }
+
   async function check() {
     const result = await call('POST', { action: 'check' });
     if (result) setChecks(result);
@@ -173,6 +189,16 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
                   : t('whatsappDatasetMissing')}
               </p>
             )}
+            {group.title === 'socialTitle' && (
+              <p className="text-sm text-muted-foreground">
+                {integration.messengerDatasetId || integration.instagramDatasetId
+                  ? t('socialDatasets', {
+                    messenger: integration.messengerDatasetId ?? t('socialNone'),
+                    instagram: integration.instagramDatasetId ?? t('socialNone'),
+                  })
+                  : t('socialDatasetsMissing')}
+              </p>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               {group.fields.map(field => {
                 const isSecret = (secretFields as readonly string[]).includes(field);
@@ -202,6 +228,8 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
             disabled={busy || !integration.pageId || !integration.saved.pageAccessToken || !integration.saved.appSecret}
             onClick={() => void connectSocial()}>{t('connectSocial')}</Button>
           <Button type="button" variant="outline" disabled={busy} onClick={() => void findDataset()}>{t('findDataset')}</Button>
+          <Button type="button" variant="outline" disabled={busy || (!integration.social.messenger && !integration.social.instagram)}
+            onClick={() => void findSocialDatasets()}>{t('findSocialDatasets')}</Button>
           <Button type="button" variant="outline" disabled={busy} onClick={() => void check()}>{t('check')}</Button>
         </div>
       </form>

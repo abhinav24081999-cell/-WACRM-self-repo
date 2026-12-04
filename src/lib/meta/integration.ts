@@ -1,6 +1,6 @@
 import { envConversionSettings, feedbackWorkspace, type ConversionSettings } from '@/lib/conversions/providers'
 import { adsTokenFor, formConnection, formVerificationToken, metaLeadWorkspace } from './lead-ads'
-import { readMetaIntegration, readWhatsAppToken, type StoredMetaIntegration } from './integration-store'
+import { readMetaIntegration, readSocialConnection, readWhatsAppToken, type StoredMetaIntegration } from './integration-store'
 
 // Each workspace brings its own Meta app. The deployment-wide environment variables remain
 // a fallback for the workspace they name, so existing single-workspace installs keep working.
@@ -63,6 +63,18 @@ export async function loadConversionSettings(accountId: string): Promise<Convers
       settings.meta.WHATSAPP = {
         dataset: row.whatsappDatasetId, token, businessAccount: waba, testCode: row.whatsappTestCode,
       }
+    }
+  }
+  // Instagram and Messenger events go to the datasets of the connected Page and its Instagram account,
+  // sent with the Page token, and only for chats on the account that dataset belongs to.
+  for (const [route, channel, dataset, testCode] of [
+    ['MESSENGER', 'messenger', row.messengerDatasetId, row.messengerTestCode],
+    ['INSTAGRAM', 'instagram', row.instagramDatasetId, row.instagramTestCode],
+  ] as const) {
+    if (!dataset) continue
+    const connection = await readSocialConnection(accountId, channel)
+    if (connection) {
+      settings.meta[route] = { dataset, token: connection.accessToken, businessAccount: connection.externalId, testCode }
     }
   }
   settings.live = settings.live || row.liveEnabled
