@@ -193,6 +193,11 @@ BEGIN
     RAISE EXCEPTION 'Instagram and Messenger Page tokens are missing or readable by ordinary users';
   END IF;
 
+  IF to_regclass('public.platform_plan_audit') IS NULL
+    OR has_table_privilege('authenticated', 'public.platform_plan_audit', 'SELECT')
+    OR has_table_privilege('service_role', 'public.platform_plan_audit', 'UPDATE') THEN
+    RAISE EXCEPTION 'The plan catalog audit is missing, readable by ordinary users or editable';
+  END IF;
   IF to_regclass('public.platform_admins') IS NULL
     OR has_table_privilege('authenticated', 'public.platform_admins', 'SELECT')
     OR has_table_privilege('anon', 'public.platform_admins', 'SELECT') THEN

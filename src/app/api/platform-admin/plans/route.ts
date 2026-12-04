@@ -8,7 +8,8 @@ const access = getT('PlatformAccess');
 const t = getT('WorkspacePlans');
 
 export async function POST(request: Request) {
-  if (!(await getPlatformOwner()) || isSharedPreview()) {
+  const owner = await getPlatformOwner();
+  if (!owner || isSharedPreview()) {
     return Response.json({ error: access('accessDenied') }, { status: 403 });
   }
   if (
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
               .delete()
               .eq('id', id)
               .not('archived_at', 'is', null)
-              .select('id')
+              .select('id, name')
               .maybeSingle()
           : await plans
               .update({
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
                   body.action === 'archive' ? new Date().toISOString() : null,
               })
               .eq('id', id)
-              .select('id')
+              .select('id, name')
               .maybeSingle();
       if (result.error?.code === '23503')
         return Response.json({ error: t('planInUse') }, { status: 409 });
@@ -53,6 +54,8 @@ export async function POST(request: Request) {
       if (result.error) throw result.error;
       if (!result.data)
         return Response.json({ error: t('planUnavailable') }, { status: 404 });
+      const action = body.action === 'delete' ? 'deleted' : body.action === 'archive' ? 'archived' : 'restored';
+      await recordPlanChange(owner.id, id, result.data.name, action, {});
       return Response.json({ id });
     }
 
@@ -85,8 +88,27 @@ export async function POST(request: Request) {
     if (result.error) throw result.error;
     if (!result.data)
       return Response.json({ error: t('planUnavailable') }, { status: 404 });
+    await recordPlanChange(owner.id, result.data.id, name, id ? 'updated' : 'created', values);
     return Response.json(result.data, { status: id ? 200 : 201 });
   } catch {
     return Response.json({ error: t('saveFailed') }, { status: 500 });
   }
+}
+
+/** The catalog change is already saved; a failed audit write is reported but doesn't undo it. */
+async function recordPlanChange(
+  actorId: string,
+  planId: string,
+  planName: string,
+  action: 'created' | 'updated' | 'archived' | 'restored' | 'deleted',
+  change: Record<string, unknown>
+) {
+  const { error } = await supabaseAdmin().from('platform_plan_audit').insert({
+    plan_id: planId,
+    plan_name: planName,
+    actor_id: actorId,
+    action,
+    change,
+  });
+  if (error) console.error('[platform-admin] plan audit not saved:', error.code);
 }

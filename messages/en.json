@@ -2532,7 +2532,9 @@
     "accessTitle": "Workspace access is restricted",
     "access_expired": "Your workspace access has expired. Contact your WACRM administrator to renew it.",
     "access_suspended": "Your workspace access is suspended. Contact your WACRM administrator.",
-    "access_scheduled": "Your workspace access has a future start date. Contact your WACRM administrator for details."
+    "access_scheduled": "Your workspace access has a future start date. Contact your WACRM administrator for details.",
+    "plan_assigned": "Plan assigned",
+    "plan_removed": "Plan removed"
   },
   "WorkspacePlans": {
     "createStaff": "Create staff login",
@@ -2596,7 +2598,15 @@
     "role_campaigns": "Manage and send campaigns",
     "role_automation": "Manage and run automations",
     "loading": "Loading permissions…",
-    "accessLimited": "Your workspace plan or role does not allow this action."
+    "accessLimited": "Your workspace plan or role does not allow this action.",
+    "history": "Plan changes",
+    "noHistory": "No plan changes yet.",
+    "unknownActor": "Unknown administrator",
+    "history_created": "Created {name}",
+    "history_updated": "Edited {name}",
+    "history_archived": "Archived {name}",
+    "history_restored": "Restored {name}",
+    "history_deleted": "Deleted {name}"
   },
   "PlatformDashboard": {
     "title": "Super Admin",

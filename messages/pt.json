@@ -2532,7 +2532,9 @@
     "accessTitle": "Acesso ao espaço restrito",
     "access_expired": "Seu acesso expirou. Fale com o administrador do WACRM para renovar.",
     "access_suspended": "Seu acesso foi suspenso. Fale com o administrador do WACRM.",
-    "access_scheduled": "Seu acesso tem uma data de início futura. Fale com o administrador do WACRM."
+    "access_scheduled": "Seu acesso tem uma data de início futura. Fale com o administrador do WACRM.",
+    "plan_assigned": "Plano atribuído",
+    "plan_removed": "Plano removido"
   },
   "WorkspacePlans": {
     "createStaff": "Criar acesso da equipe",
@@ -2596,7 +2598,15 @@
     "role_campaigns": "Gerenciar e enviar campanhas",
     "role_automation": "Gerenciar e executar automações",
     "loading": "Carregando permissões…",
-    "accessLimited": "Seu plano ou função não permite esta ação."
+    "accessLimited": "Seu plano ou função não permite esta ação.",
+    "history": "Alterações de planos",
+    "noHistory": "Ainda não há alterações de planos.",
+    "unknownActor": "Administrador desconhecido",
+    "history_created": "Criou {name}",
+    "history_updated": "Editou {name}",
+    "history_archived": "Arquivou {name}",
+    "history_restored": "Restaurou {name}",
+    "history_deleted": "Excluiu {name}"
   },
   "PlatformDashboard": {
     "title": "Administração da plataforma",
