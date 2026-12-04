@@ -15,6 +15,7 @@ const numericId = /^\d{1,40}$/
 const secret = /^[\w|.-]{16,1024}$/
 const testCode = /^[\w-]{1,64}$/
 const graph = `https://graph.facebook.com/${META_GRAPH_VERSION}`
+const messengerPageFields = 'messages,messaging_postbacks,messaging_referrals,leadgen'
 
 type Patch = Record<string, string | boolean | null>
 
@@ -183,7 +184,9 @@ export async function POST(request: Request) {
       // Without this subscription Meta never delivers the Page's leadgen webhooks to the app.
       if (!row?.pageId || !row.pageAccessToken) return Response.json({ error: 'page_not_configured' }, { status: 409 })
       try {
-        await graphCall(`${row.pageId}/subscribed_apps?subscribed_fields=leadgen`, row.pageAccessToken, { method: 'POST' })
+        const messenger = await readSocialConnection(accountId, 'messenger')
+        const fields = messenger?.externalId === row.pageId ? messengerPageFields : 'leadgen'
+        await graphCall(`${row.pageId}/subscribed_apps?subscribed_fields=${fields}`, row.pageAccessToken, { method: 'POST' })
         const page = await graphCall(`${row.pageId}?fields=id,name`, row.pageAccessToken)
         return Response.json({ subscribed: true, pageName: typeof page.name === 'string' ? page.name : null })
       } catch (error) { return metaFailure(error) }
@@ -197,7 +200,7 @@ export async function POST(request: Request) {
       let page: Record<string, unknown>
       try {
         page = await graphCall(`${row.pageId}?fields=id,name,instagram_business_account{id,username}`, row.pageAccessToken)
-        await graphCall(`${row.pageId}/subscribed_apps?subscribed_fields=messages,messaging_postbacks,messaging_referrals,leadgen`,
+        await graphCall(`${row.pageId}/subscribed_apps?subscribed_fields=${messengerPageFields}`,
           row.pageAccessToken, { method: 'POST' })
       } catch (error) { return metaFailure(error) }
       if (page.id !== row.pageId) return Response.json({ error: 'page_mismatch' }, { status: 502 })

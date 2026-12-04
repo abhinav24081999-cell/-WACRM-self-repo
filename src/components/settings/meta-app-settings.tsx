@@ -54,17 +54,11 @@ type Field = (typeof plainFields)[number] | (typeof secretFields)[number];
 
 type Group = {
   title:
-    | 'appTitle'
-    | 'formsTitle'
-    | 'crmTitle'
-    | 'whatsappTitle'
-    | 'socialTitle'
-    | 'testTitle';
+    'appTitle' | 'crmTitle' | 'whatsappTitle' | 'socialTitle' | 'testTitle';
   fields: Field[];
 };
 const groups: Group[] = [
   { title: 'appTitle', fields: ['appId', 'appSecret'] },
-  { title: 'formsTitle', fields: ['pageId', 'pageAccessToken'] },
   { title: 'crmTitle', fields: ['crmDatasetId', 'crmAccessToken'] },
   { title: 'whatsappTitle', fields: ['whatsappAccessToken'] },
   { title: 'socialTitle', fields: [] },
@@ -89,23 +83,33 @@ export const webhookFields = [
 ] as const;
 
 /** A workspace's own Meta app: its keys, Instant Form intake and the Conversions API datasets. */
-export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
+export function MetaAppSettings({
+  onChanged,
+  channel,
+}: {
+  onChanged: () => void;
+  channel?: 'leads' | 'messenger';
+}) {
   const t = useTranslations('MetaApp');
   const fieldId = useId();
   const [integration, setIntegration] = useState<Integration | null>(null);
   const [values, setValues] = useState<Partial<Record<Field, string>>>({});
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const connection = useTranslations('MetaConnection');
   const [checks, setChecks] = useState<Record<string, string> | null>(null);
 
   useEffect(() => {
     let active = true;
     void fetch('/api/meta/integration', { cache: 'no-store' })
-      .then((response) =>
-        response.ok ? (response.json() as Promise<Integration>) : null
-      )
+      .then((response) => {
+        if (!response.ok) throw new Error('Integration load failed');
+        return response.json() as Promise<Integration>;
+      })
       .then((data) => {
         if (!active || !data) return;
+        setLoadFailed(false);
         setIntegration(data);
         setValues(
           Object.fromEntries(
@@ -113,7 +117,9 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
           )
         );
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (active) setLoadFailed(true);
+      });
     return () => {
       active = false;
     };
@@ -150,8 +156,11 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (await call('PUT', values)) {
-      toast.success(t('saved'));
+    const { pageId, pageAccessToken, ...sharedValues } = values;
+    if (
+      await call('PUT', channel ? { pageId, pageAccessToken } : sharedValues)
+    ) {
+      toast.success(channel ? connection('workspace.saved') : t('saved'));
       setRevision((value) => value + 1);
       onChanged();
     }
@@ -159,12 +168,14 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
 
   async function subscribe() {
     const result = await call('POST', { action: 'subscribe_page' });
-    if (result)
+    if (result) {
       toast.success(
         result.pageName
           ? t('subscribedTo', { page: result.pageName })
           : t('subscribed')
       );
+      onChanged();
+    }
   }
 
   async function connectSocial() {
@@ -177,6 +188,7 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
         })
       );
       setRevision((value) => value + 1);
+      onChanged();
     }
   }
 
@@ -208,7 +220,30 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
     if (result) setChecks(result);
   }
 
-  if (!integration) return null;
+  if (!integration) {
+    return loadFailed ? (
+      <div className="space-y-2 rounded-lg border p-4">
+        <p role="alert" className="text-sm">
+          {connection('loadFailed')}
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setLoadFailed(false);
+            setRevision((value) => value + 1);
+          }}
+        >
+          {connection('retry')}
+        </Button>
+      </div>
+    ) : (
+      <p role="status" className="text-muted-foreground text-sm">
+        {connection('loading')}
+      </p>
+    );
+  }
 
   const saved = integration.saved;
 
@@ -254,6 +289,40 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
     );
   }
 
+  if (channel) {
+    const pageChanged =
+      (values.pageId ?? '') !== (integration.pageId ?? '') ||
+      Boolean(values.pageAccessToken);
+    return (
+      <form onSubmit={save} className="bg-card space-y-4 rounded-xl border p-4">
+        <fieldset disabled={busy} className="space-y-3">
+          <legend className="pb-2 font-medium">
+            {connection('workspace.pageCredentials')}
+          </legend>
+          {renderFields(['pageId', 'pageAccessToken'])}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={!pageChanged}>
+              {connection('workspace.save')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={
+                pageChanged ||
+                !integration.pageId ||
+                !saved.pageAccessToken ||
+                (channel === 'messenger' && !saved.appSecret)
+              }
+              onClick={channel === 'leads' ? subscribe : connectSocial}
+            >
+              {t(channel === 'leads' ? 'subscribe' : 'connectSocial')}
+            </Button>
+          </div>
+        </fieldset>
+      </form>
+    );
+  }
+
   return (
     <section className="space-y-4 rounded-lg border p-4">
       <div className="space-y-1">
@@ -295,15 +364,6 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
                   : t('appHelp')}
               </p>
             )}
-            {group.title === 'formsTitle' && (
-              <p className="text-muted-foreground text-sm">
-                {t('socialStatus', {
-                  messenger: integration.social.messenger ?? t('socialNone'),
-                  instagram: integration.social.instagram ?? t('socialNone'),
-                })}
-                <span className="block text-xs">{t('socialHelp')}</span>
-              </p>
-            )}
             {group.title === 'whatsappTitle' && (
               <p className="text-muted-foreground text-sm">
                 {integration.whatsappDatasetId
@@ -340,29 +400,6 @@ export function MetaAppSettings({ onChanged }: { onChanged: () => void }) {
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy}>
             {t('save')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={
-              busy || !integration.pageId || !integration.saved.pageAccessToken
-            }
-            onClick={() => void subscribe()}
-          >
-            {t('subscribe')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={
-              busy ||
-              !integration.pageId ||
-              !integration.saved.pageAccessToken ||
-              !integration.saved.appSecret
-            }
-            onClick={() => void connectSocial()}
-          >
-            {t('connectSocial')}
           </Button>
           <Button
             type="button"

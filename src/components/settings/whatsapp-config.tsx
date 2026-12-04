@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Zap,
   AlertTriangle,
+  Info,
   RotateCcw,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -24,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from './settings-panel-head';
+import { MetaVerification, whatsappVerification, type Verification } from './meta-verification';
 import {
   Accordion,
   AccordionItem,
@@ -82,6 +84,8 @@ export function WhatsAppConfig() {
   const [resetting, setResetting] = useState(false);
   const [showToken, setShowToken] = useState(false);
   const [config, setConfig] = useState<WhatsAppConfigType | null>(null);
+  const connection = useTranslations('MetaConnection');
+  const [verification, setVerification] = useState<Verification>('verifying');
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('unknown');
   const [resetReason, setResetReason] = useState<ResetReason>(null);
   const [statusMessage, setStatusMessage] = useState<string>('');
@@ -157,8 +161,9 @@ export function WhatsAppConfig() {
         ? `${window.location.origin}/api/meta/webhook/${accountId}`
         : `${window.location.origin}/api/whatsapp/webhook`;
 
-  const fetchConfig = useCallback(async (acctId: string) => {
-    setLoading(true);
+  const fetchConfig = useCallback(async (acctId: string, initialLoad = true) => {
+    if (initialLoad) setLoading(true);
+    setVerification('verifying');
     try {
       // Load form values from Supabase (shows what's in DB).
       // Switched from `user_id` (which would only match the row's
@@ -210,6 +215,7 @@ export function WhatsAppConfig() {
         try {
           const res = await fetch('/api/whatsapp/config', { method: 'GET' });
           const payload = await res.json();
+          setVerification(whatsappVerification(payload));
 
           if (payload.connected) {
             setConnectionStatus('connected');
@@ -226,9 +232,11 @@ export function WhatsAppConfig() {
           }
         } catch (err) {
           console.error('Health check failed:', err);
+          setVerification('verificationFailed');
           setConnectionStatus('disconnected');
         }
       } else {
+        setVerification(error ? 'verificationFailed' : 'notConfigured');
         setConnectionStatus('disconnected');
         setResetReason(null);
         setStatusMessage('');
@@ -237,12 +245,14 @@ export function WhatsAppConfig() {
       }
     } catch (err) {
       console.error('fetchConfig error:', err);
+      setVerification('verificationFailed');
       toast.error(t('loadFailed'));
     } finally {
       setLoading(false);
     }
   }, [supabase, t]);
 
+  const userId = user?.id;
   useEffect(() => {
     // Need both the auth session (`!authLoading`) AND the profile
     // (`!profileLoading`, which carries `accountId`). Without the
@@ -250,15 +260,16 @@ export function WhatsAppConfig() {
     // for the first render window and bail without ever retrying
     // once the profile arrives.
     if (authLoading || profileLoading) return;
-    if (!user || !accountId) {
+    if (!userId || !accountId) {
       loadedAccountIdRef.current = null;
+      setVerification('verificationFailed');
       setLoading(false);
       return;
     }
     if (loadedAccountIdRef.current === accountId) return;
     loadedAccountIdRef.current = accountId;
     fetchConfig(accountId);
-  }, [authLoading, profileLoading, user?.id, accountId, fetchConfig]);
+  }, [authLoading, profileLoading, userId, accountId, fetchConfig]);
 
   async function handleToggleMirrorMedia(next: boolean) {
     if (!config || !accountId || savingMirror) return;
@@ -385,18 +396,14 @@ export function WhatsAppConfig() {
         );
         setPin('');
       } else {
-        toast.success(
-          data.phone_info?.verified_name
-            ? t('liveWithName', { name: data.phone_info.verified_name })
-            : t('connectedGeneric'),
-        );
+        toast.success(connection('workspace.saved'));
         // Clear the PIN so subsequent saves don't accidentally
         // re-register (which would void the active subscription if
         // the PIN became stale).
         setPin('');
       }
 
-      if (accountId) await fetchConfig(accountId);
+      if (accountId) await fetchConfig(accountId, false);
     } catch (err) {
       console.error('Save error:', err);
       toast.error(t('saveFailed'));
@@ -408,8 +415,10 @@ export function WhatsAppConfig() {
   async function handleTestConnection() {
     try {
       setTesting(true);
+      setVerification('verifying');
       const res = await fetch('/api/whatsapp/config', { method: 'GET' });
       const payload = await res.json();
+      setVerification(whatsappVerification(payload));
 
       if (payload.connected) {
         setConnectionStatus('connected');
@@ -417,11 +426,13 @@ export function WhatsAppConfig() {
         setStatusMessage('');
         setStatusMeta(null);
         setWabaSubscription(payload.waba_subscription ?? null);
-        toast.success(
-          payload.phone_info?.verified_name
-            ? t('connectedTo', { name: payload.phone_info.verified_name })
-            : t('apiConnectionOk')
-        );
+        if (payload.verified === true) {
+          toast.success(
+            payload.phone_info?.verified_name
+              ? t('connectedTo', { name: payload.phone_info.verified_name })
+              : t('apiConnectionOk')
+          );
+        }
       } else {
         setConnectionStatus('disconnected');
         setResetReason(payload.needs_reset ? 'token_corrupted' : payload.reason === 'meta_api_error' ? 'meta_api_error' : null);
@@ -432,6 +443,7 @@ export function WhatsAppConfig() {
       }
     } catch (err) {
       console.error('Test connection error:', err);
+      setVerification('verificationFailed');
       setConnectionStatus('disconnected');
       toast.error(t('connectionTestFailed'));
     } finally {
@@ -441,6 +453,7 @@ export function WhatsAppConfig() {
 
   async function handleVerifyRegistration() {
     setVerifyingRegistration(true);
+    setVerification('verifying');
     setRegistrationProbe(null);
     try {
       const res = await fetch('/api/whatsapp/config/verify-registration', {
@@ -456,9 +469,10 @@ export function WhatsAppConfig() {
           { duration: 8000 },
         );
       }
-      if (accountId) await fetchConfig(accountId);
+      if (accountId) await fetchConfig(accountId, false);
     } catch (err) {
       console.error('verify-registration failed:', err);
+      setVerification('verificationFailed');
       toast.error(t('verifyEndpointUnreachable'));
     } finally {
       setVerifyingRegistration(false);
@@ -494,6 +508,7 @@ export function WhatsAppConfig() {
       setStatusMeta(null);
       setSaveFailure(null);
       setWabaSubscription(null);
+      setVerification('notConfigured');
     } catch (err) {
       console.error('Reset error:', err);
       toast.error(t('resetFailed'));
@@ -515,7 +530,7 @@ export function WhatsAppConfig() {
           description={t("description")}
         />
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-6 animate-spin text-primary" />
+          <MetaVerification status="verifying" />
         </div>
       </section>
     );
@@ -562,7 +577,7 @@ export function WhatsAppConfig() {
         title={t("title")}
         description={t("description")}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="space-y-6">
       {/* Main config form */}
       <div className="space-y-6">
         {/* Corrupted-token reset banner */}
@@ -579,7 +594,7 @@ export function WhatsAppConfig() {
                 </AlertDescription>
                 <Button
                   onClick={handleReset}
-                  disabled={resetting}
+                  disabled={resetting || testing || saving || verifyingRegistration}
                   size="sm"
                   className="mt-3 bg-amber-600 hover:bg-amber-700 text-white"
                 >
@@ -618,22 +633,20 @@ export function WhatsAppConfig() {
 
         {/* Connection Status */}
         <Alert className="bg-card border-border">
-          <div className="flex items-center gap-2">
-            {connectionStatus === 'connected' ? (
-              <CheckCircle2 className="size-4 text-primary" />
-            ) : (
-              <XCircle className="size-4 text-red-500" />
+          <div className="flex flex-wrap items-center gap-2">
+            <MetaVerification status={verification} />
+            {verification === 'verificationFailed' && (
+              <Button type="button" size="xs" variant="ghost" disabled={saving || resetting || verifyingRegistration}
+                onClick={() => void (config ? handleTestConnection() : accountId && fetchConfig(accountId))}>
+                {connection('retry')}
+              </Button>
             )}
-            <AlertTitle className="text-foreground mb-0">
-              {connectionStatus === 'connected' ? t('credentialsValid') : t('notConnected')}
-            </AlertTitle>
           </div>
-          <AlertDescription className="text-muted-foreground">
-            {connectionStatus === 'connected'
-              ? t('connectedDesc')
-              : statusMessage ||
-                t('notConnectedDesc')}
-          </AlertDescription>
+          {(statusMessage || verification === 'notConfigured') && (
+            <AlertDescription className="text-muted-foreground">
+              {statusMessage || t('notConnectedDesc')}
+            </AlertDescription>
+          )}
           {connectionStatus === 'connected' && wabaSubscription?.checked && (
             <p
               className={
@@ -664,20 +677,20 @@ export function WhatsAppConfig() {
           <Alert
             className={
               isRegistered
-                ? 'bg-emerald-950/30 border-emerald-700/50'
+                ? 'bg-card border-border'
                 : 'bg-amber-950/30 border-amber-700/50'
             }
           >
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 {isRegistered ? (
-                  <CheckCircle2 className="size-4 text-emerald-400" />
+                  <Info className="size-4 text-muted-foreground" />
                 ) : (
                   <AlertTriangle className="size-4 text-amber-400" />
                 )}
                 <AlertTitle
                   className={
-                    'mb-0 ' + (isRegistered ? 'text-emerald-200' : 'text-amber-200')
+                    'mb-0 ' + (isRegistered ? 'text-foreground' : 'text-amber-200')
                   }
                 >
                   {isRegistered
@@ -689,7 +702,7 @@ export function WhatsAppConfig() {
                 variant="outline"
                 size="sm"
                 onClick={handleVerifyRegistration}
-                disabled={verifyingRegistration}
+                disabled={verifyingRegistration || testing || saving || resetting}
                 className="border-border bg-transparent text-foreground hover:bg-muted h-7"
               >
                 {verifyingRegistration ? (
@@ -942,7 +955,7 @@ export function WhatsAppConfig() {
         <div className="flex flex-wrap gap-3">
           <Button
             onClick={handleSave}
-            disabled={saving}
+            disabled={saving || testing || resetting || verifyingRegistration}
             className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             {saving ? (
@@ -957,7 +970,7 @@ export function WhatsAppConfig() {
           <Button
             variant="outline"
             onClick={handleTestConnection}
-            disabled={testing || !config}
+            disabled={testing || saving || resetting || verifyingRegistration || !config}
             className="border-border text-muted-foreground hover:text-foreground hover:bg-muted"
           >
             {testing ? (
@@ -976,7 +989,7 @@ export function WhatsAppConfig() {
             <Button
               variant="outline"
               onClick={handleReset}
-              disabled={resetting}
+              disabled={resetting || testing || saving || verifyingRegistration}
               className="border-red-900 text-red-400 hover:text-red-300 hover:bg-red-950/40"
             >
               {resetting ? (
@@ -995,100 +1008,93 @@ export function WhatsAppConfig() {
         </div>
       </div>
 
-      {/* Setup Instructions Sidebar */}
-      <div>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-foreground text-base">{t('setupInstructions')}</CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t('setupInstructionsDesc')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Accordion>
-              <AccordionItem className="border-border">
-                <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">1</span>
-                    {t('step1')}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  <ol className="list-decimal list-inside space-y-1 text-sm">
-                    <li dangerouslySetInnerHTML={{ __html: t('step1_1') }} />
-                    <li>{t('step1_2')}</li>
-                    <li>{t('step1_3')}</li>
-                    <li>{t('step1_4')}</li>
-                  </ol>
-                </AccordionContent>
-              </AccordionItem>
+      <details className="rounded-xl border bg-card p-4">
+        <summary className="cursor-pointer font-medium">{connection('workspace.guide')}</summary>
+        <div className="mt-3">
+          <p className="mb-2 text-sm text-muted-foreground">{connection('guide.payment')}</p>
+          <Accordion>
+            <AccordionItem className="border-border">
+              <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
+                <span className="flex items-center gap-2">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">1</span>
+                  {t('step1')}
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <ol className="list-decimal list-inside space-y-1 text-sm">
+                  <li dangerouslySetInnerHTML={{ __html: t('step1_1') }} />
+                  <li>{t('step1_2')}</li>
+                  <li>{t('step1_3')}</li>
+                  <li>{t('step1_4')}</li>
+                </ol>
+              </AccordionContent>
+            </AccordionItem>
 
-              <AccordionItem className="border-border">
-                <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">2</span>
-                    {t('step2')}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  <ol className="list-decimal list-inside space-y-1 text-sm">
-                    <li>{t('step2_1')}</li>
-                    <li>{t('step2_2')}</li>
-                    <li>{t('step2_3')}</li>
-                  </ol>
-                </AccordionContent>
-              </AccordionItem>
+            <AccordionItem className="border-border">
+              <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
+                <span className="flex items-center gap-2">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">2</span>
+                  {t('step2')}
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <ol className="list-decimal list-inside space-y-1 text-sm">
+                  <li>{t('step2_1')}</li>
+                  <li>{t('step2_2')}</li>
+                  <li>{t('step2_3')}</li>
+                </ol>
+              </AccordionContent>
+            </AccordionItem>
 
-              <AccordionItem className="border-border">
-                <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">3</span>
-                    {t('step3')}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  <ol className="list-decimal list-inside space-y-1 text-sm">
-                    <li>{t('step3_1')}</li>
-                    <li dangerouslySetInnerHTML={{ __html: t.raw('step3_2') }} />
-                    <li dangerouslySetInnerHTML={{ __html: t.raw('step3_3') }} />
-                    <li dangerouslySetInnerHTML={{ __html: t.raw('step3_4') }} />
-                  </ol>
-                </AccordionContent>
-              </AccordionItem>
+            <AccordionItem className="border-border">
+              <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
+                <span className="flex items-center gap-2">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">3</span>
+                  {t('step3')}
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <ol className="list-decimal list-inside space-y-1 text-sm">
+                  <li>{t('step3_1')}</li>
+                  <li dangerouslySetInnerHTML={{ __html: t.raw('step3_2') }} />
+                  <li dangerouslySetInnerHTML={{ __html: t.raw('step3_3') }} />
+                  <li dangerouslySetInnerHTML={{ __html: t.raw('step3_4') }} />
+                </ol>
+              </AccordionContent>
+            </AccordionItem>
 
-              <AccordionItem className="border-border">
-                <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">4</span>
-                    {t('step4')}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  <ol className="list-decimal list-inside space-y-1 text-sm">
-                    <li>{t('step4_1')}</li>
-                    <li>{t('step4_2')}</li>
-                    <li dangerouslySetInnerHTML={{ __html: t.raw('step4_3') }} />
-                    <li dangerouslySetInnerHTML={{ __html: t.raw('step4_4') }} />
-                    <li>{t('step4_5')}</li>
-                  </ol>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+            <AccordionItem className="border-border">
+              <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
+                <span className="flex items-center gap-2">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">4</span>
+                  {t('step4')}
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <ol className="list-decimal list-inside space-y-1 text-sm">
+                  <li>{t('step4_1')}</li>
+                  <li>{t('step4_2')}</li>
+                  <li dangerouslySetInnerHTML={{ __html: t.raw('step4_3') }} />
+                  <li dangerouslySetInnerHTML={{ __html: t.raw('step4_4') }} />
+                  <li>{t('step4_5')}</li>
+                </ol>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
 
-            <div className="mt-4 pt-4 border-t border-border">
-              <a
-                href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 transition-colors"
-              >
-                <ExternalLink className="size-3.5" />
-                {t('metaDocs')}
-              </a>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          <div className="mt-4 pt-4 border-t border-border">
+            <a
+              href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 transition-colors"
+            >
+              <ExternalLink className="size-3.5" />
+              {t('metaDocs')}
+            </a>
+          </div>
+        </div>
+      </details>
     </div>
     </section>
   );
