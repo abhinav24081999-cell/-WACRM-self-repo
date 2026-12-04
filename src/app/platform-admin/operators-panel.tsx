@@ -1,5 +1,6 @@
 'use client';
 
+import { ResetPasswordButton } from '@/components/users/reset-password-button';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -9,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type Operator = { userId: string; role: 'owner' | 'support'; email: string | null; name: string | null };
-type Data = { role: 'owner' | 'support'; me: string; operators: Operator[] };
+type Data = { role: 'owner' | 'support'; me: string; deploymentOwner: boolean; operators: Operator[] };
 
 /** Who else can open this admin panel: owners change everything, support only looks. */
 export function OperatorsPanel({ readOnly }: { readOnly: boolean }) {
@@ -83,16 +84,25 @@ export function OperatorsPanel({ readOnly }: { readOnly: boolean }) {
                 {operator.name && operator.email ? ` · ${operator.email}` : null}
               </p>
             </div>
-            {canEdit && operator.userId !== data.me && (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={busy}
-                onClick={() => void call(`/api/platform-admin/operators?userId=${operator.userId}`, { method: 'DELETE' })}
-              >
-                {t('remove')}
-              </Button>
-            )}
+            <div className="flex shrink-0 items-center gap-1">
+              {canEdit && operator.userId !== data.me && (operator.role === 'support' || data.deploymentOwner) && (
+                <ResetPasswordButton
+                  endpoint={`/api/platform-admin/users/${operator.userId}/password`}
+                  person={operator.name ?? operator.email ?? operator.userId}
+                  disabled={busy}
+                />
+              )}
+              {canEdit && operator.userId !== data.me && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => void call(`/api/platform-admin/operators?userId=${operator.userId}`, { method: 'DELETE' })}
+                >
+                  {t('remove')}
+                </Button>
+              )}
+            </div>
           </li>
         ))}
       </ul>

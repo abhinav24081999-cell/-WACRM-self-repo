@@ -199,6 +199,15 @@ BEGIN
     OR has_function_privilege('authenticated', 'public.rate_limit_hit(text,integer,integer)', 'EXECUTE') THEN
     RAISE EXCEPTION 'The shared rate limit counter is missing or reachable by ordinary users';
   END IF;
+  IF to_regclass('public.password_reset_log') IS NULL
+    OR has_table_privilege('authenticated', 'public.password_reset_log', 'SELECT')
+    OR has_table_privilege('anon', 'public.password_reset_log', 'SELECT')
+    OR has_table_privilege('service_role', 'public.password_reset_log', 'UPDATE')
+    OR has_function_privilege('anon', 'public.revoke_user_sessions(uuid)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.revoke_user_sessions(uuid)', 'EXECUTE')
+    OR NOT has_function_privilege('service_role', 'public.revoke_user_sessions(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Password reset log or session revocation is missing or reachable by ordinary users';
+  END IF;
   IF to_regclass('public.platform_plan_audit') IS NULL
     OR has_table_privilege('authenticated', 'public.platform_plan_audit', 'SELECT')
     OR has_table_privilege('service_role', 'public.platform_plan_audit', 'UPDATE') THEN

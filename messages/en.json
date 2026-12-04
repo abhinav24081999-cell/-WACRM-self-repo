@@ -13,7 +13,8 @@
     "signIn": "Sign in",
     "linkExpired": "That link has expired. Use “Forgot password?” to request a new one.",
     "linkInvalid": "That link couldn’t be used to sign you in. For a password reset, request a new link and open it in the same browser.",
-    "accessHelp": "Need access? Contact your WACRM administrator."
+    "accessHelp": "Need access? Contact your WACRM administrator.",
+    "forgotPasswordAskAdmin": "Forgot your password? Ask your admin to reset it."
   },
   "Sidebar": {
     "title": "Bankshakha",
@@ -2250,7 +2251,8 @@
     },
     "security": {
       "title": "Login & security",
-      "description": "Change your password and sign out of your devices. These keep your account safe."
+      "description": "Change your password and sign out of your devices. These keep your account safe.",
+      "passwordManaged": "Your password is managed by your admin. If you need a new one, ask your workspace owner or WACRM admin to reset it."
     },
     "browserNotifications": {
       "title": "Browser notifications",
@@ -2675,7 +2677,7 @@
     "email": "Email",
     "creating": "Creating customer…",
     "created": "Customer created",
-    "shareCredentials": "Share this password securely with {email}. Ask them to change it in their profile after signing in. It’s displayed here once.",
+    "shareCredentials": "Share this password securely with {email}. They will choose their own password when they first sign in. It’s displayed here once.",
     "initialPassword": "Initial password",
     "done": "Done",
     "previewReadOnly": "Customer creation is disabled in this preview because it shares the live database.",
@@ -2694,7 +2696,9 @@
     "emailLabel": "Email",
     "emailPlaceholder": "you@example.com",
     "sending": "Sending...",
-    "sendLink": "Send reset link"
+    "sendLink": "Send reset link",
+    "askAdminTitle": "Forgot your password?",
+    "askAdminDesc": "Ask your workspace owner or WACRM admin to reset it. You will get a temporary password and choose your own when you sign in."
   },
   "ResetPasswordPage": {
     "title": "Choose a new password",
@@ -3418,7 +3422,9 @@
       "crmTestCode": "Test Events code",
       "whatsappAccessToken": "Conversions API token (optional, uses the WhatsApp token)",
       "whatsappTestCode": "Test Events code",
-      "appId": "App ID"
+      "appId": "App ID",
+      "messengerTestCode": "Messenger Test Events code",
+      "instagramTestCode": "Instagram Test Events code"
     },
     "savedSecret": "Saved. Type to replace.",
     "notSaved": "Not saved",
@@ -3438,7 +3444,9 @@
       "page": "Facebook Page",
       "crmDataset": "CRM dataset",
       "whatsappDataset": "WhatsApp dataset",
-      "app": "Meta app"
+      "app": "Meta app",
+      "messengerDataset": "Messenger dataset",
+      "instagramDataset": "Instagram dataset"
     },
     "invalidField": "Check {field}.",
     "errors": {
@@ -3451,7 +3459,8 @@
       "app_in_use": "Another workspace already uses this Meta app. Each workspace needs its own app.",
       "social_in_use": "Another workspace already uses this Page or Instagram account.",
       "app_not_configured": "Save the App ID and App secret first.",
-      "page_mismatch": "Meta returned a different Page. Check the Page ID and token."
+      "page_mismatch": "Meta returned a different Page. Check the Page ID and token.",
+      "social_not_connected": "Connect Instagram & Messenger first."
     },
     "stagesHelp": "Only Qualified and Converted are sent to Meta. A converted chat lead is sent as a Purchase with its deal value. Every other stage stays in the CRM.",
     "appTitle": "Meta app",
@@ -3461,7 +3470,11 @@
     "socialHelp": "Uses the saved Page token. Your Instagram professional account must be linked to this Page, with message access turned on in Instagram.",
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "not connected",
-    "socialConnected": "Connected Messenger {messenger}. Instagram: {instagram}."
+    "socialConnected": "Connected Messenger {messenger}. Instagram: {instagram}.",
+    "socialTitle": "Instagram and Messenger conversions",
+    "socialDatasets": "Messenger dataset: {messenger}. Instagram dataset: {instagram}.",
+    "socialDatasetsMissing": "Connect Instagram & Messenger, then use Find Instagram & Messenger datasets. The Page token needs the page_events and instagram_manage_events permissions.",
+    "findSocialDatasets": "Find Instagram & Messenger datasets"
   },
   "MetaConnection": {
     "title": "Meta connection",
@@ -3559,7 +3572,7 @@
       "createApp": "At developers.facebook.com, create an app of type Business inside your own Business Portfolio.",
       "products": "Add the WhatsApp, Messenger and Instagram products you need, and Webhooks.",
       "systemUser": "In Business settings → System users, create an admin system user and assign it your app, WhatsApp account and Page.",
-      "permissions": "Generate a token with expiry Never and the permissions whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic and instagram_manage_messages.",
+      "permissions": "Generate a token with expiry Never and the permissions whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic and instagram_manage_messages. For Instagram and Messenger conversions, also add page_events and instagram_manage_events.",
       "whatsapp": "Add your phone number in WhatsApp Manager and note its phone number ID and WhatsApp Business Account ID.",
       "live": "Add a privacy policy URL and switch the app to Live mode.",
       "payment": "Add a payment method for WhatsApp in your Business settings. Meta bills you directly.",
@@ -3639,6 +3652,55 @@
       "body": "Access stops after {date}. Contact your WACRM provider to renew.",
       "view": "View plan",
       "dismiss": "Dismiss"
+    }
+  },
+  "PasswordReset": {
+    "button": "Reset password",
+    "confirmTitle": "Reset password?",
+    "confirmDesc": "{person} gets a new temporary password and is signed out everywhere. They must choose their own password when they next sign in.",
+    "doneTitle": "Temporary password",
+    "doneDesc": "Share this password securely with {person}. It is shown only once.",
+    "temporaryPassword": "Temporary password",
+    "copy": "Copy",
+    "done": "Done",
+    "cancel": "Cancel",
+    "confirm": "Reset password",
+    "resetting": "Resetting...",
+    "usersTitle": "Users",
+    "usersLoading": "Loading users...",
+    "usersFailed": "Users could not be loaded.",
+    "usersEmpty": "No users yet.",
+    "errors": {
+      "reset_failed": "The password could not be reset. Try again.",
+      "self": "You cannot reset your own password here.",
+      "not_found": "This user no longer exists.",
+      "deployment_owner": "The main platform owner's password can only be changed in Supabase.",
+      "platform_owner": "Only the main platform owner can reset another platform owner's password.",
+      "platform_operator": "This person is a platform operator. Ask the platform owner to reset their password.",
+      "workspace_owner": "A workspace owner's password is reset by the platform owner.",
+      "access_denied": "You do not have permission to reset passwords.",
+      "preview_read_only": "Preview deployments cannot reset passwords."
+    }
+  },
+  "ChangePasswordPage": {
+    "title": "Choose your password",
+    "desc": "You signed in with a temporary password. Choose your own password to continue.",
+    "passwordLabel": "New password",
+    "passwordPlaceholder": "At least {min} characters",
+    "confirmLabel": "Confirm new password",
+    "submit": "Save password",
+    "saving": "Saving...",
+    "signOut": "Sign out",
+    "tooShort": "Use at least {min} characters.",
+    "mismatch": "The passwords do not match.",
+    "errors": {
+      "invalid_password": "Use 8 to 72 characters.",
+      "mismatch": "The passwords do not match.",
+      "weak_password": "This password is too weak or has appeared in a data leak. Choose another one.",
+      "same_password": "Choose a password different from the temporary one.",
+      "update_failed": "Your password could not be saved. Try again.",
+      "not_required": "Your password is already set. Ask your admin if you need it reset.",
+      "unauthorized": "Your session ended. Sign in again with the temporary password."
     }
   }
 }

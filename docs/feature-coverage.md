@@ -4,7 +4,7 @@ Source baseline is main at `fece0c0`. Each group covers the listed App Router pa
 
 | Product route or feature | API family | Documentation |
 | --- | --- | --- |
-| `/`, `/login`, `/forgot-password`, `/reset-password`, `/join/[token]` | `/auth/callback`, `/api/invitations` | [Auth and recovery](auth-emails.md), [workspace onboarding](workspace-administration.md) |
+| `/`, `/login`, `/forgot-password`, `/reset-password`, `/change-password`, `/join/[token]` | `/auth/callback`, `/api/invitations`, `/api/auth/change-password` | [Auth and recovery](auth-emails.md), [password resets](password-resets.md), [workspace onboarding](workspace-administration.md) |
 | `/dashboard`, `/notifications` | Dashboard and notification queries | [Reporting, notifications and presence](crm-workflows.md#pipeline-and-reports) |
 | `/ads-performance` | `/api/ads-performance` | [Ads Performance](ads-performance.md) |
 | `/inbox` | `/api/inbox`, `/api/quick-replies`, `/api/whatsapp`, `/api/social` | [Inbox and templates](messaging-workflows.md#inbox-saved-replies-and-whatsapp-templates), [WhatsApp troubleshooting](whatsapp-connection-troubleshooting.md), [multiple WABAs](multi-waba.md), [social inbox](social-inbox-preview.md) |

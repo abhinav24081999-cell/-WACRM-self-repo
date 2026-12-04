@@ -90,7 +90,7 @@ describe('POST /api/platform-admin/customers', () => {
       password,
       email_confirm: true,
       user_metadata: { full_name: 'Sample customer' },
-      app_metadata: { wacrm_provisioned_by: adminId },
+      app_metadata: { wacrm_provisioned_by: adminId, wacrm_password_reset_required: true },
     });
   });
 

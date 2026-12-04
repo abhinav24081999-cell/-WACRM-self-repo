@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-const { role, from, upsert, read, waToken } = vi.hoisted(() => ({
-  role: vi.fn(), from: vi.fn(), upsert: vi.fn(), read: vi.fn(), waToken: vi.fn(),
+const { role, from, upsert, read, waToken, social } = vi.hoisted(() => ({
+  role: vi.fn(), from: vi.fn(), upsert: vi.fn(), read: vi.fn(), waToken: vi.fn(), social: vi.fn(),
 }))
 vi.mock('@/lib/auth/account', () => ({
   requireRole: role,
   toErrorResponse: () => new Response(null, { status: 403 }),
 }))
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({ from }) }))
-vi.mock('@/lib/meta/integration-store', () => ({ readMetaIntegration: read, readWhatsAppToken: waToken }))
+vi.mock('@/lib/meta/integration-store', () => ({ readMetaIntegration: read, readWhatsAppToken: waToken, readSocialConnection: social }))
 vi.mock('@/lib/whatsapp/encryption', () => ({ encrypt: (value: string) => `enc(${value})` }))
 
 import { __resetRateLimitForTests } from '@/lib/rate-limit'
@@ -42,6 +42,7 @@ beforeEach(() => {
   from.mockImplementation((table: string) => table === 'whatsapp_config' ? whatsappConfig('555')
     : table === 'social_connections' ? socialTable : { upsert })
   read.mockResolvedValue(null)
+  social.mockResolvedValue(null)
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -174,4 +175,45 @@ it('drops the Instagram connection when the Page has no linked account', async (
   expect(remove.eq).toHaveBeenCalledWith('channel', 'instagram')
   read.mockResolvedValue({ accountId: account, pageId: '42', pageAccessToken: 'page-token', liveEnabled: false })
   expect((await POST(json('POST', { action: 'connect_social' }))).status).toBe(409)
+})
+
+const connection = (channel: 'messenger' | 'instagram', externalId: string) =>
+  ({ channel, externalId, pageId: '42', label: 'x', accessToken: 'page-token' })
+
+it('finds the Messenger and Instagram datasets with the Page token and adds their rules', async () => {
+  social.mockImplementation(async (_account: string, channel: 'messenger' | 'instagram') =>
+    connection(channel, channel === 'messenger' ? '42' : '1784'))
+  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async url =>
+    Response.json({ id: url.includes('/42/') ? '700' : '800' }))
+  vi.stubGlobal('fetch', fetch)
+  const body = await (await POST(json('POST', { action: 'social_datasets' }))).json()
+  expect(body).toEqual({ messengerDatasetId: '700', instagramDatasetId: '800' })
+  expect(fetch.mock.calls.map(call => call[0])).toEqual([expect.stringMatching(/\/42\/dataset$/), expect.stringMatching(/\/1784\/dataset$/)])
+  expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer page-token' } })
+  expect(upsert.mock.calls[0][0]).toMatchObject({ messenger_dataset_id: '700', instagram_dataset_id: '800' })
+  expect(upsert.mock.calls[1][0]).toEqual([
+    expect.objectContaining({ source: 'messenger', stage: 'qualified', destination: 'QualifiedLead', test_mode: true }),
+    expect.objectContaining({ source: 'messenger', stage: 'converted', destination: 'Purchase' }),
+    expect.objectContaining({ source: 'instagram_dm', stage: 'qualified', destination: 'QualifiedLead' }),
+    expect.objectContaining({ source: 'instagram_dm', stage: 'converted', destination: 'Purchase' }),
+  ])
+})
+
+it('needs a connected Instagram or Messenger account before finding datasets', async () => {
+  const response = await POST(json('POST', { action: 'social_datasets' }))
+  expect(response.status).toBe(409)
+  expect(await response.json()).toEqual({ error: 'social_not_connected' })
+  expect(upsert).not.toHaveBeenCalled()
+})
+
+it('clears the dataset of an Instagram account that is replaced by another', async () => {
+  read.mockResolvedValue({ accountId: account, pageId: '42', pageAccessToken: 'page-token', appSecret: 's', liveEnabled: false,
+    messengerDatasetId: '700', instagramDatasetId: '800' })
+  social.mockImplementation(async (_account: string, channel: 'messenger' | 'instagram') =>
+    connection(channel, channel === 'messenger' ? '42' : '1111'))
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => url.includes('subscribed_apps') ? Response.json({ success: true })
+    : Response.json({ id: '42', name: 'Clinic', instagram_business_account: { id: '1784', username: 'clinic.in' } })))
+  await POST(json('POST', { action: 'connect_social' }))
+  expect(upsert.mock.calls[1][0]).toMatchObject({ account_id: account, instagram_dataset_id: null })
+  expect(upsert.mock.calls[1][0]).not.toHaveProperty('messenger_dataset_id')
 })

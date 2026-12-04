@@ -6,7 +6,8 @@ const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
 const columns = 'account_id,page_id,app_secret,verify_token,page_access_token,ads_access_token,crm_dataset_id,' +
   'crm_access_token,crm_test_code,whatsapp_business_account_id,whatsapp_dataset_id,whatsapp_access_token,' +
   'whatsapp_test_code,live_enabled,app_id,app_name,token_type,token_expires_at,token_scopes,health_status,' +
-  'health_error,health_checked_at,whatsapp_webhook_at,social_webhook_at,leads_webhook_at'
+  'health_error,health_checked_at,whatsapp_webhook_at,social_webhook_at,leads_webhook_at,messenger_dataset_id,' +
+  'messenger_test_code,instagram_dataset_id,instagram_test_code'
 
 type Row = {
   account_id: string
@@ -34,6 +35,10 @@ type Row = {
   whatsapp_webhook_at: string | null
   social_webhook_at: string | null
   leads_webhook_at: string | null
+  messenger_dataset_id: string | null
+  messenger_test_code: string | null
+  instagram_dataset_id: string | null
+  instagram_test_code: string | null
 }
 
 /** Health of the workspace's Meta access, without any secret. */
@@ -64,6 +69,10 @@ export type StoredMetaIntegration = {
   whatsappDatasetId?: string
   whatsappAccessToken?: string
   whatsappTestCode?: string
+  messengerDatasetId?: string
+  messengerTestCode?: string
+  instagramDatasetId?: string
+  instagramTestCode?: string
   liveEnabled: boolean
   appId?: string
   appName?: string
@@ -102,6 +111,10 @@ export async function readMetaIntegration(accountId: string): Promise<StoredMeta
     whatsappDatasetId: data.whatsapp_dataset_id ?? undefined,
     whatsappAccessToken: open(data.whatsapp_access_token, accountId),
     whatsappTestCode: data.whatsapp_test_code ?? undefined,
+    messengerDatasetId: data.messenger_dataset_id ?? undefined,
+    messengerTestCode: data.messenger_test_code ?? undefined,
+    instagramDatasetId: data.instagram_dataset_id ?? undefined,
+    instagramTestCode: data.instagram_test_code ?? undefined,
     liveEnabled: data.live_enabled,
     appId: data.app_id ?? undefined,
     appName: data.app_name ?? undefined,

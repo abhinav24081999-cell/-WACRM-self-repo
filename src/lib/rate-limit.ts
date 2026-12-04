@@ -181,6 +181,9 @@ export const RATE_LIMITS = {
    *  while still bounding accidental abuse from a script run in a
    *  loop or a compromised admin session spamming role flips. */
   adminAction: { limit: 30, windowMs: 60_000 },
+  /** Password resets by an admin, and choosing a new password after one. Each reset hands out a
+   *  working password, so a stolen admin session should not be able to reset accounts in bulk. */
+  passwordReset: { limit: 20, windowMs: 60 * 60_000 },
   /** Public REST API (`/api/v1/*`), keyed per API key. 120/min ≈ 2
    *  req/s sustained — comfortable for a polling integration or an
    *  automation firing on inbound events, while bounding a runaway

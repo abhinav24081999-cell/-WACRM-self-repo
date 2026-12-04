@@ -13,7 +13,8 @@
     "signIn": "Entrar",
     "linkExpired": "Este link expirou. Use «Esqueceu a senha?» para solicitar outro.",
     "linkInvalid": "Não foi possível entrar com este link. Para redefinir a senha, solicite outro link e abra-o no mesmo navegador.",
-    "accessHelp": "Precisa de acesso? Entre em contato com o administrador do WACRM."
+    "accessHelp": "Precisa de acesso? Entre em contato com o administrador do WACRM.",
+    "forgotPasswordAskAdmin": "Esqueceu sua senha? Peça ao seu administrador para redefini-la."
   },
   "Sidebar": {
     "title": "Bankshakha",
@@ -2250,7 +2251,8 @@
     },
     "security": {
       "title": "Login e segurança",
-      "description": "Altere sua senha e saia dos seus dispositivos. Isso mantém sua conta segura."
+      "description": "Altere sua senha e saia dos seus dispositivos. Isso mantém sua conta segura.",
+      "passwordManaged": "Sua senha é gerenciada pelo seu administrador. Se precisar de uma nova, peça ao proprietário do seu espaço de trabalho ou ao administrador do WACRM para redefini-la."
     },
     "browserNotifications": {
       "title": "Notificações do navegador",
@@ -2675,7 +2677,7 @@
     "email": "E-mail",
     "creating": "Criando cliente…",
     "created": "Cliente criado",
-    "shareCredentials": "Compartilhe esta senha com {email} de forma segura. Peça que a altere no perfil após entrar. Ela é exibida aqui apenas uma vez.",
+    "shareCredentials": "Compartilhe esta senha com {email} de forma segura. A pessoa escolherá a própria senha no primeiro acesso. Ela é exibida aqui apenas uma vez.",
     "initialPassword": "Senha inicial",
     "done": "Concluir",
     "previewReadOnly": "A criação de clientes está desativada nesta prévia porque ela compartilha o banco de dados de produção.",
@@ -2694,7 +2696,9 @@
     "emailLabel": "E-mail",
     "emailPlaceholder": "voce@exemplo.com",
     "sending": "Enviando...",
-    "sendLink": "Enviar link de redefinição"
+    "sendLink": "Enviar link de redefinição",
+    "askAdminTitle": "Esqueceu sua senha?",
+    "askAdminDesc": "Peça ao proprietário do seu espaço de trabalho ou ao administrador do WACRM para redefini-la. Você receberá uma senha temporária e escolherá a sua ao entrar."
   },
   "ResetPasswordPage": {
     "title": "Escolha uma nova senha",
@@ -3418,7 +3422,9 @@
       "crmTestCode": "Código de eventos de teste",
       "whatsappAccessToken": "Token da API de Conversões (opcional, usa o token do WhatsApp)",
       "whatsappTestCode": "Código de eventos de teste",
-      "appId": "ID do app"
+      "appId": "ID do app",
+      "messengerTestCode": "Código de eventos de teste do Messenger",
+      "instagramTestCode": "Código de eventos de teste do Instagram"
     },
     "savedSecret": "Salvo. Digite para substituir.",
     "notSaved": "Não salvo",
@@ -3438,7 +3444,9 @@
       "page": "Página do Facebook",
       "crmDataset": "Conjunto de dados CRM",
       "whatsappDataset": "Conjunto de dados do WhatsApp",
-      "app": "App da Meta"
+      "app": "App da Meta",
+      "messengerDataset": "Conjunto de dados do Messenger",
+      "instagramDataset": "Conjunto de dados do Instagram"
     },
     "invalidField": "Verifique {field}.",
     "errors": {
@@ -3451,7 +3459,8 @@
       "app_in_use": "Outro espaço de trabalho já usa este app da Meta. Cada espaço precisa do seu próprio app.",
       "social_in_use": "Outro espaço de trabalho já usa esta página ou conta do Instagram.",
       "app_not_configured": "Salve primeiro o ID e a chave secreta do app.",
-      "page_mismatch": "A Meta retornou outra página. Verifique o ID da página e o token."
+      "page_mismatch": "A Meta retornou outra página. Verifique o ID da página e o token.",
+      "social_not_connected": "Conecte o Instagram e o Messenger primeiro."
     },
     "stagesHelp": "Somente Qualificado e Convertido são enviados à Meta. Um lead de chat convertido é enviado como compra com seu valor. As outras etapas ficam no CRM.",
     "appTitle": "App da Meta",
@@ -3461,7 +3470,11 @@
     "socialHelp": "Usa o token da página salvo. Sua conta profissional do Instagram precisa estar vinculada a esta página, com o acesso a mensagens ativado no Instagram.",
     "socialStatus": "Messenger: {messenger} · Instagram: {instagram}",
     "socialNone": "não conectado",
-    "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}."
+    "socialConnected": "Messenger {messenger} conectado. Instagram: {instagram}.",
+    "socialTitle": "Conversões do Instagram e do Messenger",
+    "socialDatasets": "Conjunto de dados do Messenger: {messenger}. Conjunto de dados do Instagram: {instagram}.",
+    "socialDatasetsMissing": "Conecte o Instagram e o Messenger e depois use Encontrar conjuntos de dados do Instagram e do Messenger. O token da página precisa das permissões page_events e instagram_manage_events.",
+    "findSocialDatasets": "Encontrar conjuntos de dados do Instagram e do Messenger"
   },
   "MetaConnection": {
     "title": "Conexão com a Meta",
@@ -3559,7 +3572,7 @@
       "createApp": "Em developers.facebook.com, crie um app do tipo Empresa dentro do seu próprio portfólio empresarial.",
       "products": "Adicione os produtos WhatsApp, Messenger e Instagram de que precisa, e Webhooks.",
       "systemUser": "Em Configurações do negócio → Usuários do sistema, crie um usuário do sistema administrador e atribua a ele seu app, sua conta do WhatsApp e sua página.",
-      "permissions": "Gere um token com validade Nunca e as permissões whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages.",
+      "permissions": "Gere um token com validade Nunca e as permissões whatsapp_business_management, whatsapp_business_messaging, pages_show_list, pages_manage_metadata, pages_messaging, leads_retrieval, instagram_basic e instagram_manage_messages. Para as conversões do Instagram e do Messenger, adicione também page_events e instagram_manage_events.",
       "whatsapp": "Adicione seu número no WhatsApp Manager e anote o ID do número e o ID da conta do WhatsApp Business.",
       "live": "Adicione uma URL de política de privacidade e mude o app para o modo ativo.",
       "payment": "Adicione uma forma de pagamento para o WhatsApp nas configurações do negócio. A Meta cobra você diretamente.",
@@ -3639,6 +3652,55 @@
       "body": "O acesso para depois de {date}. Fale com seu provedor do WACRM para renovar.",
       "view": "Ver plano",
       "dismiss": "Dispensar"
+    }
+  },
+  "PasswordReset": {
+    "button": "Redefinir senha",
+    "confirmTitle": "Redefinir a senha?",
+    "confirmDesc": "{person} receberá uma nova senha temporária e será desconectado de todos os dispositivos. Precisará escolher a própria senha no próximo acesso.",
+    "doneTitle": "Senha temporária",
+    "doneDesc": "Compartilhe esta senha com {person} de forma segura. Ela é exibida apenas uma vez.",
+    "temporaryPassword": "Senha temporária",
+    "copy": "Copiar",
+    "done": "Concluir",
+    "cancel": "Cancelar",
+    "confirm": "Redefinir senha",
+    "resetting": "Redefinindo...",
+    "usersTitle": "Usuários",
+    "usersLoading": "Carregando usuários...",
+    "usersFailed": "Não foi possível carregar os usuários.",
+    "usersEmpty": "Ainda não há usuários.",
+    "errors": {
+      "reset_failed": "Não foi possível redefinir a senha. Tente novamente.",
+      "self": "Você não pode redefinir a sua própria senha aqui.",
+      "not_found": "Este usuário não existe mais.",
+      "deployment_owner": "A senha do proprietário principal da plataforma só pode ser alterada no Supabase.",
+      "platform_owner": "Somente o proprietário principal da plataforma pode redefinir a senha de outro proprietário da plataforma.",
+      "platform_operator": "Esta pessoa é operadora da plataforma. Peça ao proprietário da plataforma que redefina a senha.",
+      "workspace_owner": "A senha do proprietário de um espaço de trabalho é redefinida pelo proprietário da plataforma.",
+      "access_denied": "Você não tem permissão para redefinir senhas.",
+      "preview_read_only": "Implantações de prévia não podem redefinir senhas."
+    }
+  },
+  "ChangePasswordPage": {
+    "title": "Escolha sua senha",
+    "desc": "Você entrou com uma senha temporária. Escolha sua própria senha para continuar.",
+    "passwordLabel": "Nova senha",
+    "passwordPlaceholder": "Pelo menos {min} caracteres",
+    "confirmLabel": "Confirme a nova senha",
+    "submit": "Salvar senha",
+    "saving": "Salvando...",
+    "signOut": "Sair",
+    "tooShort": "Use pelo menos {min} caracteres.",
+    "mismatch": "As senhas não coincidem.",
+    "errors": {
+      "invalid_password": "Use de 8 a 72 caracteres.",
+      "mismatch": "As senhas não coincidem.",
+      "weak_password": "Esta senha é fraca demais ou apareceu em um vazamento de dados. Escolha outra.",
+      "same_password": "Escolha uma senha diferente da temporária.",
+      "update_failed": "Não foi possível salvar sua senha. Tente novamente.",
+      "not_required": "Sua senha já está definida. Peça ao seu administrador para redefini-la se precisar.",
+      "unauthorized": "Sua sessão terminou. Entre novamente com a senha temporária."
     }
   }
 }

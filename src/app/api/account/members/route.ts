@@ -17,6 +17,7 @@ import { randomBytes } from "node:crypto";
 
 import { getCurrentAccount, requireRole, toErrorResponse } from "@/lib/auth/account";
 import { isSharedPreview } from "@/lib/auth/platform-admin";
+import { RESET_REQUIRED } from "@/lib/auth/reset-flag";
 import { canManageMembers, isAccountRole } from "@/lib/auth/roles";
 import { supabaseAdmin } from "@/lib/flows/admin-client";
 import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from "@/lib/rate-limit";
@@ -104,7 +105,10 @@ export async function POST(request: Request) {
     const password = `${randomBytes(24).toString("base64url")}aA1!`;
     const { error } = await service.auth.admin.createUser({
       email, password, email_confirm: true, user_metadata: { full_name: name },
-      app_metadata: { wacrm_staff_assignment: { account_id: ctx.accountId, actor_id: ctx.userId, role: body.role } },
+      app_metadata: {
+        wacrm_staff_assignment: { account_id: ctx.accountId, actor_id: ctx.userId, role: body.role },
+        [RESET_REQUIRED]: true,
+      },
     });
     if (error?.code === "email_exists" || error?.code === "user_already_exists") {
       return Response.json({ error: access("emailExists") }, { status: 409 });

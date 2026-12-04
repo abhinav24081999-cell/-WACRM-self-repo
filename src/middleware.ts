@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { CHANGE_PASSWORD_PATHS, mustChangePassword } from '@/lib/auth/reset-flag'
 
 export async function middleware(request: NextRequest) {
   if (['/api/meta/leads/webhook', '/api/google/leads/webhook', '/api/leads/website', '/api/conversion-feedback/cron', '/api/meta/health/cron', '/api/automations/cron', '/api/flows/cron'].includes(request.nextUrl.pathname)) {
@@ -46,6 +47,18 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // After an admin reset, or on a new account, the person must choose their own password before
+  // anything else. See docs/password-resets.md.
+  if (mustChangePassword(user) && !CHANGE_PASSWORD_PATHS.includes(request.nextUrl.pathname)) {
+    if (request.nextUrl.pathname.startsWith('/api/')) {
+      return withRefreshedCookies(NextResponse.json({ error: 'password_change_required' }, { status: 403 }))
+    }
+    const url = request.nextUrl.clone()
+    url.pathname = '/change-password'
+    url.search = ''
+    return withRefreshedCookies(NextResponse.redirect(url))
+  }
+
   // Keep old registration links working as sign-in links.
   if (request.nextUrl.pathname === '/signup') {
     const url = request.nextUrl.clone()
@@ -81,7 +94,7 @@ export async function middleware(request: NextRequest) {
   // Protected pages - redirect to login if not authenticated
   // Every top-level route under src/app/(dashboard)/ belongs here —
   // middleware.test.ts reads that directory and fails on a missing one.
-  const protectedPaths = ['/dashboard', '/ads-performance', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/flows', '/agents', '/notifications', '/settings', '/platform-admin']
+  const protectedPaths = ['/dashboard', '/ads-performance', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/flows', '/agents', '/notifications', '/settings', '/platform-admin', '/change-password']
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'

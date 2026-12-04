@@ -40,7 +40,8 @@ export async function GET(request: Request) {
     const whatsappConnected = whatsapp?.status === 'connected'
     const pageSaved = Boolean(row?.pageId && row.pageAccessToken)
     const deliveries = { whatsapp: health?.whatsappWebhookAt ?? null, social: health?.socialWebhookAt ?? null, leads: health?.leadsWebhookAt ?? null }
-    const datasets = Boolean((row?.crmDatasetId && row.crmAccessToken) || row?.whatsappDatasetId)
+    const datasets = Boolean((row?.crmDatasetId && row.crmAccessToken) || row?.whatsappDatasetId
+      || row?.messengerDatasetId || row?.instagramDatasetId)
 
     const steps: Step[] = [
       {
