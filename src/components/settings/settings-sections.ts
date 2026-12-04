@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  CreditCard,
   Coins,
   FileText,
   Inbox,
@@ -41,6 +42,7 @@ export const SETTINGS_SECTIONS = [
   'api',
   'webhooks',
   'conversion-feedback',
+  'plan',
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
@@ -71,6 +73,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   webhooks: { id: 'webhooks', label: 'Webhooks', icon: Webhook, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
   'conversion-feedback': { id: 'conversion-feedback', label: 'Conversion feedback', icon: ChartNoAxesCombined, group: 'workspace' },
+  plan: { id: 'plan', label: 'Plan', icon: CreditCard, group: 'workspace' },
 };
 
 export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[] = [

@@ -2150,7 +2150,8 @@
       "members": "Team members",
       "api": "API keys",
       "conversion-feedback": "Conversion feedback",
-      "meta": "Meta connection"
+      "meta": "Meta connection",
+      "plan": "Plan"
     },
     "groups": {
       "account": "Account",
@@ -3594,6 +3595,50 @@
       "cannot_remove_self": "You cannot remove yourself.",
       "invalid_input": "Enter a valid email and role.",
       "preview_read_only": "This preview is read-only."
+    }
+  },
+  "WorkspacePlanPanel": {
+    "title": "Your plan",
+    "description": "Your plan, limits and renewal date. To change your plan or renew, contact your WACRM provider.",
+    "loadFailed": "Could not load your plan.",
+    "plan": "Plan",
+    "noPlan": "No plan limits",
+    "status": "Status",
+    "state_active": "Active",
+    "state_trial": "Trial",
+    "state_expired": "Expired",
+    "state_suspended": "Suspended",
+    "state_scheduled": "Not started yet",
+    "type_free": "Free",
+    "type_trial": "Trial",
+    "type_paid": "Paid",
+    "type_lifetime": "Lifetime",
+    "cycle_monthly": "Monthly",
+    "cycle_yearly": "Yearly",
+    "endsOn": "Ends on",
+    "noEnd": "No end date",
+    "startsOn": "Started on",
+    "daysLeft": "{days, plural, =0 {ends today} one {# day left} other {# days left}}",
+    "usage": "Usage",
+    "limit_contacts": "Contacts",
+    "limit_team": "Admin and agent seats",
+    "limit_whatsapp": "WhatsApp numbers",
+    "usedOf": "{used} of {limit}",
+    "usedUnlimited": "{used} · no limit",
+    "features": "Included features",
+    "feature_ai": "AI agent",
+    "feature_automation": "Automations and flows",
+    "feature_campaigns": "Broadcasts",
+    "feature_api": "API",
+    "feature_webhooks": "Webhooks",
+    "feature_capi": "Conversion feedback",
+    "contact": "Plan changes and renewals are handled by your WACRM provider.",
+    "alert": {
+      "trialTitle": "{days, plural, =0 {Your trial ends today} one {Your trial ends in # day} other {Your trial ends in # days}}",
+      "planTitle": "{days, plural, =0 {Your plan ends today} one {Your plan ends in # day} other {Your plan ends in # days}}",
+      "body": "Access stops after {date}. Contact your WACRM provider to renew.",
+      "view": "View plan",
+      "dismiss": "Dismiss"
     }
   }
 }

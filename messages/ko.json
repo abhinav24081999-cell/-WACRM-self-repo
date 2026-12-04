@@ -2150,7 +2150,8 @@
       "members": "팀원",
       "api": "API 키",
       "conversion-feedback": "전환 피드백",
-      "meta": "Meta 연결"
+      "meta": "Meta 연결",
+      "plan": "플랜"
     },
     "groups": {
       "account": "계정",
@@ -3594,6 +3595,50 @@
       "cannot_remove_self": "자신을 제거할 수 없습니다.",
       "invalid_input": "올바른 이메일과 역할을 입력하세요.",
       "preview_read_only": "이 미리보기는 읽기 전용입니다."
+    }
+  },
+  "WorkspacePlanPanel": {
+    "title": "내 플랜",
+    "description": "플랜, 한도, 갱신일입니다. 플랜 변경이나 갱신은 WACRM 제공업체에 문의하세요.",
+    "loadFailed": "플랜을 불러오지 못했습니다.",
+    "plan": "플랜",
+    "noPlan": "플랜 한도 없음",
+    "status": "상태",
+    "state_active": "활성",
+    "state_trial": "체험",
+    "state_expired": "만료됨",
+    "state_suspended": "정지됨",
+    "state_scheduled": "아직 시작 전",
+    "type_free": "무료",
+    "type_trial": "체험",
+    "type_paid": "유료",
+    "type_lifetime": "평생",
+    "cycle_monthly": "월간",
+    "cycle_yearly": "연간",
+    "endsOn": "종료일",
+    "noEnd": "종료일 없음",
+    "startsOn": "시작일",
+    "daysLeft": "{days, plural, =0 {오늘 종료} other {#일 남음}}",
+    "usage": "사용량",
+    "limit_contacts": "연락처",
+    "limit_team": "관리자 및 상담원 좌석",
+    "limit_whatsapp": "WhatsApp 번호",
+    "usedOf": "{limit}개 중 {used}개",
+    "usedUnlimited": "{used} · 무제한",
+    "features": "포함된 기능",
+    "feature_ai": "AI 에이전트",
+    "feature_automation": "자동화 및 플로우",
+    "feature_campaigns": "브로드캐스트",
+    "feature_api": "API",
+    "feature_webhooks": "웹훅",
+    "feature_capi": "전환 피드백",
+    "contact": "플랜 변경과 갱신은 WACRM 제공업체가 처리합니다.",
+    "alert": {
+      "trialTitle": "{days, plural, =0 {체험이 오늘 종료됩니다} other {체험이 #일 후 종료됩니다}}",
+      "planTitle": "{days, plural, =0 {플랜이 오늘 종료됩니다} other {플랜이 #일 후 종료됩니다}}",
+      "body": "{date} 이후 접근이 중지됩니다. 갱신하려면 WACRM 제공업체에 문의하세요.",
+      "view": "플랜 보기",
+      "dismiss": "닫기"
     }
   }
 }

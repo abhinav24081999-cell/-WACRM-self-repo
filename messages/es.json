@@ -2150,7 +2150,8 @@
       "members": "Miembros del equipo",
       "api": "Claves de API",
       "conversion-feedback": "Comentarios de conversión",
-      "meta": "Conexión con Meta"
+      "meta": "Conexión con Meta",
+      "plan": "Plan"
     },
     "groups": {
       "account": "Cuenta",
@@ -3594,6 +3595,50 @@
       "cannot_remove_self": "No puedes quitarte a ti mismo.",
       "invalid_input": "Introduce un correo y un rol válidos.",
       "preview_read_only": "Esta vista previa es de solo lectura."
+    }
+  },
+  "WorkspacePlanPanel": {
+    "title": "Tu plan",
+    "description": "Tu plan, límites y fecha de renovación. Para cambiar o renovar tu plan, contacta a tu proveedor de WACRM.",
+    "loadFailed": "No se pudo cargar tu plan.",
+    "plan": "Plan",
+    "noPlan": "Sin límites de plan",
+    "status": "Estado",
+    "state_active": "Activo",
+    "state_trial": "Prueba",
+    "state_expired": "Vencido",
+    "state_suspended": "Suspendido",
+    "state_scheduled": "Aún no empieza",
+    "type_free": "Gratis",
+    "type_trial": "Prueba",
+    "type_paid": "De pago",
+    "type_lifetime": "De por vida",
+    "cycle_monthly": "Mensual",
+    "cycle_yearly": "Anual",
+    "endsOn": "Termina el",
+    "noEnd": "Sin fecha de fin",
+    "startsOn": "Empezó el",
+    "daysLeft": "{days, plural, =0 {termina hoy} one {queda # día} other {quedan # días}}",
+    "usage": "Uso",
+    "limit_contacts": "Contactos",
+    "limit_team": "Puestos de administrador y agente",
+    "limit_whatsapp": "Números de WhatsApp",
+    "usedOf": "{used} de {limit}",
+    "usedUnlimited": "{used} · sin límite",
+    "features": "Funciones incluidas",
+    "feature_ai": "Agente de IA",
+    "feature_automation": "Automatizaciones y flujos",
+    "feature_campaigns": "Difusiones",
+    "feature_api": "API",
+    "feature_webhooks": "Webhooks",
+    "feature_capi": "Retroalimentación de conversiones",
+    "contact": "Los cambios de plan y renovaciones los gestiona tu proveedor de WACRM.",
+    "alert": {
+      "trialTitle": "{days, plural, =0 {Tu prueba termina hoy} one {Tu prueba termina en # día} other {Tu prueba termina en # días}}",
+      "planTitle": "{days, plural, =0 {Tu plan termina hoy} one {Tu plan termina en # día} other {Tu plan termina en # días}}",
+      "body": "El acceso se detiene después del {date}. Contacta a tu proveedor de WACRM para renovar.",
+      "view": "Ver plan",
+      "dismiss": "Descartar"
     }
   }
 }
