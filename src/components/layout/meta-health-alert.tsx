@@ -8,6 +8,7 @@ import { TriangleAlert } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useMetaProblemText } from "@/components/settings/use-meta-problem-text";
 
 type Health = { status: "ok" | "warning" | "error" | null; problems: string[]; checkedAt: string | null };
 
@@ -25,6 +26,7 @@ function readDismissed() {
 export function MetaHealthAlert() {
   const { accountRole } = useAuth();
   const t = useTranslations("MetaConnection");
+  const describe = useMetaProblemText();
   const [health, setHealth] = useState<Health | null>(null);
   // The banner only appears after the fetch, so reading storage here cannot cause a hydration mismatch.
   const [dismissed, setDismissed] = useState<string | null>(readDismissed);
@@ -45,13 +47,7 @@ export function MetaHealthAlert() {
   const fingerprint = `${health.status}:${health.checkedAt}`;
   if (dismissed === fingerprint) return null;
 
-  const first = health.problems[0];
-  const [token, kind, permission] = (first ?? "").split(":");
-  const tokenName = t.has(`tokens.${token}`) ? t(`tokens.${token}`) : token;
-  const reason = !first ? null
-    : kind === "missing" ? t("problems.missing", { token: tokenName, permission })
-    : kind && t.has(`problems.${kind}`) ? t(`problems.${kind}`, { token: tokenName })
-    : null;
+  const reason = health.problems[0] ? describe(health.problems[0]) : null;
 
   const dismiss = () => {
     try { window.sessionStorage.setItem(dismissKey, fingerprint); } catch { /* storage may be blocked */ }

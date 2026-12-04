@@ -2638,7 +2638,22 @@
     "renameConflict": "El nombre del espacio cambió. Revisa el nombre actual e inténtalo de nuevo.",
     "saved": "Nombre del espacio guardado",
     "save": "Guardar nombre",
-    "saving": "Guardando…"
+    "saving": "Guardando…",
+    "meta": "Meta",
+    "filters": "Filtrar clientes",
+    "filterAll": "Todos los clientes",
+    "filter_attention": "Requieren atención ({count})",
+    "filter_expiring": "El plan termina en 7 días ({count})",
+    "filterEmpty_attention": "Ninguna conexión con Meta requiere atención.",
+    "filterEmpty_expiring": "Ningún plan termina en los próximos 7 días.",
+    "endsOn": "termina el {date}",
+    "metaHealth_none": "Sin conectar",
+    "metaHealth_unchecked": "Sin comprobar",
+    "metaHealth_ok": "Funciona",
+    "metaHealth_warning": "Requiere atención",
+    "metaHealth_error": "Dejó de funcionar",
+    "metaConnection": "Conexión con Meta",
+    "metaCheckedAt": "Última comprobación: {date}"
   },
   "PlatformAccess": {
     "admin": "Administración",

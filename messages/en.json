@@ -2638,7 +2638,22 @@
     "renameConflict": "The workspace name changed. Review the latest name and try again.",
     "saved": "Workspace name saved",
     "save": "Save name",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "meta": "Meta",
+    "filters": "Filter clients",
+    "filterAll": "All clients",
+    "filter_attention": "Needs attention ({count})",
+    "filter_expiring": "Plan ends in 7 days ({count})",
+    "filterEmpty_attention": "No client’s Meta connection needs attention.",
+    "filterEmpty_expiring": "No plan ends in the next 7 days.",
+    "endsOn": "ends {date}",
+    "metaHealth_none": "Not connected",
+    "metaHealth_unchecked": "Not checked yet",
+    "metaHealth_ok": "Working",
+    "metaHealth_warning": "Needs attention",
+    "metaHealth_error": "Stopped working",
+    "metaConnection": "Meta connection",
+    "metaCheckedAt": "Last checked {date}"
   },
   "PlatformAccess": {
     "admin": "Admin",

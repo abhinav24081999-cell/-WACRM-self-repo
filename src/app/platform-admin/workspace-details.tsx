@@ -19,6 +19,8 @@ import { Label } from '@/components/ui/label';
 import type { Workspace } from './dashboard-data';
 import type { Plan, WorkspacePlan } from '@/lib/auth/workspace-plan';
 import { WorkspacePlanForm } from './workspace-plan-form';
+import { MetaHealthBadge } from './meta-health-badge';
+import { useMetaProblemText } from '@/components/settings/use-meta-problem-text';
 
 export function WorkspaceDetails({
   workspace,
@@ -36,6 +38,8 @@ export function WorkspaceDetails({
   const t = useTranslations('PlatformDashboard');
   const commercial = useTranslations('PlatformCommercial');
   const router = useRouter();
+  const describeProblem = useMetaProblemText();
+  const problems = workspace.meta_problems?.split(',').filter(Boolean) ?? [];
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -113,6 +117,24 @@ export function WorkspaceDetails({
             </div>
           ))}
         </dl>
+        <section className="flex flex-col gap-2 rounded-lg border p-3">
+          <h3 className="text-sm font-semibold">{t('metaConnection')}</h3>
+          <MetaHealthBadge workspace={workspace} />
+          {workspace.meta_checked_at && (
+            <p className="text-muted-foreground text-xs">
+              {t('metaCheckedAt', {
+                date: new Date(workspace.meta_checked_at).toLocaleString(),
+              })}
+            </p>
+          )}
+          {problems.length > 0 && (
+            <ul className="list-disc pl-5 text-sm text-amber-600 dark:text-amber-300">
+              {problems.map((code) => (
+                <li key={code}>{describeProblem(code)}</li>
+              ))}
+            </ul>
+          )}
+        </section>
         {!readOnly && (
           <Link
             href={`/platform-admin/commercial/${workspace.id}`}

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { webhookFields } from './meta-app-settings';
 import type { SettingsSection } from './settings-sections';
+import { useMetaProblemText } from './use-meta-problem-text';
 
 type StepId = 'app' | 'token' | 'whatsapp' | 'webhook' | 'page' | 'conversions';
 type Step = {
@@ -59,13 +60,7 @@ export function MetaConnection({ onSelect }: { onSelect: (section: SettingsSecti
 
   const date = (value: unknown) => typeof value === 'string' ? format.dateTime(new Date(value), { dateStyle: 'medium' }) : '';
 
-  function problem(code: string) {
-    // Token problems are stored as `<token>:<problem>` or `<token>:missing:<permission>`.
-    const [token, kind, permission] = code.split(':');
-    if (kind === 'missing') return t('problems.missing', { token: t(`tokens.${token}`), permission });
-    if (kind && t.has(`problems.${kind}`)) return t(`problems.${kind}`, { token: t.has(`tokens.${token}`) ? t(`tokens.${token}`) : token });
-    return t.has(`problems.${code}`) ? t(`problems.${code}`) : code;
-  }
+  const problem = useMetaProblemText();
 
   if (!steps) return null;
   const done = steps.filter(step => step.status === 'done').length;
