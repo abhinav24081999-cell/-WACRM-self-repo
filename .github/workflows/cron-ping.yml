@@ -1,6 +1,7 @@
 name: Cron ping
 
-# Vercel Hobby runs crons once a day, but automation waits need a run every few minutes.
+# Vercel Hobby runs crons once a day, but automation waits need a run every few minutes, and
+# Qualified/Converted events that could not go out straight away should not wait a day.
 # This calls the workers every 5 minutes once the repository has these Actions settings:
 #   variable WACRM_APP_URL           e.g. https://crm.example.com
 #   secret   AUTOMATION_CRON_SECRET  the same value as the app's AUTOMATION_CRON_SECRET
@@ -28,7 +29,7 @@ jobs:
             exit 0
           fi
           status=0
-          for path in /api/automations/cron /api/flows/cron; do
+          for path in /api/automations/cron /api/flows/cron /api/conversion-feedback/cron; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
               -H "x-cron-secret: $CRON_SECRET" "${APP_URL%/}$path") || code=000
             echo "$path -> $code"

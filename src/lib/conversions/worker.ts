@@ -1,7 +1,7 @@
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { workspaceFeatureAllowed } from '@/lib/auth/workspace-entitlements'
 import { loadConversionSettings } from '@/lib/meta/integration'
-import { conversionTarget, DeliveryError, googleAccessToken, liveFeedbackEnabled, sendConversion, type ConversionEvent } from './providers'
+import { conversionTarget, DeliveryError, googleAccessToken, liveFeedbackEnabled, metaTestCode, sendConversion, type ConversionEvent } from './providers'
 
 export async function runConversionQueue(accountId: string) {
   const db = supabaseAdmin()
@@ -27,7 +27,7 @@ export async function runConversionQueue(accountId: string) {
     }
     try {
       const responseId = await sendConversion({ ...event, provider_target: target }, token, settings)
-      outcome = { state: event.test_mode ? 'tested' : 'accepted', reason: null, response_id: responseId,
+      outcome = { state: event.test_mode || metaTestCode(event.source, settings) ? 'tested' : 'accepted', reason: null, response_id: responseId,
         sent_at: new Date().toISOString() }
     } catch (failure) {
       const rejection = failure instanceof DeliveryError ? failure : new DeliveryError('internal_error', true)

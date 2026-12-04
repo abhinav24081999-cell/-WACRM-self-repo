@@ -68,8 +68,8 @@ it('encrypts secrets, creates a verify token, and adds the recommended form rule
   expect(saved.verify_token).toMatch(/^enc\(/)
   expect(saved).not.toHaveProperty('page_access_token')
   expect(upsert.mock.calls[1][0]).toEqual([
-    expect.objectContaining({ source: 'meta_instant_form', stage: 'qualified', delivery: 'automatic', test_mode: true }),
-    expect.objectContaining({ source: 'meta_instant_form', stage: 'converted', delivery: 'automatic', test_mode: true }),
+    expect.objectContaining({ source: 'meta_instant_form', stage: 'qualified', delivery: 'automatic', test_mode: false }),
+    expect.objectContaining({ source: 'meta_instant_form', stage: 'converted', delivery: 'automatic', test_mode: false }),
   ])
   expect(upsert.mock.calls[1][1]).toMatchObject({ ignoreDuplicates: true })
 })
@@ -192,7 +192,7 @@ it('finds the Messenger and Instagram datasets with the Page token and adds thei
   expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer page-token' } })
   expect(upsert.mock.calls[0][0]).toMatchObject({ messenger_dataset_id: '700', instagram_dataset_id: '800' })
   expect(upsert.mock.calls[1][0]).toEqual([
-    expect.objectContaining({ source: 'messenger', stage: 'qualified', destination: 'QualifiedLead', test_mode: true }),
+    expect.objectContaining({ source: 'messenger', stage: 'qualified', destination: 'QualifiedLead', test_mode: false }),
     expect.objectContaining({ source: 'messenger', stage: 'converted', destination: 'Purchase' }),
     expect.objectContaining({ source: 'instagram_dm', stage: 'qualified', destination: 'QualifiedLead' }),
     expect.objectContaining({ source: 'instagram_dm', stage: 'converted', destination: 'Purchase' }),

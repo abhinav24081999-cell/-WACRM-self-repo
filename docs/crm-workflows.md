@@ -14,7 +14,7 @@ Use **Contacts → Import** to map a small test CSV first. Confirm names, intern
 
 Open a contact's **Leads** section and review the particular inquiry before changing status. The code supports New, Interested, Not interested, Busy, No response, In process, Qualified, Converted, Completed and Junk. Save the desired status and follow-up with the lead details, then check the history.
 
-Ad leads can contain form answers and attribution such as the original provider lead ID, campaign ID or click ID. A manual lead can have no ad attribution. Meta feedback badges reflect linked conversion delivery. Check **Settings → Conversion feedback** for rule mode and delivery history. See the [Meta intake](meta-lead-preview.md), [Google and website intake](google-lead-preview.md), and [conversion feedback](conversion-feedback.md) guides.
+Ad leads can contain form answers and attribution such as the original provider lead ID, campaign ID or click ID. A manual lead can have no ad attribution. Meta feedback badges reflect linked conversion delivery. Check **Settings → Conversion feedback** for channel status and recent events. See the [Meta intake](meta-lead-preview.md), [Google and website intake](google-lead-preview.md), and [conversion feedback](conversion-feedback.md) guides.
 
 ## Pipeline and reports
 

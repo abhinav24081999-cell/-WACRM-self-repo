@@ -89,7 +89,7 @@ function SettingsPageInner() {
     members: <MembersTab />,
     api: <ApiKeysSettings />,
     webhooks: <WebhookManager />,
-    'conversion-feedback': <ConversionFeedbackSettings />,
+    'conversion-feedback': <ConversionFeedbackSettings onSelect={go} />,
     plan: <PlanPanel />,
   };
 

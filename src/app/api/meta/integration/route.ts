@@ -46,7 +46,7 @@ function metaFailure(error: unknown) {
 }
 
 /** Creates the recommended rules once the matching destination exists. Rules the workspace already has are kept. */
-async function ensureDefaultRules(accountId: string, sources: { forms?: boolean; whatsapp?: boolean; messenger?: boolean; instagram?: boolean }, live: boolean) {
+async function ensureDefaultRules(accountId: string, sources: { forms?: boolean; whatsapp?: boolean; messenger?: boolean; instagram?: boolean }) {
   const messaging = (source: string) => [
     { source, stage: 'qualified', destination: 'QualifiedLead' },
     { source, stage: 'converted', destination: 'Purchase' },
@@ -59,7 +59,7 @@ async function ensureDefaultRules(accountId: string, sources: { forms?: boolean;
     ...(sources.whatsapp ? messaging('whatsapp') : []),
     ...(sources.messenger ? messaging('messenger') : []),
     ...(sources.instagram ? messaging('instagram_dm') : []),
-  ].map(rule => ({ ...rule, account_id: accountId, delivery: 'automatic', test_mode: !live }))
+  ].map(rule => ({ ...rule, account_id: accountId, delivery: 'automatic', test_mode: false }))
   if (!rows.length) return
   const { error } = await supabaseAdmin().from('conversion_feedback_rules')
     .upsert(rows, { onConflict: 'account_id,source,stage', ignoreDuplicates: true })
@@ -96,7 +96,7 @@ export async function GET(request: Request) {
       messengerTestCode: row?.messengerTestCode ?? null,
       instagramDatasetId: row?.instagramDatasetId ?? null,
       instagramTestCode: row?.instagramTestCode ?? null,
-      liveEnabled: row?.liveEnabled ?? false,
+      liveEnabled: row?.liveEnabled ?? true,
       social: {
         messenger: social?.find(item => item.channel === 'messenger')?.label ?? null,
         instagram: social?.find(item => item.channel === 'instagram')?.label ?? null,
@@ -164,7 +164,7 @@ export async function PUT(request: Request) {
       throw error
     }
     const saved = await readMetaIntegration(accountId)
-    await ensureDefaultRules(accountId, { forms: Boolean(saved?.crmDatasetId && saved.crmAccessToken) }, Boolean(saved?.liveEnabled))
+    await ensureDefaultRules(accountId, { forms: Boolean(saved?.crmDatasetId && saved.crmAccessToken) })
     return new Response(null, { status: 204 })
   } catch (error) {
     return toErrorResponse(error)
@@ -258,8 +258,7 @@ export async function POST(request: Request) {
         ...(datasets.messenger && { messenger_dataset_id: datasets.messenger }),
         ...(datasets.instagram && { instagram_dataset_id: datasets.instagram }),
       })
-      await ensureDefaultRules(accountId, { messenger: Boolean(datasets.messenger), instagram: Boolean(datasets.instagram) },
-        Boolean(row?.liveEnabled))
+      await ensureDefaultRules(accountId, { messenger: Boolean(datasets.messenger), instagram: Boolean(datasets.instagram) })
       return Response.json({ messengerDatasetId: datasets.messenger, instagramDatasetId: datasets.instagram })
     }
 
@@ -319,7 +318,7 @@ export async function POST(request: Request) {
           whatsapp_business_account_id: waba, whatsapp_dataset_id: dataset,
           ...(!row?.verifyToken && { verify_token: encrypt(randomBytes(24).toString('base64url')) }),
         })
-        await ensureDefaultRules(accountId, { whatsapp: true }, Boolean(row?.liveEnabled))
+        await ensureDefaultRules(accountId, { whatsapp: true })
         return Response.json({ whatsappBusinessAccountId: waba, whatsappDatasetId: dataset })
       } catch (error) { return metaFailure(error) }
     }

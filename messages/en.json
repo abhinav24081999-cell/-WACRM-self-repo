@@ -1738,11 +1738,7 @@
     }
   },
   "ConversionFeedback": {
-    "title": "Conversion feedback",
-    "liveEnabled": "Live delivery is enabled.",
-    "testOnly": "Test mode only.",
-    "configured": "Credentials configured for {sources}.",
-    "connectionNeeded": "Add workspace and provider credentials to process events.",
+    "title": "Send Qualified and Converted to Meta",
     "loadError": "Could not load conversion rules or history.",
     "adminOnly": "Only workspace admins can manage conversion feedback.",
     "source": "Lead source",
@@ -1753,16 +1749,12 @@
     "manual": "Manual",
     "automatic": "Automatic",
     "off": "Off",
-    "testMode": "Test mode",
-    "liveMode": "Live mode",
     "save": "Save rule",
     "saved": "Rule saved.",
     "saveError": "Could not save the rule.",
-    "history": "Delivery history",
+    "history": "Recent events",
     "refresh": "Refresh",
-    "process": "Process queue",
     "empty": "No conversion attempts yet.",
-    "processed": "{count} events processed.",
     "runError": "Could not process the queue.",
     "attempts": "{count} attempts",
     "queue": "Queue conversion",
@@ -1776,7 +1768,39 @@
       "accepted": "Accepted by API",
       "tested": "Tested",
       "failed": "Failed",
-      "skipped": "Skipped"
+      "skipped": "Skipped",
+      "needs_review": "Needs review"
+    },
+    "description": "When a lead is marked Qualified or Converted, by you, your team or the AI, WACRM sends it to Meta straight away. Nothing else to do once a channel is connected.",
+    "sendSwitch": "Send to Meta",
+    "sendingOn": "Sending to Meta is on.",
+    "sendingOff": "Sending to Meta is paused. New events wait until you turn it back on.",
+    "channel": {
+      "working": "Working: events go to Meta automatically.",
+      "testing": "Test Events only. Remove the Test Events code to go live.",
+      "paused": "Paused: turn on Send to Meta.",
+      "setup": "Needs setup: connect its dataset on the Meta connection page."
+    },
+    "setUp": "Set up",
+    "goLive": "Go live",
+    "stagesHelp": "Only Qualified and Converted are sent. A converted chat is sent as a Purchase, so add the deal value when you mark it Converted.",
+    "testEvent": "Test event",
+    "reason": "Reason: {reason}",
+    "retried": "Sent again.",
+    "advanced": "Advanced",
+    "advancedHelp": "Optional. The defaults already send both stages automatically for every connected channel.",
+    "rulesTitle": "Event names and delivery",
+    "import": {
+      "title": "Recover Meta Instant Form leads",
+      "help": "Import leads that reached Meta while the webhook was not set up, 20 at a time.",
+      "formId": "Instant Form ID",
+      "start": "Import leads",
+      "next": "Import next batch",
+      "result": "{scanned} read · {imported} added · {existing} already in WACRM · {failed} failed.",
+      "retryPage": "Run the same batch again to recover the failed leads.",
+      "more": "More leads are available.",
+      "end": "All leads from this form are done.",
+      "failed": "Could not import leads from Meta."
     }
   },
   "Settings": {
@@ -3165,7 +3189,7 @@
       "bodySampleEmpty": "Body sample value #{n} is empty.",
       "headerSampleEmpty": "Header sample value #{n} is empty.",
       "languageRequired": "Language is required.",
-      "metaAppIdRequired": "Media-header templates need your Meta App ID. Save it in Settings → Conversion feedback → Your Meta app, or remove the media header.",
+      "metaAppIdRequired": "Media-header templates need your Meta App ID. Save it in Settings → Meta connection, or remove the media header.",
       "headerUrlUnreachable": "Could not fetch the header media URL. Make sure it is publicly reachable.",
       "headerUrlStatus": "Header {kind} URL returned {status}. It must be publicly reachable.",
       "headerWrongType": "Header {kind} must be {formats} (got {contentType}).",
@@ -3419,17 +3443,15 @@
       "adsAccessToken": "Ads read token (optional)",
       "crmDatasetId": "CRM dataset ID",
       "crmAccessToken": "Conversions API token",
-      "crmTestCode": "Test Events code",
+      "crmTestCode": "Instant Form Test Events code",
       "whatsappAccessToken": "Conversions API token (optional, uses the WhatsApp token)",
-      "whatsappTestCode": "Test Events code",
+      "whatsappTestCode": "WhatsApp Test Events code",
       "appId": "App ID",
       "messengerTestCode": "Messenger Test Events code",
       "instagramTestCode": "Instagram Test Events code"
     },
     "savedSecret": "Saved. Type to replace.",
     "notSaved": "Not saved",
-    "live": "Send live events",
-    "liveHelp": "Off: events go to Meta Test Events only. Turn on once test events arrive in Events Manager.",
     "save": "Save Meta app",
     "saved": "Meta app saved.",
     "subscribe": "Subscribe Page to leads",
@@ -3474,7 +3496,9 @@
     "socialTitle": "Instagram and Messenger conversions",
     "socialDatasets": "Messenger dataset: {messenger}. Instagram dataset: {instagram}.",
     "socialDatasetsMissing": "Connect Instagram & Messenger, then use Find Instagram & Messenger datasets. The Page token needs the page_events and instagram_manage_events permissions.",
-    "findSocialDatasets": "Find Instagram & Messenger datasets"
+    "findSocialDatasets": "Find Instagram & Messenger datasets",
+    "testTitle": "Testing and extras (optional)",
+    "testHelp": "Leave these empty to send live events. A Test Events code sends that channel's events to Meta Test Events only, until you remove it."
   },
   "MetaConnection": {
     "title": "Meta connection",
@@ -3511,7 +3535,7 @@
       },
       "conversions": {
         "title": "Conversions API",
-        "help": "Add your datasets, check Test Events, then turn on live events."
+        "help": "Connect a dataset for each channel. Events then go live by themselves; a Test Events code is only for testing."
       }
     },
     "detail": {
@@ -3525,8 +3549,8 @@
       "verifyTokenMissing": "Created when you first save your Meta app",
       "fields": "Fields",
       "waiting": "Waiting for the first delivery",
-      "live": "Live events are on.",
-      "test": "Test mode: events go to Test Events only."
+      "live": "Events go to Meta as soon as a lead is marked Qualified or Converted.",
+      "test": "Sending to Meta is paused."
     },
     "deliveries": {
       "whatsapp": "Last WhatsApp delivery",
@@ -3543,7 +3567,6 @@
       "whatsapp_not_connected": "The number is saved but not connected yet.",
       "no_delivery": "No webhook delivery has arrived yet. Check the callback URL, verify token and fields in your Meta app.",
       "social_not_connected": "Use Connect Instagram & Messenger.",
-      "test_mode": "Events go to Test Events only. Turn on live events when they arrive.",
       "invalid": "The {token} is invalid. Generate a new one.",
       "expired": "The {token} has expired. Generate a new one.",
       "expiring": "The {token} expires within 7 days.",
@@ -3552,7 +3575,9 @@
       "missing": "The {token} is missing the {permission} permission.",
       "quality_red": "Your WhatsApp number’s quality rating is RED. Meta may limit or block its messages.",
       "no_recent_delivery": "Replies went out on WhatsApp, but no webhook from Meta arrived for 7 days. Check the callback URL, verify token and fields in your Meta app.",
-      "rejected": "Meta rejected your App ID or App secret. Check them in Settings."
+      "rejected": "Meta rejected your App ID or App secret. Check them in Settings.",
+      "paused": "Sending to Meta is paused. Turn it on in Conversion feedback.",
+      "test_code": "A Test Events code is saved, so those events go to Test Events only. Remove it to go live."
     },
     "tokenResult": {
       "ok": "Tokens look good.",
