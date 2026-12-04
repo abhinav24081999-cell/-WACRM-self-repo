@@ -24,7 +24,11 @@ In **Flows**, create a flow from a template or start with the editor. Link Start
 
 | Worker | Schedule setup | Check after testing |
 | --- | --- | --- |
-| Automation waits and reply expiry | Authenticated GET to `/api/automations/cron` with `x-cron-secret` matching server-only `AUTOMATION_CRON_SECRET` | Check processed, expired and requeued counts and the rule logs. |
-| Flow timeouts | Authenticated GET to `/api/flows/cron` with the same header and secret | Check the swept count and the run's timeout event. |
+| Automation waits and reply expiry | GET `/api/automations/cron` every few minutes, with `Authorization: Bearer <CRON_SECRET>` (Vercel Cron) or `x-cron-secret: <AUTOMATION_CRON_SECRET>` (any other pinger) | Check processed, expired and requeued counts and the rule logs. |
+| Flow timeouts | GET `/api/flows/cron` with the same authentication | Check the swept count and the run's timeout event. |
 
-The checked-in Vercel schedule runs conversion feedback only. Configure these two worker calls separately in the intended environment. See the [automation builder](../src/components/automations), [flow editor](../src/components/flows), [broadcast wizard](../src/components/broadcasts), and [Vercel schedule](../vercel.json).
+The checked-in Vercel schedule calls both workers once a day, which is all Vercel Hobby allows. Delayed automation steps need a run every few minutes, so use one of these:
+
+- **GitHub Actions (included):** `.github/workflows/cron-ping.yml` calls both workers every 5 minutes. In the repository's **Settings → Secrets and variables → Actions**, add the variable `WACRM_APP_URL` (your app's address) and the secret `AUTOMATION_CRON_SECRET` (the same value as on the server). Without them the job skips. GitHub can delay scheduled runs by several minutes when busy.
+- **An external pinger** such as cron-job.org, calling each URL every 1–5 minutes with the `x-cron-secret` header.
+- **Vercel Pro**, where you can change the two schedules in `vercel.json` to run every few minutes. See the [automation builder](../src/components/automations), [flow editor](../src/components/flows), [broadcast wizard](../src/components/broadcasts), and [Vercel schedule](../vercel.json).
