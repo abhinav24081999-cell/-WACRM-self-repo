@@ -1,5 +1,5 @@
 import { isUuid } from '@/lib/api/v1/pagination';
-import { getPlatformAdmin, isSharedPreview } from '@/lib/auth/platform-admin';
+import { getPlatformOwner, isSharedPreview } from '@/lib/auth/platform-admin';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
 import { getT } from '@/lib/i18n/translate';
 import {
@@ -15,7 +15,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const actor = await getPlatformAdmin();
+  const actor = await getPlatformOwner();
   if (!actor)
     return Response.json({ error: t('accessDenied') }, { status: 403 });
   if (isSharedPreview()) {

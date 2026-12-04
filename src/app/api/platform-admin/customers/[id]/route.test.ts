@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PATCH } from './route';
 
-const { getPlatformAdmin, isSharedPreview, rpc } = vi.hoisted(() => ({
-  getPlatformAdmin: vi.fn(),
+const { getPlatformOwner, isSharedPreview, rpc } = vi.hoisted(() => ({
+  getPlatformOwner: vi.fn(),
   isSharedPreview: vi.fn(),
   rpc: vi.fn(),
 }));
 
 vi.mock('@/lib/auth/platform-admin', () => ({
-  getPlatformAdmin,
+  getPlatformOwner,
   isSharedPreview,
 }));
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({ rpc }) }));
@@ -31,14 +31,14 @@ function request(name = ' New name ') {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  getPlatformAdmin.mockResolvedValue({ id: actorId });
+  getPlatformOwner.mockResolvedValue({ id: actorId });
   isSharedPreview.mockReturnValue(false);
   rpc.mockResolvedValue({ data: 'updated', error: null });
 });
 
 describe('PATCH platform customer workspace', () => {
   it('does not open the data path for a non-platform caller', async () => {
-    getPlatformAdmin.mockResolvedValue(null);
+    getPlatformOwner.mockResolvedValue(null);
     expect((await PATCH(request(), context)).status).toBe(403);
     expect(rpc).not.toHaveBeenCalled();
   });

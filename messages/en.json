@@ -3563,5 +3563,27 @@
       "fix": "Fix it",
       "dismiss": "Dismiss"
     }
+  },
+  "PlatformOperators": {
+    "title": "Admin team",
+    "description": "Owners can change everything. Support can see every client but change nothing.",
+    "none": "Only you so far.",
+    "role": "Role",
+    "role_owner": "Owner",
+    "role_support": "Support",
+    "email": "Email of their WACRM login",
+    "loginNeeded": "They need a WACRM login first. Create one with Create customer if needed.",
+    "add": "Add",
+    "added": "Added to the admin team.",
+    "remove": "Remove",
+    "errors": {
+      "generic": "Could not update the admin team.",
+      "owner_only": "Only owners can change the admin team.",
+      "user_not_found": "No WACRM login uses this email.",
+      "deployment_owner": "This person is already the deployment owner.",
+      "cannot_remove_self": "You cannot remove yourself.",
+      "invalid_input": "Enter a valid email and role.",
+      "preview_read_only": "This preview is read-only."
+    }
   }
 }

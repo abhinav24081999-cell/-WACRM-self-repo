@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { getPlatformAdmin, isSharedPreview } from '@/lib/auth/platform-admin';
+import { getPlatformOperator, isSharedPreview } from '@/lib/auth/platform-admin';
 import { isUuid } from '@/lib/api/v1/pagination';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
 import type { WorkspaceCommercial } from '@/lib/platform/commercial';
@@ -14,8 +14,9 @@ export default async function CommercialPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const actor = await getPlatformAdmin();
-  if (!actor) redirect('/dashboard');
+  const operator = await getPlatformOperator();
+  if (!operator) redirect('/dashboard');
+  const actor = operator.user;
   if (isSharedPreview()) redirect('/platform-admin');
   const { id } = await params;
   if (!isUuid(id)) notFound();
@@ -42,6 +43,7 @@ export default async function CommercialPage({
         <CommercialWorkspace
           workspace={data as WorkspaceCommercial}
           protectAccess={data.owner_id === actor.id}
+          readOnly={operator.role !== 'owner'}
         />
       )}
     </main>

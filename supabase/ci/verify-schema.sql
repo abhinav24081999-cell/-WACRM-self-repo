@@ -193,6 +193,12 @@ BEGIN
     RAISE EXCEPTION 'Instagram and Messenger Page tokens are missing or readable by ordinary users';
   END IF;
 
+  IF to_regclass('public.platform_admins') IS NULL
+    OR has_table_privilege('authenticated', 'public.platform_admins', 'SELECT')
+    OR has_table_privilege('anon', 'public.platform_admins', 'SELECT') THEN
+    RAISE EXCEPTION 'The platform operator list is missing or readable by ordinary users';
+  END IF;
+
   IF has_table_privilege('authenticated', 'public.platform_user_provisioning_log', 'SELECT') THEN
     RAISE EXCEPTION 'The platform provisioning audit log is readable by ordinary users';
   END IF;
@@ -298,8 +304,8 @@ BEGIN
 
   IF has_table_privilege('authenticated', 'public.platform_workspace_rename_log', 'SELECT')
     OR has_function_privilege('authenticated', 'public.platform_rename_workspace(uuid,text,text,uuid)', 'EXECUTE')
-    OR has_function_privilege('anon', 'public.platform_admin_snapshot(text,integer)', 'EXECUTE')
-    OR has_function_privilege('authenticated', 'public.platform_admin_snapshot(text,integer)', 'EXECUTE') THEN
+    OR has_function_privilege('anon', 'public.platform_admin_snapshot(text,integer,text)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.platform_admin_snapshot(text,integer,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Platform workspace management grants are too broad';
   END IF;
   IF has_table_privilege('authenticated', 'public.platform_plans', 'SELECT')

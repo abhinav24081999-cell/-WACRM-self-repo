@@ -13,7 +13,7 @@ import {
   Search,
   UsersRound,
 } from 'lucide-react';
-import { getPlatformAdmin, isSharedPreview } from '@/lib/auth/platform-admin';
+import { getPlatformOperator, isSharedPreview } from '@/lib/auth/platform-admin';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -41,6 +41,7 @@ import {
   type WorkspaceFilter,
 } from './dashboard-data';
 import { MetaHealthBadge } from './meta-health-badge';
+import { OperatorsPanel } from './operators-panel';
 import { ProvisionUserForm } from '@/components/users/provision-user-form';
 import { WorkspaceDetails } from './workspace-details';
 import { getPlans, getWorkspacePlans } from './plan-data';
@@ -54,7 +55,8 @@ export default async function PlatformAdminPage({
     filter?: string | string[];
   }>;
 }) {
-  if (!(await getPlatformAdmin())) redirect('/dashboard');
+  const operator = await getPlatformOperator();
+  if (!operator) redirect('/dashboard');
 
   const [t, access, planText, commercialText, locale, params] =
     await Promise.all([
@@ -80,7 +82,8 @@ export default async function PlatformAdminPage({
     (WORKSPACE_FILTERS as readonly string[]).includes(params.filter)
       ? (params.filter as WorkspaceFilter)
       : null;
-  const readOnly = isSharedPreview();
+  // Support operators see everything but change nothing.
+  const readOnly = isSharedPreview() || operator.role !== 'owner';
   const data = await getDashboardData(
     search,
     (page - 1) * WORKSPACE_PAGE_SIZE,
@@ -435,6 +438,7 @@ export default async function PlatformAdminPage({
               )}
             </Card>
 
+            <div className="grid gap-5">
             <Card className="gap-0 py-0">
               <div className="border-border border-b px-4 py-4 sm:px-5">
                 <h2 className="text-base font-semibold">
@@ -483,6 +487,8 @@ export default async function PlatformAdminPage({
                 </p>
               )}
             </Card>
+            <OperatorsPanel readOnly={readOnly} />
+            </div>
           </div>
         </>
       ) : (

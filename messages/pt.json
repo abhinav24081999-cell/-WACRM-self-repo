@@ -3563,5 +3563,27 @@
       "fix": "Corrigir",
       "dismiss": "Dispensar"
     }
+  },
+  "PlatformOperators": {
+    "title": "Equipe de administração",
+    "description": "Proprietários podem alterar tudo. O suporte vê todos os clientes, mas não altera nada.",
+    "none": "Por enquanto, só você.",
+    "role": "Função",
+    "role_owner": "Proprietário",
+    "role_support": "Suporte",
+    "email": "E-mail do login no WACRM",
+    "loginNeeded": "A pessoa precisa de um login no WACRM. Crie com Criar cliente, se necessário.",
+    "add": "Adicionar",
+    "added": "Adicionado à equipe de administração.",
+    "remove": "Remover",
+    "errors": {
+      "generic": "Não foi possível atualizar a equipe de administração.",
+      "owner_only": "Só proprietários podem alterar a equipe de administração.",
+      "user_not_found": "Nenhum login do WACRM usa este e-mail.",
+      "deployment_owner": "Esta pessoa já é a proprietária da instalação.",
+      "cannot_remove_self": "Você não pode remover a si mesmo.",
+      "invalid_input": "Informe um e-mail e uma função válidos.",
+      "preview_read_only": "Esta prévia é somente leitura."
+    }
   }
 }

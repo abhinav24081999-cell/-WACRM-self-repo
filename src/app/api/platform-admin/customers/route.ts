@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { getPlatformAdmin, isSharedPreview } from '@/lib/auth/platform-admin';
+import { getPlatformOwner, isSharedPreview } from '@/lib/auth/platform-admin';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
 import { getT } from '@/lib/i18n/translate';
 import {
@@ -11,7 +11,7 @@ import {
 const t = getT('PlatformAccess');
 
 export async function POST(request: Request) {
-  const actor = await getPlatformAdmin();
+  const actor = await getPlatformOwner();
   if (!actor)
     return Response.json({ error: t('accessDenied') }, { status: 403 });
   if (isSharedPreview()) {

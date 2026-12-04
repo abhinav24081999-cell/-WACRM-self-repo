@@ -1,4 +1,4 @@
-import { getPlatformAdmin, isSharedPreview } from '@/lib/auth/platform-admin';
+import { getPlatformOwner, isSharedPreview } from '@/lib/auth/platform-admin';
 import { isUuid } from '@/lib/api/v1/pagination';
 import { choices, planLimits, PLAN_FEATURES } from '@/lib/auth/workspace-plan';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
@@ -8,7 +8,7 @@ const access = getT('PlatformAccess');
 const t = getT('WorkspacePlans');
 
 export async function POST(request: Request) {
-  if (!(await getPlatformAdmin()) || isSharedPreview()) {
+  if (!(await getPlatformOwner()) || isSharedPreview()) {
     return Response.json({ error: access('accessDenied') }, { status: 403 });
   }
   if (

@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
-import { getPlatformAdmin, isSharedPreview } from '@/lib/auth/platform-admin';
+import { getPlatformOperator, isSharedPreview } from '@/lib/auth/platform-admin';
 import { buttonVariants } from '@/components/ui/button';
 import { getPlans } from '../plan-data';
 import { PlanCatalog } from './plan-catalog';
 
 export default async function PlatformPlansPage() {
-  if (!(await getPlatformAdmin())) redirect('/dashboard');
+  const operator = await getPlatformOperator();
+  if (!operator) redirect('/dashboard');
   const t = await getTranslations('WorkspacePlans');
   const preview = isSharedPreview();
   const plans = await getPlans(preview);
@@ -33,7 +34,7 @@ export default async function PlatformPlansPage() {
         </p>
       )}
       {plans ? (
-        <PlanCatalog plans={plans} readOnly={preview} />
+        <PlanCatalog plans={plans} readOnly={preview || operator.role !== 'owner'} />
       ) : (
         <p role="alert" className="text-destructive text-sm">
           {t('loadFailed')}

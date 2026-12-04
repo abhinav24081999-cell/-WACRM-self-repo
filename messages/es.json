@@ -3563,5 +3563,27 @@
       "fix": "Solucionar",
       "dismiss": "Descartar"
     }
+  },
+  "PlatformOperators": {
+    "title": "Equipo de administración",
+    "description": "Los propietarios pueden cambiarlo todo. Soporte puede ver todos los clientes pero no cambiar nada.",
+    "none": "Por ahora solo tú.",
+    "role": "Rol",
+    "role_owner": "Propietario",
+    "role_support": "Soporte",
+    "email": "Correo de su acceso a WACRM",
+    "loginNeeded": "Primero necesita un acceso a WACRM. Créalo con Crear cliente si hace falta.",
+    "add": "Añadir",
+    "added": "Añadido al equipo de administración.",
+    "remove": "Quitar",
+    "errors": {
+      "generic": "No se pudo actualizar el equipo de administración.",
+      "owner_only": "Solo los propietarios pueden cambiar el equipo de administración.",
+      "user_not_found": "Ningún acceso a WACRM usa este correo.",
+      "deployment_owner": "Esta persona ya es la propietaria de la instalación.",
+      "cannot_remove_self": "No puedes quitarte a ti mismo.",
+      "invalid_input": "Introduce un correo y un rol válidos.",
+      "preview_read_only": "Esta vista previa es de solo lectura."
+    }
   }
 }
