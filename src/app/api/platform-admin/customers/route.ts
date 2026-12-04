@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     return Response.json({ error: t('previewReadOnly') }, { status: 403 });
   }
 
-  const limit = checkRateLimit(
+  const limit = await checkRateLimit(
     `platform-provision:${actor.id}`,
     RATE_LIMITS.adminAction
   );

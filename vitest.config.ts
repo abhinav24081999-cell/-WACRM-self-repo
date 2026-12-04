@@ -16,6 +16,8 @@ export default defineConfig({
       ENCRYPTION_KEY:
         "0000000000000000000000000000000000000000000000000000000000000000",
       META_APP_SECRET: "test-meta-app-secret",
+      // Unit tests count rate limits in memory; the shared database counter is tested on its own.
+      RATE_LIMIT_STORE: "memory",
     },
     clearMocks: true,
   },

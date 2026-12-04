@@ -85,7 +85,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const { accountId, userId } = await requireRole('admin')
-    const limit = checkRateLimit(`meta-connection:${userId}`, RATE_LIMITS.adminAction)
+    const limit = await checkRateLimit(`meta-connection:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
     const body = await request.json().catch(() => null) as { action?: unknown } | null
     if (body?.action !== 'check_tokens') return new Response(null, { status: 400 })

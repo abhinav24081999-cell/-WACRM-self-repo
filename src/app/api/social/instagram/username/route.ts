@@ -5,7 +5,7 @@ import { fetchContactName, socialConnectionFor } from '@/lib/social/meta'
 export async function POST(request: Request) {
   try {
     const { supabase, accountId, userId } = await requireRole('agent')
-    const limit = checkRateLimit(`instagram-username:${userId}`, RATE_LIMITS.send)
+    const limit = await checkRateLimit(`instagram-username:${userId}`, RATE_LIMITS.send)
     if (!limit.success) return rateLimitResponse(limit)
 
     const body = await request.json().catch(() => null)

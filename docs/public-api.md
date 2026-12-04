@@ -87,12 +87,11 @@ Requests are limited **per key**: **120 requests per minute**. On a
 - `Retry-After` — seconds until the window resets
 - `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`
 
-> The limiter is in-memory and **per process**. A single-instance
-> deploy (the common case for a self-hosted fork) is fine as-is. If
-> you scale to multiple instances, swap the limiter for a shared
-> store (Redis/Upstash) — see the note at the top of
-> `src/lib/rate-limit.ts`. The limit is otherwise unenforced across
-> instances.
+> The counter is stored in Postgres (`rate_limit_hit`), so the limit
+> holds across every app instance, including Vercel serverless. If the
+> database can't be reached the app falls back to a per-process
+> in-memory counter rather than blocking requests. Set
+> `RATE_LIMIT_STORE=memory` to always use the in-memory counter.
 
 ## Endpoints
 

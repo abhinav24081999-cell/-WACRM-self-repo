@@ -14,7 +14,7 @@ async function ownerOrError() {
   if (!operator) return { error: Response.json({ error: 'access_denied' }, { status: 403 }) };
   if (isSharedPreview()) return { error: Response.json({ error: 'preview_read_only' }, { status: 403 }) };
   if (operator.role !== 'owner') return { error: Response.json({ error: 'owner_only' }, { status: 403 }) };
-  const limit = checkRateLimit(`platform-operators:${operator.user.id}`, RATE_LIMITS.adminAction);
+  const limit = await checkRateLimit(`platform-operators:${operator.user.id}`, RATE_LIMITS.adminAction);
   if (!limit.success) return { error: rateLimitResponse(limit) };
   return { operator };
 }

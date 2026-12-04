@@ -108,7 +108,7 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const { accountId, userId } = await requireRole('admin')
-    const limit = checkRateLimit(`meta-integration:${userId}`, RATE_LIMITS.adminAction)
+    const limit = await checkRateLimit(`meta-integration:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
     const body = await readJson(request)
     if (!body) return new Response(null, { status: 400 })
@@ -166,7 +166,7 @@ export async function PUT(request: Request) {
 export async function POST(request: Request) {
   try {
     const { accountId, userId } = await requireRole('admin')
-    const limit = checkRateLimit(`meta-integration:${userId}`, RATE_LIMITS.adminAction)
+    const limit = await checkRateLimit(`meta-integration:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
     const body = await readJson(request)
     const row = await readMetaIntegration(accountId)

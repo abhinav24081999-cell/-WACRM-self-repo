@@ -7,7 +7,7 @@ import { canReplyAt, sendSocialText, socialConnectionFor } from '@/lib/social/me
 export async function POST(request: Request) {
   try {
     const { supabase, accountId, userId } = await requireRole('agent', 'inbox')
-    const limit = checkRateLimit(`send:${userId}`, RATE_LIMITS.send)
+    const limit = await checkRateLimit(`send:${userId}`, RATE_LIMITS.send)
     if (!limit.success) return rateLimitResponse(limit)
 
     const body = await request.json().catch(() => null)

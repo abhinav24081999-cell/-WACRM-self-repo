@@ -124,7 +124,7 @@ export async function POST(request: Request) {
       // Send waiting events right away instead of at the next scheduled run, so a lead marked Qualified
       // or Converted (by an agent or by AI) shows Meta's answer within seconds. The budget keeps polling
       // from turning into a request per label refresh.
-      if (waiting && checkRateLimit(`capi-dispatch:${accountId}`, RATE_LIMITS.capiDispatch).success) {
+      if (waiting && (await checkRateLimit(`capi-dispatch:${accountId}`, RATE_LIMITS.capiDispatch)).success) {
         after(async () => {
           try { await drainConversionQueue(accountId, Date.now() + 15_000); }
           catch (error) { console.error("[capi] Immediate conversion delivery failed", error); }

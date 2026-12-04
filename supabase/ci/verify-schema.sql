@@ -193,6 +193,12 @@ BEGIN
     RAISE EXCEPTION 'Instagram and Messenger Page tokens are missing or readable by ordinary users';
   END IF;
 
+  IF to_regclass('public.rate_limit_buckets') IS NULL
+    OR has_table_privilege('authenticated', 'public.rate_limit_buckets', 'SELECT')
+    OR has_function_privilege('anon', 'public.rate_limit_hit(text,integer,integer)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.rate_limit_hit(text,integer,integer)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'The shared rate limit counter is missing or reachable by ordinary users';
+  END IF;
   IF to_regclass('public.platform_plan_audit') IS NULL
     OR has_table_privilege('authenticated', 'public.platform_plan_audit', 'SELECT')
     OR has_table_privilege('service_role', 'public.platform_plan_audit', 'UPDATE') THEN

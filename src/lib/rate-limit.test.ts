@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   __resetRateLimitForTests,
-  checkRateLimit,
+  checkMemoryRateLimit,
   getClientIp,
   rateLimitResponse,
 } from "./rate-limit";
 
 const OPTS = { limit: 3, windowMs: 60_000 };
 
-describe("checkRateLimit", () => {
+describe("checkMemoryRateLimit", () => {
   beforeEach(() => {
     __resetRateLimitForTests();
   });
 
   it("permits the first request and decrements remaining", () => {
-    const result = checkRateLimit("user:1", OPTS);
+    const result = checkMemoryRateLimit("user:1", OPTS);
     expect(result).toMatchObject({
       success: true,
       remaining: 2,
@@ -24,20 +24,20 @@ describe("checkRateLimit", () => {
   });
 
   it("permits exactly `limit` requests then rejects the next", () => {
-    expect(checkRateLimit("user:1", OPTS).success).toBe(true);
-    expect(checkRateLimit("user:1", OPTS).success).toBe(true);
-    expect(checkRateLimit("user:1", OPTS).success).toBe(true);
-    const over = checkRateLimit("user:1", OPTS);
+    expect(checkMemoryRateLimit("user:1", OPTS).success).toBe(true);
+    expect(checkMemoryRateLimit("user:1", OPTS).success).toBe(true);
+    expect(checkMemoryRateLimit("user:1", OPTS).success).toBe(true);
+    const over = checkMemoryRateLimit("user:1", OPTS);
     expect(over.success).toBe(false);
     expect(over.remaining).toBe(0);
   });
 
   it("keeps separate counters per key", () => {
-    checkRateLimit("user:1", OPTS);
-    checkRateLimit("user:1", OPTS);
-    checkRateLimit("user:1", OPTS);
+    checkMemoryRateLimit("user:1", OPTS);
+    checkMemoryRateLimit("user:1", OPTS);
+    checkMemoryRateLimit("user:1", OPTS);
     // user:1 is at the cap, user:2 should still be unaffected.
-    const other = checkRateLimit("user:2", OPTS);
+    const other = checkMemoryRateLimit("user:2", OPTS);
     expect(other.success).toBe(true);
     expect(other.remaining).toBe(2);
   });
@@ -49,14 +49,14 @@ describe("checkRateLimit", () => {
       vi.setSystemTime(t0);
       __resetRateLimitForTests();
 
-      checkRateLimit("user:1", OPTS);
-      checkRateLimit("user:1", OPTS);
-      checkRateLimit("user:1", OPTS);
-      expect(checkRateLimit("user:1", OPTS).success).toBe(false);
+      checkMemoryRateLimit("user:1", OPTS);
+      checkMemoryRateLimit("user:1", OPTS);
+      checkMemoryRateLimit("user:1", OPTS);
+      expect(checkMemoryRateLimit("user:1", OPTS).success).toBe(false);
 
       // Jump just past the window.
       vi.setSystemTime(t0 + OPTS.windowMs + 1);
-      const refreshed = checkRateLimit("user:1", OPTS);
+      const refreshed = checkMemoryRateLimit("user:1", OPTS);
       expect(refreshed.success).toBe(true);
       expect(refreshed.remaining).toBe(2);
     } finally {
@@ -151,5 +151,41 @@ describe("getClientIp", () => {
 
   it("falls back to a constant with no proxy headers", () => {
     expect(getClientIp(req({}))).toBe("unknown");
+  });
+});
+
+describe("shared database counter", () => {
+  const rpc = vi.fn();
+  beforeEach(async () => {
+    __resetRateLimitForTests();
+    vi.stubEnv("RATE_LIMIT_STORE", "database");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-key");
+    const admin = await import("@/lib/flows/admin-client");
+    vi.spyOn(admin, "supabaseAdmin").mockReturnValue({
+      rpc: (...args: unknown[]) => ({ single: () => rpc(...args) }),
+    } as never);
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("uses the counter every instance shares", async () => {
+    rpc.mockResolvedValue({ data: { allowed: false, remaining: 0, reset_at: "2026-12-04T10:00:00Z" }, error: null });
+    const { checkRateLimit } = await import("./rate-limit");
+    expect(await checkRateLimit("user:1", OPTS)).toEqual({
+      success: false, remaining: 0, reset: Date.parse("2026-12-04T10:00:00Z"), limit: 3,
+    });
+    expect(rpc).toHaveBeenCalledWith("rate_limit_hit", { p_key: "user:1", p_limit: 3, p_window_ms: 60_000 });
+  });
+
+  it("falls back to memory when the database fails, instead of blocking requests", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    rpc.mockResolvedValue({ data: null, error: { code: "PGRST202" } });
+    const { checkRateLimit } = await import("./rate-limit");
+    expect((await checkRateLimit("user:2", OPTS)).success).toBe(true);
+    // Within the next minute it doesn't retry the failing database on every request.
+    await checkRateLimit("user:2", OPTS);
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 });

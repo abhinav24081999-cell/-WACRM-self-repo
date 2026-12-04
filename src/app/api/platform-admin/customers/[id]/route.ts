@@ -25,7 +25,7 @@ export async function PATCH(
     );
   }
 
-  const limit = checkRateLimit(
+  const limit = await checkRateLimit(
     `platform-rename:${actor.id}`,
     RATE_LIMITS.adminAction
   );
