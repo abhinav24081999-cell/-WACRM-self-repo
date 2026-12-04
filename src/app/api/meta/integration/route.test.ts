@@ -92,6 +92,15 @@ it('subscribes the Page to leadgen with its own token', async () => {
   expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer page-token' } })
 })
 
+it('preserves Messenger webhook subscriptions when Lead Forms is connected afterwards', async () => {
+  read.mockResolvedValue({ accountId: account, pageId: '42', pageAccessToken: 'page-token' })
+  social.mockResolvedValue({ externalId: '42' })
+  const fetch = vi.fn(async (url: string) => Response.json(url.includes('?fields=') ? { id: '42' } : { success: true }))
+  vi.stubGlobal('fetch', fetch)
+  expect((await POST(json('POST', { action: 'subscribe_page' }))).ok).toBe(true)
+  expect(fetch.mock.calls[0][0]).toContain('subscribed_fields=messages,messaging_postbacks,messaging_referrals,leadgen')
+})
+
 it('finds the WhatsApp dataset with the WhatsApp token and adds the Qualified and Purchase rules', async () => {
   waToken.mockResolvedValue('wa-token')
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ id: '999' })))

@@ -2207,7 +2207,7 @@
       "members": "Team members",
       "api": "API keys",
       "conversion-feedback": "Conversion feedback",
-      "meta": "Meta connection",
+      "meta": "Meta Connections",
       "plan": "Plan"
     },
     "groups": {
@@ -3533,7 +3533,26 @@
     "testHelp": "Leave these empty for normal sending. A Test Events code makes this channel's events show in Events Manager → Test Events, but Meta still counts them for ads, so use one only with a separate test dataset."
   },
   "MetaConnection": {
-    "title": "Meta connection",
+    "title": "Meta Connections",
+    "workspace": {
+      "leads": "Meta Lead Forms",
+      "messenger": "Facebook Messenger",
+      "whatsapp": "WhatsApp",
+      "openService": "Open {service}",
+      "shared": "Meta app settings",
+      "back": "Back to Meta Connections",
+      "guide": "Setup Guide",
+      "diagnostics": "Connection diagnostics",
+      "pageCredentials": "Facebook Page credentials",
+      "save": "Save credentials",
+      "verifying": "Verifying…",
+      "connected": "Connected",
+      "notConfigured": "Not connected",
+      "verificationFailed": "Could not verify",
+      "leadsGuide": "Set the Page webhook to leadgen in your Meta app. Save the Facebook Page ID and a Page token with leads_retrieval and pages_manage_metadata, then subscribe the Page.",
+      "messengerGuide": "Enable the messages, messaging_postbacks and messaging_referrals webhook fields in your Meta app. Save the Facebook Page ID and a Page token with pages_messaging and pages_manage_metadata, then connect. Messenger also connects any eligible linked Instagram account.",
+      "saved": "Settings saved"
+    },
     "description": "Your own Meta app connects WhatsApp, Instagram, Messenger and lead forms. Follow these steps; each turns green when it works.",
     "progress": "{done} of {total} steps done",
     "open": "Open",

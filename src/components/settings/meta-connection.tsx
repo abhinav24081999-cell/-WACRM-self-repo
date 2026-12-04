@@ -1,193 +1,256 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  ClipboardList,
+  MessageCircle,
+  MessagesSquare,
+  Settings2,
+} from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { MetaAppSettings, webhookFields } from './meta-app-settings';
+import { MetaAppSettings } from './meta-app-settings';
+import { MetaConnectionDiagnostics } from './meta-connection-diagnostics';
+import {
+  MetaVerification,
+  whatsappVerification,
+  type Verification,
+} from './meta-verification';
+import { WhatsAppConfig } from './whatsapp-config';
 import type { SettingsSection } from './settings-sections';
-import { useMetaProblemText } from './use-meta-problem-text';
 
-type StepId = 'app' | 'token' | 'whatsapp' | 'webhook' | 'page' | 'conversions';
-type Step = {
-  id: StepId;
-  status: 'done' | 'attention' | 'todo';
-  fixIn: 'whatsapp' | 'meta' | 'conversion-feedback';
-  problems: string[];
-  detail?: Record<string, unknown>;
+const channels = {
+  leads: {
+    icon: ClipboardList,
+    color: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
+  },
+  messenger: {
+    icon: MessagesSquare,
+    color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+  },
+  whatsapp: {
+    icon: MessageCircle,
+    color: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  },
 };
+type Channel = keyof typeof channels;
+const serviceIds = Object.keys(channels) as Channel[];
+const sharedGuide = [
+  'createApp',
+  'products',
+  'systemUser',
+  'permissions',
+  'live',
+  'paste',
+] as const;
+const overviewHref = '/settings?tab=meta';
+const sharedHref = `${overviewHref}&setup=app`;
 
-const guideSteps = ['createApp', 'products', 'systemUser', 'permissions', 'whatsapp', 'live', 'payment', 'paste'] as const;
-const deliveryKinds = ['whatsapp', 'social', 'leads'] as const;
-
-/** The client's own Meta setup: a checklist of what works, and the form for the app's keys below it. */
-export function MetaConnection({ onSelect }: { onSelect: (section: SettingsSection) => void }) {
+function ServiceVerification({
+  channel,
+  revision = 0,
+}: {
+  channel: Channel;
+  revision?: number;
+}) {
   const t = useTranslations('MetaConnection');
-  const format = useFormatter();
-  const [steps, setSteps] = useState<Step[] | null>(null);
-  // A failed load shows why and offers a retry instead of a blank panel.
-  const [loadError, setLoadError] = useState<'denied' | 'failed' | null>(null);
-  const [revision, setRevision] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{
+    revision: number;
+    attempt: number;
+    status: Verification;
+  }>();
+  const status =
+    result?.revision === revision && result.attempt === attempt
+      ? result.status
+      : 'verifying';
 
   useEffect(() => {
-    let active = true;
-    void fetch('/api/meta/connection', { cache: 'no-store' })
-      .then(async response => {
-        if (!active) return;
-        if (response.status === 401 || response.status === 403) return setLoadError('denied');
-        if (!response.ok) return setLoadError('failed');
-        const data = await response.json() as { steps: Step[] };
-        if (!active) return;
-        setLoadError(null);
-        setSteps(data.steps);
-      })
-      .catch(() => { if (active) setLoadError('failed'); });
-    return () => { active = false; };
-  }, [revision]);
-
-  async function checkTokens() {
-    setBusy(true);
-    try {
-      const response = await fetch('/api/meta/connection', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check_tokens' }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        toast.error(t.has(`errors.${result.error}`) ? t(`errors.${result.error}`) : t('errors.generic'));
-        return;
+    const controller = new AbortController();
+    async function verify() {
+      let status: Verification = 'verificationFailed';
+      try {
+        const endpoint =
+          channel === 'whatsapp'
+            ? '/api/whatsapp/config'
+            : `/api/meta/connection/status?channel=${channel}`;
+        const response = await fetch(endpoint, {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (response.ok) {
+          const payload = await response.json();
+          if (channel === 'whatsapp') status = whatsappVerification(payload);
+          else if (
+            payload.status === 'connected' ||
+            payload.status === 'notConfigured'
+          )
+            status = payload.status;
+        }
+      } catch {
+        // The retry control handles transport failures as well as failed Meta checks.
       }
-      toast.success(t(`tokenResult.${result.status}`));
-      setRevision(value => value + 1);
-    } catch {
-      toast.error(t('errors.generic'));
-    } finally {
-      setBusy(false);
+      if (!controller.signal.aborted) setResult({ revision, attempt, status });
     }
-  }
-
-  const date = (value: unknown) => typeof value === 'string' ? format.dateTime(new Date(value), { dateStyle: 'medium' }) : '';
-
-  const problem = useMetaProblemText();
-
-  if (!steps) {
-    if (loadError === 'denied') return <p className="text-sm text-muted-foreground">{t('loadDenied')}</p>;
-    if (loadError) {
-      return (
-        <div role="alert" className="space-y-2 rounded-lg border p-4">
-          <p className="text-sm">{t('loadFailed')}</p>
-          <Button type="button" size="sm" variant="outline" onClick={() => setRevision(value => value + 1)}>{t('retry')}</Button>
-        </div>
-      );
-    }
-    return <p role="status" className="text-sm text-muted-foreground">{t('loading')}</p>;
-  }
-  const done = steps.filter(step => step.status === 'done').length;
+    void verify();
+    return () => controller.abort();
+  }, [channel, revision, attempt]);
 
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <p className="text-sm text-muted-foreground">{t('description')}</p>
-        <p className="text-sm font-medium">{t('progress', { done, total: steps.length })}</p>
-      </div>
-
-      <ol className="space-y-3">
-        {steps.map((step, index) => (
-          <li key={step.id} className="rounded-lg border p-4">
-            <div className="flex flex-wrap items-start gap-3">
-              <span aria-hidden className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', {
-                'bg-primary': step.status === 'done',
-                'bg-amber-400': step.status === 'attention',
-                'bg-muted-foreground/40': step.status === 'todo',
-              })} />
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="font-medium">
-                  {index + 1}. {t(`steps.${step.id}.title`)}
-                  <span className="ml-2 text-xs font-normal text-muted-foreground">{t(`status.${step.status}`)}</span>
-                </p>
-                <p className="text-sm text-muted-foreground">{t(`steps.${step.id}.help`)}</p>
-                <StepDetail step={step} date={date} />
-                {step.problems.length > 0 && (
-                  <ul className="list-disc pl-5 text-sm text-amber-600 dark:text-amber-300">
-                    {step.problems.map(code => <li key={code}>{problem(code)}</li>)}
-                  </ul>
-                )}
-              </div>
-              <div className="flex gap-2">
-                {step.id === 'token' && (
-                  <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void checkTokens()}>
-                    {t('checkTokens')}
-                  </Button>
-                )}
-                <Button type="button" size="sm" variant={step.status === 'done' ? 'ghost' : 'outline'} onClick={() => step.fixIn === 'meta'
-                    ? document.getElementById('meta-app')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    : onSelect(step.fixIn)}>
-                  {t('open')}
-                </Button>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <details className="rounded-lg border p-4">
-        <summary className="cursor-pointer font-medium">{t('guide.title')}</summary>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-          {guideSteps.map(key => <li key={key}>{t(`guide.${key}`)}</li>)}
-        </ol>
-        <p className="mt-3 text-xs text-muted-foreground">{t('guide.ownership')}</p>
-      </details>
-
-      {/* The one place where the app's keys, tokens and datasets are entered. */}
-      <div id="meta-app" className="scroll-mt-4">
-        <MetaAppSettings onChanged={() => setRevision(value => value + 1)} />
-      </div>
-    </section>
+    <div className="flex flex-wrap items-center gap-1">
+      <MetaVerification status={status} />
+      {status === 'verificationFailed' && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          onClick={() => setAttempt((value) => value + 1)}
+        >
+          {t('retry')}
+        </Button>
+      )}
+    </div>
   );
 }
 
-function StepDetail({ step, date }: { step: Step; date: (value: unknown) => string }) {
+function ServiceIcon({ channel }: { channel: Channel }) {
+  const { icon: Icon, color } = channels[channel];
+  return (
+    <span
+      className={cn(
+        'flex size-10 shrink-0 items-center justify-center rounded-lg',
+        color
+      )}
+    >
+      <Icon aria-hidden className="size-5" />
+    </span>
+  );
+}
+
+export function MetaConnection({
+  setup,
+  onSelect,
+}: {
+  setup: string | null;
+  onSelect: (section: SettingsSection) => void;
+}) {
   const t = useTranslations('MetaConnection');
-  const detail = step.detail ?? {};
-  if (step.id === 'app' && detail.appName) return <p className="text-sm">{t('detail.app', { name: String(detail.appName) })}</p>;
-  if (step.id === 'token' && detail.checkedAt) {
+  const [revision, setRevision] = useState(0);
+  const refresh = () => setRevision((value) => value + 1);
+  const channel = serviceIds.find((id) => id === setup);
+
+  if (!channel && setup !== 'app') {
     return (
-      <p className="text-sm">
-        {t('detail.token', { type: String(detail.type ?? 'unknown'), checked: date(detail.checkedAt) })}{' '}
-        {detail.expiresAt ? t('detail.expires', { date: date(detail.expiresAt) }) : t('detail.neverExpires')}
-      </p>
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">{t('title')}</h2>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {serviceIds.map((id) => (
+            <article
+              key={id}
+              className="bg-card flex min-w-0 flex-col gap-3 rounded-xl border p-4"
+            >
+              <div className="flex items-center gap-3">
+                <ServiceIcon channel={id} />
+                <h3 className="font-semibold">{t(`workspace.${id}`)}</h3>
+              </div>
+              <ServiceVerification channel={id} />
+              <Link
+                href={`${overviewHref}&setup=${id}`}
+                className={buttonVariants({
+                  variant: 'outline',
+                  className: 'mt-auto justify-between',
+                })}
+                aria-label={t('workspace.openService', {
+                  service: t(`workspace.${id}`),
+                })}
+              >
+                {t('open')} <ArrowRight aria-hidden />
+              </Link>
+            </article>
+          ))}
+        </div>
+        <Link
+          href={sharedHref}
+          className={buttonVariants({ variant: 'ghost' })}
+        >
+          <Settings2 aria-hidden /> {t('workspace.shared')}
+        </Link>
+      </section>
     );
   }
-  if (step.id === 'page' && (detail.messenger || detail.instagram)) {
-    return (
-      <p className="text-sm">
-        {t('detail.page', { messenger: String(detail.messenger ?? t('none')), instagram: String(detail.instagram ?? t('none')) })}
-      </p>
-    );
-  }
-  if (step.id === 'webhook') {
-    const deliveries = (detail.deliveries ?? {}) as Record<string, string | null>;
-    return (
-      <dl className="grid gap-1 rounded-md bg-muted p-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-3">
-        <dt className="text-muted-foreground">{t('detail.url')}</dt>
-        <dd className="break-all font-mono text-xs">{String(detail.url ?? '')}</dd>
-        <dt className="text-muted-foreground">{t('detail.verifyToken')}</dt>
-        <dd className="break-all font-mono text-xs">{detail.verifyToken ? String(detail.verifyToken) : t('detail.verifyTokenMissing')}</dd>
-        <dt className="text-muted-foreground">{t('detail.fields')}</dt>
-        <dd className="space-y-0.5 font-mono text-xs">
-          {webhookFields.map(([object, fields]) => <p key={object}>{object}: {fields}</p>)}
-        </dd>
-        {deliveryKinds.map(kind => (
-          <div key={kind} className="contents">
-            <dt className="text-muted-foreground">{t(`deliveries.${kind}`)}</dt>
-            <dd className="text-xs">{deliveries[kind] ? date(deliveries[kind]) : t('detail.waiting')}</dd>
-          </div>
-        ))}
-      </dl>
-    );
-  }
-  if (step.id === 'conversions') return <p className="text-sm">{t(detail.live ? 'detail.live' : 'detail.test')}</p>;
-  return null;
+
+  return (
+    <section className="space-y-4">
+      <Link
+        href={overviewHref}
+        replace
+        className={buttonVariants({ variant: 'ghost', className: '-ml-2' })}
+      >
+        <ArrowLeft aria-hidden /> {t('workspace.back')}
+      </Link>
+      {channel === 'whatsapp' ? (
+        <WhatsAppConfig />
+      ) : channel ? (
+        <>
+          <header className="flex flex-wrap items-center gap-3">
+            <ServiceIcon channel={channel} />
+            <h2 className="mr-auto text-lg font-semibold">
+              {t(`workspace.${channel}`)}
+            </h2>
+            <ServiceVerification channel={channel} revision={revision} />
+          </header>
+          <MetaAppSettings channel={channel} onChanged={refresh} />
+          <Link
+            href={sharedHref}
+            replace
+            className={buttonVariants({ variant: 'ghost' })}
+          >
+            <Settings2 aria-hidden /> {t('workspace.shared')}
+          </Link>
+          <details className="group bg-card rounded-xl border p-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium [&::-webkit-details-marker]:hidden">
+              {t('workspace.guide')}{' '}
+              <ChevronDown
+                aria-hidden
+                className="size-4 transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <p className="text-muted-foreground mt-3 text-sm">
+              {t(`workspace.${channel}Guide`)}
+            </p>
+          </details>
+        </>
+      ) : (
+        <>
+          <MetaAppSettings onChanged={refresh} />
+          <details className="bg-card rounded-xl border p-4">
+            <summary className="cursor-pointer font-medium">
+              {t('workspace.guide')}
+            </summary>
+            <ol className="text-muted-foreground mt-3 list-decimal space-y-2 pl-5 text-sm">
+              {sharedGuide.map((key) => (
+                <li key={key}>{t(`guide.${key}`)}</li>
+              ))}
+            </ol>
+            <p className="text-muted-foreground mt-3 text-xs">
+              {t('guide.ownership')}
+            </p>
+          </details>
+          <details className="bg-card rounded-xl border p-4">
+            <summary className="cursor-pointer font-medium">
+              {t('workspace.diagnostics')}
+            </summary>
+            <div className="mt-3">
+              <MetaConnectionDiagnostics key={revision} onSelect={onSelect} />
+            </div>
+          </details>
+        </>
+      )}
+    </section>
+  );
 }

@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { metaAppIdFor } from '@/lib/meta/integration'
+import { appSubscriptionState } from '@/lib/whatsapp/waba-pairing'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import {
   getSubscribedApps,
@@ -108,11 +110,11 @@ export async function GET() {
 
   // 1. Phone metadata
   try {
-    await verifyPhoneNumber({
+    const phone = await verifyPhoneNumber({
       phoneNumberId: config.phone_number_id,
       accessToken,
     })
-    checks.phone_metadata_ok = true
+    checks.phone_metadata_ok = phone.id === config.phone_number_id
   } catch (err) {
     errors.push(
       t('whatsappConfig.phoneCheckFailed', { message: err instanceof Error ? err.message : String(err) }),
@@ -126,11 +128,8 @@ export async function GET() {
         wabaId: config.waba_id,
         accessToken,
       })
-      // Meta returns the apps subscribed to this WABA. If the list
-      // is non-empty, OUR app is in there (the access_token we used
-      // belongs to our app — Meta wouldn't return data for an app
-      // the token can't see). Treat any entry as success.
-      checks.waba_subscribed_to_app = subs.length > 0
+      checks.waba_subscribed_to_app =
+        appSubscriptionState(subs, await metaAppIdFor(accountId)).appIdMatch === true
       if (!checks.waba_subscribed_to_app) {
         errors.push(
           t('whatsappConfig.wabaNoApps'),
@@ -150,7 +149,7 @@ export async function GET() {
   const live =
     checks.phone_metadata_ok &&
     (checks.waba_subscribed_to_app ?? false) &&
-    checks.locally_marked_registered
+    checks.locally_marked_registered && config.status === 'connected'
 
   return NextResponse.json({
     live,

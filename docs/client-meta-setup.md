@@ -4,8 +4,16 @@ WACRM works with your own Meta app. The app, your WhatsApp Business Account,
 your Facebook Page and Instagram account, and what Meta charges for messages
 all belong to your business. WACRM is the software you use with them.
 
-In WACRM, **Settings → Meta connection** shows each step below with its
-status, and opens the place where you fix it.
+In WACRM, **Settings → Meta Connections** has separate setup cards for
+Meta Lead Forms, Facebook Messenger and WhatsApp. Each setup has an optional
+**Setup Guide**, and shared app credentials and datasets are under **Meta app
+settings**. Lead Forms and Messenger share the Facebook Page credentials.
+
+The green **Connected** check appears after a live verification. WACRM checks
+the Page token and the app's webhook fields for Lead Forms and Messenger. For
+WhatsApp, it checks the phone, saved registration and app subscription.
+Checks run when opening or revisiting a setup and after connection changes.
+Use **Try again** if verification fails.
 
 ## 1. Create the app
 
@@ -45,7 +53,7 @@ datasets.
 
 Tokens from Graph API Explorer expire within hours. WACRM warns when a
 token is temporary, expiring, from another app or missing a permission.
-Use **Check tokens** on the Meta connection page after saving them.
+Use **Check tokens** under **Meta app settings → Connection diagnostics** after saving them.
 
 ## 3. WhatsApp
 
@@ -68,18 +76,18 @@ app, use both for each product and tick these fields:
 | Page | `messages`, `messaging_postbacks`, `messaging_referrals`, `leadgen` |
 | Instagram | `messages`, `messaging_referral` |
 
-Every delivery is checked with your App secret. Each channel shows its last
-delivery on the Meta connection page.
+Every delivery is checked with your App secret.
 
 ## 5. Facebook Page, Instagram and Messenger
 
 1. Your Instagram account must be a **Professional** account linked to your
    Facebook Page. In the Instagram app, turn on **Settings → Messages →
    Connected tools → Allow access to messages**.
-2. In WACRM, **Settings → Meta connection**, save the
-   Page ID and Page token, then click **Connect Instagram & Messenger**.
+2. In WACRM, open **Settings → Meta Connections → Facebook Messenger**,
+   save the Page ID and Page token, then click **Connect Instagram & Messenger**.
    WACRM finds the linked Instagram account and subscribes the Page to
-   messages and lead forms.
+   messages and lead forms. To set up lead intake by itself, open **Meta Lead
+   Forms**, save the Page credentials and click **Subscribe Page to leads**.
 
 ## 6. Conversions API
 
@@ -105,5 +113,5 @@ Once a day WACRM checks your connection with your own app:
 - whether Meta still delivers webhooks while you send replies.
 
 If something needs attention, workspace admins see a banner with a **Fix
-it** link to **Settings → Meta connection**. You can also run the same
+it** link to **Settings → Meta Connections**. You can also run the same
 check at any time with **Check tokens**.

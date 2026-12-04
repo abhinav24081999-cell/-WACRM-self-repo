@@ -102,7 +102,7 @@ const meta = vi.hoisted(() => ({
   listWabaPhoneNumbers: vi.fn(async () => [{ id: '111222333' }]),
   registerPhoneNumber: vi.fn(async () => ({ success: true })),
   subscribeWabaToApp: vi.fn(async () => ({ success: true })),
-  getSubscribedApps: vi.fn(async () => []),
+  getSubscribedApps: vi.fn(async (): Promise<{ whatsapp_business_api_data: { id: string } }[]> => []),
 }))
 vi.mock('@/lib/whatsapp/meta-api', () => meta)
 
@@ -262,7 +262,25 @@ describe('GET /api/whatsapp/config', () => {
 
     expect(res.status).toBe(200)
     expect(body.connected).toBe(true)
+    expect(body.verified).toBe(false)
     expect(JSON.stringify(body)).not.toContain('plaintext-token')
     expect(JSON.stringify(body)).not.toContain('enc-token')
   })
+  it('requires registration and the correct app before marking WhatsApp verified', async () => {
+    const originalAppId = process.env.META_APP_ID
+    process.env.META_APP_ID = '123'
+    try {
+      storedConfig = { ...STORED_CONFIG, registered_at: '2026-12-03T00:00:00Z' }
+      meta.getSubscribedApps.mockResolvedValueOnce([{ whatsapp_business_api_data: { id: '456' } }])
+      expect(await (await GET()).json()).toMatchObject({ connected: true, verified: false })
+      meta.getSubscribedApps.mockResolvedValueOnce([{ whatsapp_business_api_data: { id: '123' } }])
+      expect(await (await GET()).json()).toMatchObject({ connected: true, verified: true })
+      meta.verifyPhoneNumber.mockRejectedValueOnce(new Error('Meta unavailable'))
+      expect(await (await GET()).json()).toMatchObject({ connected: false, reason: 'meta_api_error' })
+    } finally {
+      if (originalAppId === undefined) delete process.env.META_APP_ID
+      else process.env.META_APP_ID = originalAppId
+    }
+  })
+
 })

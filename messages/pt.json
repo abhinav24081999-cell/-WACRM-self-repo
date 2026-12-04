@@ -3533,7 +3533,26 @@
     "testHelp": "Deixe em branco para o envio normal. Um código de Test Events faz os eventos deste canal aparecerem em Gerenciador de Eventos → Test Events, mas a Meta continua contando-os para os anúncios, então use-o só com um conjunto de dados de teste separado."
   },
   "MetaConnection": {
-    "title": "Conexão com a Meta",
+    "title": "Conexões da Meta",
+    "workspace": {
+      "leads": "Formulários de leads da Meta",
+      "messenger": "Facebook Messenger",
+      "whatsapp": "WhatsApp",
+      "openService": "Abrir {service}",
+      "shared": "Configurações do app da Meta",
+      "back": "Voltar para Conexões da Meta",
+      "guide": "Guia de configuração",
+      "diagnostics": "Diagnóstico da conexão",
+      "pageCredentials": "Credenciais da Página do Facebook",
+      "save": "Salvar credenciais",
+      "verifying": "Verificando…",
+      "connected": "Conectado",
+      "notConfigured": "Não conectado",
+      "verificationFailed": "Não foi possível verificar",
+      "leadsGuide": "Ative o campo leadgen no webhook da Página no app da Meta. Salve o ID da Página e um token com leads_retrieval e pages_manage_metadata e inscreva a Página.",
+      "messengerGuide": "Ative os campos messages, messaging_postbacks e messaging_referrals no webhook do app da Meta. Salve o ID da Página e um token com pages_messaging e pages_manage_metadata e conecte a Página. O Messenger também conecta a conta vinculada do Instagram, se elegível.",
+      "saved": "Configurações salvas"
+    },
     "description": "Seu próprio app da Meta conecta WhatsApp, Instagram, Messenger e formulários de leads. Siga estas etapas; cada uma fica verde quando funciona.",
     "progress": "{done} de {total} etapas concluídas",
     "open": "Abrir",
