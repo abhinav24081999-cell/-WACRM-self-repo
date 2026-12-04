@@ -372,7 +372,29 @@
         "delivery": "Delivery error",
         "value": "Deal value missing"
       },
-      "metaOnlyHint": "Only Qualified and Converted are sent to Meta. Other stages stay in the CRM."
+      "metaOnlyHint": "Only Qualified and Converted are sent to Meta. Other stages stay in the CRM.",
+      "retry": "Retry",
+      "retryHint": "Send this failed event to Meta again. The same event is resent, so Meta never counts it twice.",
+      "retried": "Sent again. The status shows Meta's answer.",
+      "requeued": "Queued again. It goes out on the next delivery run.",
+      "retryError": "Could not retry this event",
+      "attemptedAt": "Last attempt {date}",
+      "noCapi": "No Meta conversion events for this chat yet. Only Qualified and Converted leads from Meta ads are sent.",
+      "latestEvent": "Latest event",
+      "statusLabel": "Status",
+      "lastAttempt": "Last attempt",
+      "error": "Error",
+      "viewLogs": "View logs",
+      "eventHistory": "Event history",
+      "iconHint": {
+        "accepted": "Meta accepted this event.",
+        "pending": "Waiting to be sent, or being sent to Meta now.",
+        "failed": "Meta did not accept this event. An admin can retry it.",
+        "needs_review": "Delivery could not be confirmed. Check it in Conversion feedback before retrying.",
+        "tested": "Meta received this as a test event.",
+        "skipped": "Not sent to Meta.",
+        "not_sent": "Not sent to Meta."
+      }
     },
     "conversationList": {
       "channelFilter": "Channel",
@@ -570,7 +592,9 @@
       "removeTag": "Remove {tag}",
       "tagUpdateFailed": "Could not update contact tags.",
       "noDeals": "No deals",
-      "addNotePlaceholder": "Add a note..."
+      "addNotePlaceholder": "Add a note...",
+      "detailsTab": "Details",
+      "capiTab": "CAPI Events"
     },
     "aiBanner": {
       "pausedTitle": "AI assistant is paused here",

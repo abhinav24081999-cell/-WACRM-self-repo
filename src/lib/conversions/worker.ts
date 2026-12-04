@@ -40,7 +40,7 @@ export async function runConversionQueue(accountId: string) {
     }
 
     const { error: writeError } = await db.from('conversion_feedback_events')
-      .update({ ...outcome, lease_until: null })
+      .update({ ...outcome, lease_until: null, attempted_at: new Date().toISOString() })
       .eq('id', event.id).eq('account_id', accountId).eq('state', 'sending').eq('attempts', event.attempts)
     if (writeError) throw writeError
     return outcome.state

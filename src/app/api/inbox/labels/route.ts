@@ -96,7 +96,7 @@ export async function POST(request: Request) {
       const pageSize = 200;
       for (let offset = 0; pending.size; offset += pageSize) {
         const response = await admin.from("leads")
-          .select("id,contact_id,source,status,meta_event_key,attribution,lead_status_history(status),conversion_feedback_events(id,source,stage,destination,test_mode,state,event_time,sent_at,attempts,reason)")
+          .select("id,contact_id,source,status,meta_event_key,attribution,lead_status_history(status),conversion_feedback_events(id,source,stage,destination,test_mode,state,event_time,sent_at,attempted_at,attempts,reason)")
           .eq("account_id", accountId).in(mode === "lead" ? "id" : "contact_id", mode === "lead" ? leadIds : contactIds)
           .in("source", metaSources).not("meta_event_key", "is", null)
           .in("lead_status_history.status", ["qualified", "converted"]).limit(2, { referencedTable: "lead_status_history" })

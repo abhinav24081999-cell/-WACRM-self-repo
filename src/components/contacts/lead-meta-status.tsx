@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { MetaStatusBadge } from '@/components/inbox/conversation-labels';
+import { CAPI_STATUS_CHANGED, MetaStatusBadge } from '@/components/inbox/conversation-labels';
 import { useCan } from '@/hooks/use-can';
 import type { InboxLabels } from '@/lib/inbox/labels';
 
@@ -16,11 +16,19 @@ const pollFor = 120_000;
 /**
  * The Meta delivery status of each lead. While an event is waiting or being sent, it refreshes
  * every few seconds, so a lead marked Qualified or Converted shows Meta's answer, or the failure, on its own.
+ * With `byThread`, the ids are inbox conversations instead of leads.
  */
-export function useLeadMetaStatus(leadIds: string[], revision = 0) {
+export function useLeadMetaStatus(leadIds: string[], revision = 0, byThread = false) {
   const canView = useCan('send-messages');
   const key = leadIds.join(',');
   const [labels, setLabels] = useState<Record<string, Capi | undefined>>({});
+  const [retried, setRetried] = useState(0);
+
+  useEffect(() => {
+    const onChange = () => setRetried(value => value + 1);
+    window.addEventListener(CAPI_STATUS_CHANGED, onChange);
+    return () => window.removeEventListener(CAPI_STATUS_CHANGED, onChange);
+  }, []);
 
   useEffect(() => {
     const ids = key ? key.split(',') : [];
@@ -32,7 +40,7 @@ export function useLeadMetaStatus(leadIds: string[], revision = 0) {
       try {
         const response = await fetch('/api/inbox/labels', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ leadIds: ids }),
+          body: JSON.stringify(byThread ? ids : { leadIds: ids }),
         });
         if (!active || !response.ok) return;
         const body = await response.json() as InboxLabels;
@@ -45,7 +53,7 @@ export function useLeadMetaStatus(leadIds: string[], revision = 0) {
     }
     void load();
     return () => { active = false; if (timer) clearTimeout(timer); };
-  }, [canView, key, revision]);
+  }, [byThread, canView, key, revision, retried]);
 
   return labels;
 }

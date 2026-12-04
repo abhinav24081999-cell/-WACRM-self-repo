@@ -4,7 +4,7 @@ import { inboxCapiLabel, inboxLeadKey, inboxThreadKey, type InboxMetaLead, type 
 const time = "2026-11-23T10:00:00.000Z";
 const event: StoredCapiEvent = {
   id: "1", source: "whatsapp", stage: "qualified", destination: "QualifiedLead",
-  test_mode: false, state: "accepted", event_time: time, sent_at: time, attempts: 1, reason: null,
+  test_mode: false, state: "accepted", event_time: time, sent_at: time, attempted_at: time, attempts: 1, reason: null,
 };
 const lead: InboxMetaLead = {
   contact_id: "contact", source: "whatsapp", status: "qualified", meta_event_key: "whatsapp:click:click",
