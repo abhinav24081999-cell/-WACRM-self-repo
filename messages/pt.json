@@ -3528,6 +3528,7 @@
       "crmDataset": "Conjunto de dados CRM",
       "whatsappAccount": "Conta do WhatsApp Business (leitura)",
       "whatsappLink": "Vínculo conta do WhatsApp Business → conjunto de dados",
+      "whatsappConnectionLink": "Token da conexão do WhatsApp → vínculo com o conjunto de dados",
       "whatsappDataset": "Conjunto de dados do WhatsApp",
       "app": "App da Meta",
       "messengerDataset": "Conjunto de dados do Messenger",

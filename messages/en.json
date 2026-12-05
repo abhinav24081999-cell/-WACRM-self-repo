@@ -3528,6 +3528,7 @@
       "crmDataset": "CRM dataset",
       "whatsappAccount": "WhatsApp Business Account (read)",
       "whatsappLink": "WhatsApp Business Account → dataset link",
+      "whatsappConnectionLink": "WhatsApp connection token → dataset link",
       "whatsappDataset": "WhatsApp dataset",
       "app": "Meta app",
       "messengerDataset": "Messenger dataset",

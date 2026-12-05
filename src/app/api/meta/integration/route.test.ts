@@ -261,3 +261,18 @@ it('reports the WhatsApp account, its dataset link and the dataset read separate
   vi.stubGlobal('fetch', vi.fn(async (url: string) => Response.json(url.endsWith('/dataset') ? { data: [{ id: '123' }] } : { id: '1' })))
   expect((await (await POST(json('POST', { action: 'check' }))).json()).whatsappLink).toBe('other_dataset_123')
 })
+
+it('also checks the WhatsApp connection token when a dedicated token is saved', async () => {
+  read.mockResolvedValue({ accountId: account, whatsappBusinessAccountId: '555', whatsappDatasetId: '999',
+    whatsappAccessToken: 'dedicated-token', liveEnabled: false })
+  waToken.mockResolvedValue('connection-token')
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) =>
+    (init?.headers as Record<string, string>).Authorization === 'Bearer connection-token' ? Response.json({ id: '999' })
+      : Response.json({ error: { code: 200 } }, { status: 403 })))
+  const body = await (await POST(json('POST', { action: 'check' }))).json()
+  expect(body).toMatchObject({ whatsappLink: 'meta_error_200', whatsappConnectionLink: 'ok' })
+  expect(JSON.stringify(body)).not.toMatch(/dedicated-token|connection-token/)
+
+  read.mockResolvedValue({ accountId: account, whatsappBusinessAccountId: '555', whatsappDatasetId: '999', liveEnabled: false })
+  expect((await (await POST(json('POST', { action: 'check' }))).json())).not.toHaveProperty('whatsappConnectionLink')
+})

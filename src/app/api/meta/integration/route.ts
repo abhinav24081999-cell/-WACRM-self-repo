@@ -290,20 +290,25 @@ export async function POST(request: Request) {
       const waba = row?.whatsappBusinessAccountId
       const whatsappToken = row?.whatsappDatasetId && waba && numericId.test(waba)
         ? row.whatsappAccessToken || await readWhatsAppToken(accountId, waba) : undefined
-      const link = async () => {
-        if (!whatsappToken) { result.whatsappLink = 'missing'; return }
+      const link = async (name: string, token?: string) => {
+        if (!token) { result[name] = 'missing'; return }
         try {
           // Read-only: unlike "Find dataset", this never creates one.
-          const linked = await graphCall(`${waba}/dataset`, whatsappToken) as { id?: unknown; data?: { id?: unknown }[] }
+          const linked = await graphCall(`${waba}/dataset`, token) as { id?: unknown; data?: { id?: unknown }[] }
           const id = typeof linked.id === 'string' ? linked.id : linked.data?.[0]?.id
-          result.whatsappLink = typeof id !== 'string' || !numericId.test(id) ? 'no_dataset'
+          result[name] = typeof id !== 'string' || !numericId.test(id) ? 'no_dataset'
             : id === row?.whatsappDatasetId ? 'ok' : `other_dataset_${id}`
-        } catch (error) { result.whatsappLink = error instanceof MetaError ? error.code : 'meta_unreachable' }
+        } catch (error) { result[name] = error instanceof MetaError ? error.code : 'meta_unreachable' }
       }
+      // With a dedicated token saved, the WhatsApp connection's own token is checked too, so the
+      // fallback can be judged before the dedicated token is removed.
+      const connectionToken = row?.whatsappAccessToken && row.whatsappDatasetId && waba && numericId.test(waba)
+        ? await readWhatsAppToken(accountId, waba) : undefined
       await Promise.all([
         probe('page', `${row?.pageId}?fields=id`, row?.pageId ? row.pageAccessToken : undefined),
         probe('whatsappAccount', `${waba}?fields=id`, whatsappToken),
-        link(),
+        link('whatsappLink', whatsappToken),
+        ...(connectionToken ? [link('whatsappConnectionLink', connectionToken)] : []),
         probe('whatsappDataset', `${row?.whatsappDatasetId}?fields=id`, whatsappToken),
         ...([['messengerDataset', 'messenger', row?.messengerDatasetId], ['instagramDataset', 'instagram', row?.instagramDatasetId]] as const)
           .flatMap(([name, channel, dataset]) => dataset

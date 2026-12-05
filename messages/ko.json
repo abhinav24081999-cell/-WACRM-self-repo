@@ -3528,6 +3528,7 @@
       "crmDataset": "CRM 데이터 세트",
       "whatsappAccount": "WhatsApp 비즈니스 계정(읽기)",
       "whatsappLink": "WhatsApp 비즈니스 계정 → 데이터 세트 연결",
+      "whatsappConnectionLink": "WhatsApp 연결 토큰 → 데이터 세트 연결",
       "whatsappDataset": "WhatsApp 데이터 세트",
       "app": "Meta 앱",
       "messengerDataset": "Messenger 데이터 세트",
