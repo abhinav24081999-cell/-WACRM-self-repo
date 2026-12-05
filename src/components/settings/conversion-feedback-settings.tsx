@@ -292,9 +292,11 @@ export function ConversionFeedbackSettings() {
                       {t(
                         datasetCheck === 'ok'
                           ? 'datasetVerified'
-                          : datasetCheck === 'missing'
-                            ? 'datasetMissing'
-                            : 'datasetCheckFailed'
+                          : datasetCheck === 'configured'
+                            ? 'crmConfigured'
+                            : datasetCheck === 'missing'
+                              ? 'datasetMissing'
+                              : 'datasetCheckFailed'
                       )}
                     </p>
                   )}
