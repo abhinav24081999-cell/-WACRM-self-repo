@@ -3560,7 +3560,23 @@
     "testHelp": "Leave these empty for normal sending. A Test Events code makes this channel's events show in Events Manager → Test Events, but Meta still counts them for ads, so use one only with a separate test dataset."
   },
   "MetaConnection": {
+    "verificationStep": {
+      "token": "Token check",
+      "page": "Page identity check",
+      "subscriptions": "Webhook subscription check"
+    },
     "recovery": {
+      "wrongPage": "This token belongs to a different Facebook Page. Use a token for the saved Page.",
+      "notPageToken": "Use a Page access token generated for this Page.",
+      "messengerNotLinked": "Meta sees the Page subscription. Use Connect Messenger to link this Page to WACRM.",
+      "providerTimeout": "Meta did not respond in time. Try the check again.",
+      "invalidProviderResponse": "Meta returned a response that WACRM could not read. Try again and quote the trace ID if shown.",
+      "tokenInspectionRejected": "Meta rejected the token inspection. Check the App ID, App Secret and Page token belong to the same Meta app.",
+      "pageAccessDenied": "Meta denied access to this Page. Check the token permissions and your Page role.",
+      "pageReadRejected": "Meta rejected the Page request. Check the saved Page ID and that the token can access it.",
+      "providerRateLimited": "Meta rate-limited the check. Wait briefly and try again.",
+      "verificationRateLimited": "Too many checks. Wait briefly and try again.",
+      "verificationAccessDenied": "Sign in to WACRM as a workspace admin to verify this connection.",
       "missingCredentials": "Save the missing Meta app or Page credentials, then verify again.",
       "invalidToken": "Replace the invalid or expired Page token, then verify again.",
       "wrongApp": "Use a Page token issued for this Meta app.",

@@ -33,6 +33,7 @@ const check = (channel: string) =>
   );
 
 beforeEach(() => {
+  graph.mockReset();
   mocks.role.mockResolvedValue({ accountId: 'workspace', userId: 'user' });
   mocks.integration.mockResolvedValue({ appId: '123' });
   mocks.form.mockResolvedValue({
@@ -48,8 +49,15 @@ beforeEach(() => {
   mocks.inspect.mockResolvedValue({
     appId: '123',
     valid: true,
+    type: 'page',
+    pageId: '42',
     expiresAt: null,
-    scopes: ['pages_manage_metadata', 'leads_retrieval', 'pages_messaging'],
+    scopes: [
+      'pages_show_list',
+      'pages_manage_metadata',
+      'leads_retrieval',
+      'pages_messaging',
+    ],
   });
   vi.stubGlobal('fetch', graph);
 });
@@ -105,6 +113,7 @@ it('reports invalid credentials and allows a subsequent check', async () => {
   expect(await (await check('leads')).json()).toEqual({
     status: 'verificationFailed',
     reason: 'providerError',
+    diagnostic: { step: 'token' },
   });
   expect(graph).not.toHaveBeenCalled();
   graph.mockResolvedValueOnce(
@@ -143,4 +152,146 @@ it('distinguishes missing permissions from expired credentials', async () => {
     reason: 'invalidToken',
   });
   expect(graph).not.toHaveBeenCalled();
+});
+
+it('identifies the missing scope Meta requires to read Page subscriptions', async () => {
+  mocks.inspect.mockResolvedValueOnce({
+    appId: '123',
+    pageId: '42',
+    type: 'page',
+    valid: true,
+    scopes: ['pages_manage_metadata', 'leads_retrieval'],
+  });
+  expect(await (await check('leads')).json()).toMatchObject({
+    reason: 'missingPermissions',
+    diagnostic: { step: 'token', permissions: ['pages_show_list'] },
+  });
+  expect(graph).not.toHaveBeenCalled();
+});
+
+it('rejects a token issued for another Page', async () => {
+  mocks.inspect.mockResolvedValueOnce({
+    appId: '123',
+    pageId: '43',
+    type: 'page',
+    valid: true,
+    scopes: ['pages_show_list', 'pages_manage_metadata', 'leads_retrieval'],
+  });
+  expect(await (await check('leads')).json()).toMatchObject({
+    reason: 'wrongPage',
+  });
+  expect(graph).not.toHaveBeenCalled();
+});
+
+it('reports a safe Meta permissions diagnostic without the provider message', async () => {
+  graph.mockResolvedValueOnce(
+    Response.json(
+      {
+        error: {
+          code: 200,
+          error_subcode: 12,
+          message: 'token=do-not-print',
+          fbtrace_id: 'test-trace',
+        },
+      },
+      { status: 403 }
+    )
+  );
+  const body = await (await check('leads')).json();
+  expect(body).toMatchObject({
+    reason: 'pageAccessDenied',
+    diagnostic: {
+      step: 'subscriptions',
+      code: 200,
+      subcode: 12,
+      traceId: 'test-trace',
+      httpStatus: 403,
+    },
+  });
+  expect(JSON.stringify(body)).not.toContain('do-not-print');
+});
+
+it('does not interpret an unreadable subscriptions payload as a missing subscription', async () => {
+  graph.mockResolvedValueOnce(Response.json({ data: { id: '123' } }));
+  expect(await (await check('leads')).json()).toMatchObject({
+    reason: 'invalidProviderResponse',
+    diagnostic: { step: 'subscriptions' },
+  });
+});
+
+it('uses a fresh subscription timeout after token validation', async () => {
+  const timeout = vi.spyOn(AbortSignal, 'timeout');
+  mocks.inspect.mockImplementationOnce(async () => {
+    expect(timeout).not.toHaveBeenCalled();
+    return {
+      appId: '123',
+      pageId: '42',
+      type: 'page',
+      valid: true,
+      scopes: ['pages_show_list', 'pages_manage_metadata', 'leads_retrieval'],
+    };
+  });
+  graph.mockRejectedValueOnce(new DOMException('Timed out', 'TimeoutError'));
+  try {
+    expect(await (await check('leads')).json()).toMatchObject({
+      reason: 'providerTimeout',
+      diagnostic: { step: 'subscriptions' },
+    });
+  } finally {
+    timeout.mockRestore();
+  }
+});
+
+it('proves Page identity through the Page token when token metadata omits it', async () => {
+  mocks.inspect.mockResolvedValueOnce({
+    appId: '123',
+    type: 'page',
+    valid: true,
+    scopes: ['pages_show_list', 'pages_manage_metadata', 'leads_retrieval'],
+  });
+  graph.mockResolvedValueOnce(Response.json({ id: '42' }));
+  graph.mockResolvedValueOnce(
+    Response.json({ data: [{ id: '123', subscribed_fields: ['leadgen'] }] })
+  );
+  expect(await (await check('leads')).json()).toEqual({ status: 'connected' });
+  expect(String(graph.mock.calls[0][0])).toContain('/me?fields=id');
+});
+
+it('keeps the Graph host fixed while following Page subscription pagination', async () => {
+  graph.mockResolvedValueOnce(
+    Response.json({
+      data: [{ id: '456', subscribed_fields: ['leadgen'] }],
+      paging: {
+        next: 'https://example.test/?token=ignore',
+        cursors: { after: 'later' },
+      },
+    })
+  );
+  graph.mockResolvedValueOnce(
+    Response.json({ data: [{ id: '123', subscribed_fields: ['leadgen'] }] })
+  );
+  expect(await (await check('leads')).json()).toEqual({ status: 'connected' });
+  expect(graph).toHaveBeenCalledTimes(2);
+  expect(new URL(String(graph.mock.calls[1][0])).hostname).toBe(
+    'graph.facebook.com'
+  );
+  expect(
+    new URL(String(graph.mock.calls[1][0])).searchParams.get('after')
+  ).toBe('later');
+});
+
+it('distinguishes the Page subscription from the saved WACRM Messenger connection', async () => {
+  mocks.messenger.mockResolvedValueOnce(null);
+  mocks.integration.mockResolvedValueOnce({
+    appId: '123',
+    pageId: '42',
+    pageAccessToken: 'page-token',
+    appSecret: 'secret',
+  });
+  graph.mockResolvedValueOnce(
+    Response.json({ data: [{ id: '123', subscribed_fields: ['messages'] }] })
+  );
+  expect(await (await check('messenger')).json()).toMatchObject({
+    reason: 'messengerNotLinked',
+  });
 });

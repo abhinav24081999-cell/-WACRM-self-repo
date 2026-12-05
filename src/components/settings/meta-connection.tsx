@@ -54,6 +54,15 @@ const overviewHref = '/settings?tab=meta';
 const conversionsHref = `${overviewHref}&setup=conversions`;
 const sharedHref = `${overviewHref}&setup=app`;
 
+type PageDiagnostic = {
+  step: 'token' | 'page' | 'subscriptions';
+  code?: number;
+  subcode?: number;
+  traceId?: string;
+  httpStatus?: number;
+  permissions?: string[];
+};
+
 function ServiceVerification({
   channel,
   revision = 0,
@@ -68,6 +77,7 @@ function ServiceVerification({
     attempt: number;
     status: Verification;
     reason?: string;
+    diagnostic?: PageDiagnostic;
   }>();
   const status =
     result?.revision === revision && result.attempt === attempt
@@ -79,6 +89,7 @@ function ServiceVerification({
     async function verify() {
       let status: Verification = 'verificationFailed';
       let reason: string | undefined;
+      let diagnostic: PageDiagnostic | undefined;
       try {
         const endpoint =
           channel === 'whatsapp'
@@ -92,17 +103,27 @@ function ServiceVerification({
           const payload = await response.json();
           if (typeof payload.reason === 'string') reason = payload.reason;
           if (channel === 'whatsapp') status = whatsappVerification(payload);
-          else if (
-            payload.status === 'connected' ||
-            payload.status === 'notConfigured'
-          )
-            status = payload.status;
+          else {
+            diagnostic = payload.diagnostic;
+            if (
+              payload.status === 'connected' ||
+              payload.status === 'notConfigured'
+            )
+              status = payload.status;
+          }
+        } else if (channel !== 'whatsapp') {
+          reason =
+            response.status === 429
+              ? 'verificationRateLimited'
+              : response.status === 401 || response.status === 403
+                ? 'verificationAccessDenied'
+                : 'providerError';
         }
       } catch {
         // The retry control handles transport failures as well as failed Meta checks.
       }
       if (!controller.signal.aborted)
-        setResult({ revision, attempt, status, reason });
+        setResult({ revision, attempt, status, reason, diagnostic });
     }
     void verify();
     return () => controller.abort();
@@ -118,6 +139,20 @@ function ServiceVerification({
             {t(`recovery.${result.reason}`)}
           </p>
         )}
+      {status === 'verificationFailed' && result?.diagnostic && (
+        <p className="text-muted-foreground basis-full text-xs break-words">
+          {t(`verificationStep.${result.diagnostic.step}`)}
+          {result.diagnostic.permissions?.length
+            ? ` · ${result.diagnostic.permissions.join(', ')}`
+            : null}
+          {result.diagnostic.code !== undefined
+            ? ` · Meta ${result.diagnostic.code}${result.diagnostic.subcode === undefined ? '' : `/${result.diagnostic.subcode}`}`
+            : result.diagnostic.httpStatus !== undefined
+              ? ` · HTTP ${result.diagnostic.httpStatus}`
+              : null}
+          {result.diagnostic.traceId && ` · ${result.diagnostic.traceId}`}
+        </p>
+      )}
       {status === 'verificationFailed' && (
         <Button
           type="button"

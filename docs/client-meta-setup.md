@@ -16,6 +16,13 @@ WhatsApp, it checks the phone, saved registration and app subscription.
 Checks run when opening or revisiting a setup and after connection changes.
 Use **Try again** if verification fails.
 
+Page verification checks the saved token's validity, issuing app, Page identity
+and permissions before reading the Page's webhook subscriptions. Meta requires
+`pages_show_list` and `pages_manage_metadata` for the subscription read, plus
+`leads_retrieval` for Lead Forms or `pages_messaging` for Messenger. If Meta
+rejects a check, WACRM shows the failed step and any safe Meta error code or trace
+ID. Subscription verification is read-only.
+
 ## 1. Create the app
 
 1. Go to [developers.facebook.com](https://developers.facebook.com), choose

@@ -3560,7 +3560,23 @@
     "testHelp": "Déjalos vacíos para el envío normal. Un código de Test Events hace que los eventos de este canal aparezcan en Administrador de eventos → Test Events, pero Meta los sigue contando para los anuncios, así que úsalo solo con un conjunto de datos de prueba aparte."
   },
   "MetaConnection": {
+    "verificationStep": {
+      "token": "Verificación del token",
+      "page": "Verificación de la página",
+      "subscriptions": "Verificación de la suscripción"
+    },
     "recovery": {
+      "wrongPage": "Este token pertenece a otra página de Facebook. Usa un token de la página guardada.",
+      "notPageToken": "Usa un token de acceso emitido para esta página.",
+      "messengerNotLinked": "Meta ve la suscripción. Usa Conectar Messenger para vincular esta página a WACRM.",
+      "providerTimeout": "Meta no respondió a tiempo. Vuelve a verificar.",
+      "invalidProviderResponse": "WACRM no pudo leer la respuesta de Meta. Inténtalo de nuevo y cita el ID de seguimiento si aparece.",
+      "tokenInspectionRejected": "Meta rechazó la inspección del token. Revisa que el ID, la clave secreta y el token pertenezcan a la misma app.",
+      "pageAccessDenied": "Meta denegó el acceso a esta página. Revisa los permisos del token y tu rol en la página.",
+      "pageReadRejected": "Meta rechazó la solicitud. Revisa el identificador y el acceso del token a la página.",
+      "providerRateLimited": "Meta limitó las consultas. Espera un momento y vuelve a intentar.",
+      "verificationRateLimited": "Demasiadas verificaciones. Espera un momento y vuelve a intentar.",
+      "verificationAccessDenied": "Inicia sesión como administrador del espacio para verificar esta conexión.",
       "missingCredentials": "Guarda las credenciales faltantes de la app o página de Meta y vuelve a verificar.",
       "invalidToken": "Reemplaza el token de página inválido o vencido y vuelve a verificar.",
       "wrongApp": "Usa un token de página emitido para esta app de Meta.",

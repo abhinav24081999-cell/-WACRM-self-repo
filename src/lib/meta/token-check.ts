@@ -1,3 +1,4 @@
+import { isGraphObject, MetaGraphResponseError, readMetaGraphObject } from './graph-response'
 import { META_GRAPH_VERSION } from '../../../supabase/functions/_shared/meta-ad-attribution'
 
 // Reads what Meta knows about a client's token (type, expiry, permissions) with the client's own app,
@@ -7,6 +8,8 @@ export type TokenInspection = {
   valid: boolean
   type?: string
   appId?: string
+  pageId?: string
+  dataAccessExpiresAt?: string
   /** null when the token never expires. */
   expiresAt: string | null
   scopes: string[]
@@ -29,25 +32,26 @@ export async function inspectToken(appId: string, appSecret: string, token: stri
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${appId}|${appSecret}` },
     cache: 'no-store',
+    redirect: 'error',
     signal: AbortSignal.timeout(10_000),
   })
-  const body = await response.json().catch(() => ({})) as {
-    data?: { is_valid?: unknown; type?: unknown; app_id?: unknown; expires_at?: unknown; data_access_expires_at?: unknown;
-      scopes?: unknown; error?: { message?: unknown } }
-    error?: { code?: unknown }
-  }
-  if (!response.ok || body.error || !body.data) {
-    throw new Error(typeof body.error?.code === 'number' ? `meta_error_${body.error.code}` : `meta_http_${response.status}`)
-  }
+  const body = await readMetaGraphObject(response)
   const data = body.data
-  const expires = typeof data.expires_at === 'number' && data.expires_at > 0 ? new Date(data.expires_at * 1000).toISOString() : null
+  if (!isGraphObject(data) || typeof data.is_valid !== 'boolean') {
+    throw new MetaGraphResponseError({ httpStatus: response.status }, true)
+  }
+  const timestamp = (value: unknown) => typeof value === 'number' && value > 0 &&
+    value < 8_640_000_000_000 ? new Date(value * 1000).toISOString() : null
+  const dataAccessExpiresAt = timestamp(data.data_access_expires_at)
   return {
     valid: data.is_valid === true,
     type: typeof data.type === 'string' ? data.type.toLowerCase() : undefined,
     appId: typeof data.app_id === 'string' ? data.app_id : undefined,
-    expiresAt: expires,
+    ...(typeof data.profile_id === 'string' && { pageId: data.profile_id }),
+    ...(dataAccessExpiresAt && { dataAccessExpiresAt }),
+    expiresAt: timestamp(data.expires_at),
     scopes: Array.isArray(data.scopes) ? data.scopes.filter((scope): scope is string => typeof scope === 'string') : [],
-    error: typeof data.error?.message === 'string' ? data.error.message.slice(0, 300) : undefined,
+    error: isGraphObject(data.error) && typeof data.error.message === 'string' ? data.error.message.slice(0, 300) : undefined,
   }
 }
 

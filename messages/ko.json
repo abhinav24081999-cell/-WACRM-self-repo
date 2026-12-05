@@ -3560,7 +3560,23 @@
     "testHelp": "일반 전송에서는 비워 두세요. Test Events 코드가 있으면 이 채널의 이벤트가 이벤트 관리자 → Test Events에 표시되지만, Meta는 여전히 광고에 반영하므로 별도의 테스트 데이터 세트에서만 사용하세요."
   },
   "MetaConnection": {
+    "verificationStep": {
+      "token": "토큰 확인",
+      "page": "페이지 확인",
+      "subscriptions": "웹훅 구독 확인"
+    },
     "recovery": {
+      "wrongPage": "다른 Facebook 페이지의 토큰입니다. 저장된 페이지의 토큰을 사용하세요.",
+      "notPageToken": "이 페이지에서 발급한 페이지 액세스 토큰을 사용하세요.",
+      "messengerNotLinked": "Meta에서 구독을 확인했습니다. Messenger 연결을 사용하여 페이지를 WACRM에 연결하세요.",
+      "providerTimeout": "Meta 응답 시간이 초과되었습니다. 다시 확인하세요.",
+      "invalidProviderResponse": "WACRM에서 Meta 응답을 읽을 수 없습니다. 다시 시도하고 표시된 추적 ID를 알려 주세요.",
+      "tokenInspectionRejected": "Meta가 토큰 확인을 거부했습니다. 앱 ID, 앱 시크릿, 토큰이 같은 앱에 속하는지 확인하세요.",
+      "pageAccessDenied": "Meta가 페이지 액세스를 거부했습니다. 토큰 권한과 페이지 역할을 확인하세요.",
+      "pageReadRejected": "Meta가 페이지 요청을 거부했습니다. 페이지 ID와 토큰 액세스를 확인하세요.",
+      "providerRateLimited": "Meta에서 요청이 제한되었습니다. 잠시 후 다시 시도하세요.",
+      "verificationRateLimited": "확인 요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
+      "verificationAccessDenied": "워크스페이스 관리자로 로그인하여 연결을 확인하세요.",
       "missingCredentials": "누락된 Meta 앱 또는 페이지 자격 증명을 저장한 후 다시 확인하세요.",
       "invalidToken": "유효하지 않거나 만료된 페이지 토큰을 교체한 후 다시 확인하세요.",
       "wrongApp": "이 Meta 앱에서 발급한 페이지 토큰을 사용하세요.",
