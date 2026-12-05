@@ -47,3 +47,11 @@ Admins configure inbox labels, reply behavior and saved **Quick replies** from S
 - **Conversion feedback** sends configured qualifying milestones to Meta or Google. Go to **Settings → Conversion feedback** to manage rules and review delivery history. Negative outcomes remain in the CRM. A successful API response confirms receipt by the provider. Check provider diagnostics for matching and attribution.
 - **API keys and Webhooks** under Settings allow API access and signed outbound events. Scope keys to the intended operations, use **Send test** and review delivery history before enabling an endpoint. See the [API reference](public-api.md). [MCP](mcp.md) wraps that API for compatible assistants and defaults to read-only tools.
 - **Profile**, **Login & security** and **Appearance** manage personal settings such as avatar, password, sessions and theme. Workspace settings apply separately.
+
+## Get help inside WACRM
+
+Owners and admins see a **Help** button at the bottom right of every page. It opens a chat that explains any WACRM feature, walks through setup step by step, and helps find out why something is not working.
+
+- It answers from these guides (`docs/*.md`) and a short summary of the workspace: connected numbers, which Meta IDs are set, whether each credential is saved (never its value), last webhook deliveries and the last Meta health check.
+- It uses the workspace's own AI agent key from Settings → AI Assistant (n8n agents are not supported). Agents and viewers do not see it.
+- It is read-only: it never changes settings or sends messages. For Meta problems it points to **Check connection** and **Fix problems**.

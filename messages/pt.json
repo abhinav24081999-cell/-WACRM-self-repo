@@ -3529,6 +3529,7 @@
     "fixAllGood": "Tudo o que a Meta respondeu está funcionando. Verificar tokens mostra a saúde dos tokens.",
     "fixSteps": {
       "app": "App da Meta",
+      "callback": "A URL de callback chega ao WACRM",
       "whatsappToken": "Token de eventos do WhatsApp",
       "whatsappWebhook": "Webhook do app para WhatsApp",
       "wabaSubscription": "Webhook da conta do WhatsApp Business",
@@ -3846,5 +3847,19 @@
       "not_required": "Sua senha já está definida. Peça ao seu administrador para redefini-la se precisar.",
       "unauthorized": "Sua sessão terminou. Entre novamente com a senha temporária."
     }
+  },
+  "HelpAssistant": {
+    "open": "Ajuda",
+    "title": "Ajuda do WACRM",
+    "description": "Pergunte qualquer coisa sobre o WACRM: o que um recurso faz, como configurá-lo ou por que algo não funciona.",
+    "empty": "Experimente uma pergunta como:",
+    "example1": "Como conecto meu número do WhatsApp?",
+    "example2": "Por que meus leads de formulários do Facebook não estão chegando?",
+    "example3": "Como funciona o envio de conversões para a Meta?",
+    "placeholder": "Pergunte sobre qualquer recurso do WACRM…",
+    "send": "Enviar",
+    "thinking": "Pensando…",
+    "failed": "Não foi possível obter uma resposta. Tente novamente.",
+    "noAi": "Configure um agente de IA com sua própria chave de API em Configurações → IA para usar o chat de ajuda."
   }
 }

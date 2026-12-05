@@ -3529,6 +3529,7 @@
     "fixAllGood": "Everything Meta answered is working. Check tokens shows token health.",
     "fixSteps": {
       "app": "Meta app",
+      "callback": "Callback URL reaches WACRM",
       "whatsappToken": "WhatsApp events token",
       "whatsappWebhook": "App webhook for WhatsApp",
       "wabaSubscription": "WhatsApp Business Account webhook",
@@ -3846,5 +3847,19 @@
       "not_required": "Your password is already set. Ask your admin if you need it reset.",
       "unauthorized": "Your session ended. Sign in again with the temporary password."
     }
+  },
+  "HelpAssistant": {
+    "open": "Help",
+    "title": "WACRM help",
+    "description": "Ask anything about WACRM: what a feature does, how to set it up, or why something isn't working.",
+    "empty": "Try a question like:",
+    "example1": "How do I connect my WhatsApp number?",
+    "example2": "Why are my Facebook form leads not arriving?",
+    "example3": "How does conversion feedback to Meta work?",
+    "placeholder": "Ask about any WACRM feature…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "failed": "Could not get an answer. Try again.",
+    "noAi": "Set up an AI agent with your own API key in Settings → AI Assistant to use the help chat."
   }
 }

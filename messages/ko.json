@@ -3529,6 +3529,7 @@
     "fixAllGood": "Meta가 응답한 항목은 모두 정상입니다. 토큰 확인에서 토큰 상태를 볼 수 있습니다.",
     "fixSteps": {
       "app": "Meta 앱",
+      "callback": "콜백 URL이 WACRM에 연결됨",
       "whatsappToken": "WhatsApp 이벤트 토큰",
       "whatsappWebhook": "WhatsApp용 앱 웹훅",
       "wabaSubscription": "WhatsApp 비즈니스 계정 웹훅",
@@ -3846,5 +3847,19 @@
       "not_required": "비밀번호가 이미 설정되어 있습니다. 재설정이 필요하면 관리자에게 요청하세요.",
       "unauthorized": "세션이 종료되었습니다. 임시 비밀번호로 다시 로그인하세요."
     }
+  },
+  "HelpAssistant": {
+    "open": "도움말",
+    "title": "WACRM 도움말",
+    "description": "WACRM에 대해 무엇이든 물어보세요: 기능 설명, 설정 방법, 문제 원인.",
+    "empty": "이런 질문을 해 보세요:",
+    "example1": "WhatsApp 번호는 어떻게 연결하나요?",
+    "example2": "Facebook 양식 리드가 왜 들어오지 않나요?",
+    "example3": "Meta로 전환 피드백은 어떻게 보내지나요?",
+    "placeholder": "WACRM 기능에 대해 물어보세요…",
+    "send": "보내기",
+    "thinking": "생각 중…",
+    "failed": "답변을 받지 못했습니다. 다시 시도하세요.",
+    "noAi": "도움말 채팅을 사용하려면 설정 → AI에서 자체 API 키로 AI 에이전트를 설정하세요."
   }
 }

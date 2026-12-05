@@ -55,6 +55,8 @@ export function MetaConnectionDiagnostics({
     };
   }, [revision]);
 
+  const problem = useMetaProblemText();
+
   async function checkTokens() {
     setBusy(true);
     try {
@@ -72,7 +74,11 @@ export function MetaConnectionDiagnostics({
         );
         return;
       }
-      toast.success(t(`tokenResult.${result.status}`));
+      // "Need attention" alone says nothing: name each problem the check found.
+      const found: string[] = Array.isArray(result.problems) ? result.problems : [];
+      const description = found.length ? found.map(problem).join(' ') : undefined;
+      if (result.status === 'ok') toast.success(t(`tokenResult.${result.status}`));
+      else toast.warning(t(`tokenResult.${result.status}`), { description, duration: 15000 });
       setRevision((value) => value + 1);
     } catch {
       toast.error(t('errors.generic'));
@@ -85,8 +91,6 @@ export function MetaConnectionDiagnostics({
     typeof value === 'string'
       ? format.dateTime(new Date(value), { dateStyle: 'medium' })
       : '';
-
-  const problem = useMetaProblemText();
 
   if (!steps) {
     if (loadError === 'denied')

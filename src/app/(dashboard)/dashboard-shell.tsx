@@ -9,6 +9,7 @@ import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { MetaHealthAlert } from "@/components/layout/meta-health-alert";
 import { PlanExpiryAlert } from "@/components/layout/plan-expiry-alert";
+import { HelpAssistant } from "@/components/layout/help-assistant";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 
@@ -58,6 +59,8 @@ function DashboardShellInner({ children, showPlatformAdmin }: DashboardShellProp
       {/* Desktop alerts for new customer messages (opt-in via Settings →
           Your profile). Headless — renders nothing. */}
       <BrowserNotificationsListener />
+      {/* Workspace admins only: the CRM help chat, on every page. */}
+      <HelpAssistant />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header onOpenSidebar={() => setSidebarOpen(true)} showPlatformAdmin={showPlatformAdmin} />

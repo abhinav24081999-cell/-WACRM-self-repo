@@ -105,7 +105,7 @@ export async function POST(request: Request) {
       const status = result.error === 'app_not_configured' || result.error === 'no_tokens' ? 409 : 502
       return Response.json({ error: result.error }, { status })
     }
-    return Response.json({ status: result.status, tokens: result.tokens })
+    return Response.json({ status: result.status, problems: result.problems, tokens: result.tokens })
   } catch (error) {
     return toErrorResponse(error)
   }
