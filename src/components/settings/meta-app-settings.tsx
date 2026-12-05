@@ -447,7 +447,7 @@ export function MetaAppSettings({
               className={
                 result === 'ok'
                   ? ''
-                  : result === 'missing'
+                  : result === 'missing' || result === 'configured'
                     ? 'text-muted-foreground'
                     : 'text-destructive'
               }
@@ -455,9 +455,11 @@ export function MetaAppSettings({
               {t(`checks.${name}`)}:{' '}
               {result === 'ok'
                 ? t('checkOk')
-                : result === 'missing'
-                  ? t('checkMissing')
-                  : result}
+                : result === 'configured'
+                  ? t('crmConfigured')
+                  : result === 'missing'
+                    ? t('checkMissing')
+                    : result}
             </li>
           ))}
         </ul>

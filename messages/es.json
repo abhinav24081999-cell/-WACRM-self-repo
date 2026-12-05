@@ -1774,6 +1774,7 @@
     "checkingDatasets": "Verificando conjuntos de datos…",
     "datasetVerified": "Meta confirmó el acceso al conjunto.",
     "datasetMissing": "Este canal no tiene credenciales del conjunto guardadas.",
+    "crmConfigured": "Credenciales del CRM guardadas. Consulta la aceptación de eventos en el historial de conversiones.",
     "datasetCheckFailed": "No se pudo verificar el acceso. Revisa el conjunto y el token en la configuración de Meta.",
     "restoreMetaDefaults": "Restaurar reglas recomendadas de Meta",
     "restoreMetaDefaultsConfirm": "¿Reemplazar los nombres de eventos y las opciones de envío de Meta por los valores predeterminados?",
@@ -3519,6 +3520,7 @@
     "findDataset": "Buscar o crear el conjunto de datos de WhatsApp",
     "datasetReady": "El conjunto de datos de WhatsApp {dataset} está listo.",
     "check": "Comprobar conexión",
+    "crmConfigured": "Credenciales del CRM guardadas. Consulta la aceptación de eventos en el historial de conversiones.",
     "checkOk": "Conectado",
     "checkMissing": "Sin configurar",
     "checks": {

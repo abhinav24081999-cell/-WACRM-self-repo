@@ -279,9 +279,10 @@ export async function POST(request: Request) {
         try { await graphCall(path, token); result[name] = 'ok' }
         catch (error) { result[name] = error instanceof MetaError ? error.code : 'meta_unreachable' }
       }
+      // Events Manager tokens authorize event submission independently of dataset metadata reads.
+      result.crmDataset = row?.crmDatasetId && row.crmAccessToken ? 'configured' : 'missing'
       await Promise.all([
         probe('page', `${row?.pageId}?fields=id`, row?.pageId ? row.pageAccessToken : undefined),
-        probe('crmDataset', `${row?.crmDatasetId}?fields=id`, row?.crmDatasetId ? row.crmAccessToken : undefined),
         probe('whatsappDataset', `${row?.whatsappDatasetId}?fields=id`, row?.whatsappDatasetId
           ? row.whatsappAccessToken || await readWhatsAppToken(accountId, row.whatsappBusinessAccountId ?? '') : undefined),
         ...([['messengerDataset', 'messenger', row?.messengerDatasetId], ['instagramDataset', 'instagram', row?.instagramDatasetId]] as const)

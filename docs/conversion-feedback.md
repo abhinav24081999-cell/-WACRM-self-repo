@@ -28,6 +28,8 @@ live event within seconds.
 Keys, tokens, datasets and Test Events codes are entered only on
 **Settings → Meta connection**.
 
+CRM diagnostics show whether the dataset ID and Events Manager token are saved. Dataset metadata reads require different access from event submission. Check the latest test or live acceptance in Conversion Feedback to see when Meta last received an event.
+
 ### Test Events codes are optional
 
 Events are live by default. A Test Events code saved for a channel (under

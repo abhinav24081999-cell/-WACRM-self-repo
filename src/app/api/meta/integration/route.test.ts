@@ -234,3 +234,12 @@ it('clears the dataset of an Instagram account that is replaced by another', asy
   expect(upsert.mock.calls[1][0]).toMatchObject({ account_id: account, instagram_dataset_id: null })
   expect(upsert.mock.calls[1][0]).not.toHaveProperty('messenger_dataset_id')
 })
+
+it('keeps CRM delivery verification separate from app and dataset metadata checks', async () => {
+  read.mockResolvedValue({ accountId: account, crmDatasetId: '7', crmAccessToken: 'events-manager-token' })
+  const fetch = vi.fn(async () => Response.json({ error: { code: 100 } }, { status: 400 }))
+  vi.stubGlobal('fetch', fetch)
+  const body = await (await POST(json('POST', { action: 'check' }))).json()
+  expect(body.crmDataset).toBe('configured')
+  expect(fetch).not.toHaveBeenCalled()
+})
