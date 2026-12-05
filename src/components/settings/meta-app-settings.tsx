@@ -99,6 +99,10 @@ export function MetaAppSettings({
   const [loadFailed, setLoadFailed] = useState(false);
   const connection = useTranslations('MetaConnection');
   const [checks, setChecks] = useState<Record<string, string> | null>(null);
+  const [fixResult, setFixResult] = useState<{
+    steps: { id: string; status: 'ok' | 'fixed' | 'failed'; code?: string }[];
+    prompt: string | null;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -218,6 +222,24 @@ export function MetaAppSettings({
   async function check() {
     const result = await call('POST', { action: 'check' });
     if (result) setChecks(result);
+  }
+
+  async function fix() {
+    const result = await call('POST', { action: 'fix' });
+    if (!result) return;
+    setFixResult({ steps: result.steps ?? [], prompt: result.prompt ?? null });
+    setChecks(result.checks ?? null);
+    setRevision((value) => value + 1);
+    onChanged();
+  }
+
+  async function copyPrompt(prompt: string) {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      toast.success(t('fixPromptCopied'));
+    } catch {
+      toast.error(t('errors.generic'));
+    }
   }
 
   if (!integration) {
@@ -436,8 +458,51 @@ export function MetaAppSettings({
           >
             {t('check')}
           </Button>
+          <Button type="button" disabled={busy} onClick={() => void fix()}>
+            {t('fix')}
+          </Button>
         </div>
       </form>
+
+      {fixResult && (
+        <div className="space-y-2 rounded-lg border p-4" role="status">
+          <p className="text-sm font-medium">{t('fixTitle')}</p>
+          <ul className="space-y-1 text-sm">
+            {fixResult.steps.map((item) => (
+              <li
+                key={item.id}
+                className={item.status === 'failed' ? 'text-destructive' : ''}
+              >
+                {t(`fixSteps.${item.id}`)}: {t(`fixStatus.${item.status}`)}
+                {item.code ? ` (${item.code})` : ''}
+              </li>
+            ))}
+          </ul>
+          {fixResult.prompt ? (
+            <div className="space-y-2">
+              <p className="text-muted-foreground text-sm">
+                {t('fixPromptHelp')}
+              </p>
+              <textarea
+                readOnly
+                aria-label={t('fixPromptLabel')}
+                value={fixResult.prompt}
+                className="bg-muted h-48 w-full rounded-md p-3 font-mono text-xs"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void copyPrompt(fixResult.prompt!)}
+              >
+                {t('fixPromptCopy')}
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm">{t('fixAllGood')}</p>
+          )}
+        </div>
+      )}
 
       {checks && (
         <ul className="space-y-1 text-sm" role="status">

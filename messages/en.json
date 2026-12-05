@@ -3520,6 +3520,26 @@
     "findDataset": "Find or create WhatsApp dataset",
     "datasetReady": "WhatsApp dataset {dataset} is ready.",
     "check": "Check connection",
+    "fix": "Fix problems",
+    "fixTitle": "Fix results",
+    "fixPromptHelp": "Some problems need a change in Meta. Copy this prompt and give it to your assistant. It has IDs and error codes only, no secrets.",
+    "fixPromptLabel": "Fix prompt",
+    "fixPromptCopy": "Copy prompt",
+    "fixPromptCopied": "Prompt copied.",
+    "fixAllGood": "Everything Meta answered is working. Check tokens shows token health.",
+    "fixSteps": {
+      "app": "Meta app",
+      "whatsappToken": "WhatsApp events token",
+      "whatsappWebhook": "App webhook for WhatsApp",
+      "wabaSubscription": "WhatsApp Business Account webhook",
+      "pageWebhook": "App webhook for Page leads",
+      "pageSubscription": "Page subscription to the app"
+    },
+    "fixStatus": {
+      "ok": "Already working",
+      "fixed": "Fixed",
+      "failed": "Could not fix"
+    },
     "crmConfigured": "CRM credentials saved. See Conversion Feedback for event acceptance.",
     "checkOk": "Connected",
     "checkMissing": "Not set up",

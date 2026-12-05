@@ -3520,6 +3520,26 @@
     "findDataset": "Buscar o crear el conjunto de datos de WhatsApp",
     "datasetReady": "El conjunto de datos de WhatsApp {dataset} está listo.",
     "check": "Comprobar conexión",
+    "fix": "Corregir problemas",
+    "fixTitle": "Resultado de la corrección",
+    "fixPromptHelp": "Algunos problemas requieren un cambio en Meta. Copia este prompt y dáselo a tu asistente. Solo contiene ID y códigos de error, sin secretos.",
+    "fixPromptLabel": "Prompt de corrección",
+    "fixPromptCopy": "Copiar prompt",
+    "fixPromptCopied": "Prompt copiado.",
+    "fixAllGood": "Todo lo que Meta respondió funciona. Comprobar tokens muestra el estado de los tokens.",
+    "fixSteps": {
+      "app": "App de Meta",
+      "whatsappToken": "Token de eventos de WhatsApp",
+      "whatsappWebhook": "Webhook de la app para WhatsApp",
+      "wabaSubscription": "Webhook de la cuenta de WhatsApp Business",
+      "pageWebhook": "Webhook de la app para leads de la página",
+      "pageSubscription": "Suscripción de la página a la app"
+    },
+    "fixStatus": {
+      "ok": "Ya funciona",
+      "fixed": "Corregido",
+      "failed": "No se pudo corregir"
+    },
     "crmConfigured": "Credenciales del CRM guardadas. Consulta la aceptación de eventos en el historial de conversiones.",
     "checkOk": "Conectado",
     "checkMissing": "Sin configurar",

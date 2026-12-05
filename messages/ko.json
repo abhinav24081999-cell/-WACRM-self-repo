@@ -3520,6 +3520,26 @@
     "findDataset": "WhatsApp 데이터 세트 찾기 또는 만들기",
     "datasetReady": "WhatsApp 데이터 세트 {dataset}이(가) 준비되었습니다.",
     "check": "연결 확인",
+    "fix": "문제 해결",
+    "fixTitle": "해결 결과",
+    "fixPromptHelp": "일부 문제는 Meta에서 변경해야 합니다. 이 프롬프트를 복사해 어시스턴트에게 전달하세요. ID와 오류 코드만 포함되며 비밀 정보는 없습니다.",
+    "fixPromptLabel": "해결 프롬프트",
+    "fixPromptCopy": "프롬프트 복사",
+    "fixPromptCopied": "프롬프트를 복사했습니다.",
+    "fixAllGood": "Meta가 응답한 항목은 모두 정상입니다. 토큰 확인에서 토큰 상태를 볼 수 있습니다.",
+    "fixSteps": {
+      "app": "Meta 앱",
+      "whatsappToken": "WhatsApp 이벤트 토큰",
+      "whatsappWebhook": "WhatsApp용 앱 웹훅",
+      "wabaSubscription": "WhatsApp 비즈니스 계정 웹훅",
+      "pageWebhook": "페이지 리드용 앱 웹훅",
+      "pageSubscription": "앱에 대한 페이지 구독"
+    },
+    "fixStatus": {
+      "ok": "이미 정상",
+      "fixed": "해결됨",
+      "failed": "해결하지 못함"
+    },
     "crmConfigured": "CRM 인증 정보가 저장되었습니다. 전환 피드백에서 이벤트 수신 결과를 확인하세요.",
     "checkOk": "연결됨",
     "checkMissing": "설정 안 됨",

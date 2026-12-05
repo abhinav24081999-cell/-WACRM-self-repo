@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-const { role, from, upsert, read, waToken, social } = vi.hoisted(() => ({
-  role: vi.fn(), from: vi.fn(), upsert: vi.fn(), read: vi.fn(), waToken: vi.fn(), social: vi.fn(),
+const { role, from, upsert, read, waToken, social, autoFix, health } = vi.hoisted(() => ({
+  role: vi.fn(), from: vi.fn(), upsert: vi.fn(), read: vi.fn(), waToken: vi.fn(), social: vi.fn(), autoFix: vi.fn(), health: vi.fn(),
 }))
 vi.mock('@/lib/auth/account', () => ({
   requireRole: role,
@@ -9,6 +9,10 @@ vi.mock('@/lib/auth/account', () => ({
 }))
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({ from }) }))
 vi.mock('@/lib/meta/integration-store', () => ({ readMetaIntegration: read, readWhatsAppToken: waToken, readSocialConnection: social }))
+vi.mock('@/lib/meta/auto-fix', async () => ({
+  ...await vi.importActual<typeof import('@/lib/meta/auto-fix')>('@/lib/meta/auto-fix'), autoFixMeta: autoFix,
+}))
+vi.mock('@/lib/meta/health', () => ({ checkWorkspaceHealth: health }))
 vi.mock('@/lib/whatsapp/encryption', () => ({ encrypt: (value: string) => `enc(${value})` }))
 
 import { __resetRateLimitForTests } from '@/lib/rate-limit'
@@ -275,4 +279,18 @@ it('also checks the WhatsApp connection token when a dedicated token is saved', 
 
   read.mockResolvedValue({ accountId: account, whatsappBusinessAccountId: '555', whatsappDatasetId: '999', liveEnabled: false })
   expect((await (await POST(json('POST', { action: 'check' }))).json())).not.toHaveProperty('whatsappConnectionLink')
+})
+
+it('fixes what it can, checks again and returns a prompt without secrets for the rest', async () => {
+  read.mockResolvedValue({ accountId: account, appId: '111', appSecret: 'app-secret-value', pageId: '42',
+    pageAccessToken: 'page-token-value', verifyToken: 'verify-value', liveEnabled: true, health: { tokenScopes: [] } })
+  autoFix.mockResolvedValue([{ id: 'app', status: 'ok' }, { id: 'pageWebhook', status: 'failed', code: 'meta_error_200' }])
+  health.mockResolvedValue({ ok: true, status: 'ok', problems: [], tokens: {} })
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ id: '111', name: 'App' })))
+  const response = await POST(json('POST', { action: 'fix' }))
+  const body = await response.json()
+  expect(autoFix).toHaveBeenCalledWith(account, expect.objectContaining({ appId: '111' }), `https://crm.example/api/meta/webhook/${account}`)
+  expect(body.steps).toHaveLength(2)
+  expect(body.prompt).toContain('pageWebhook: failed - meta_error_200')
+  expect(JSON.stringify(body)).not.toMatch(/secret-value|token-value|verify-value/)
 })

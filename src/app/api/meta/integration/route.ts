@@ -2,11 +2,15 @@ import { randomBytes } from 'node:crypto'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { metaDefaultRules } from '@/lib/conversions/meta-defaults'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { readMetaIntegration, readSocialConnection, readWhatsAppToken } from '@/lib/meta/integration-store'
+import { autoFixMeta, buildFixPrompt } from '@/lib/meta/auto-fix'
+import { checkWorkspaceHealth } from '@/lib/meta/health'
+import {
+  readMetaIntegration, readSocialConnection, readWhatsAppToken, type StoredMetaIntegration,
+} from '@/lib/meta/integration-store'
 import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
-import { META_GRAPH_VERSION } from '../../../../../supabase/functions/_shared/meta-ad-attribution'
+import { graphCall, MetaError } from '@/lib/meta/graph'
 
 // Each workspace connects its own Meta app here. Secrets are write-only: the page shows whether
 // one is saved, never its value.
@@ -15,7 +19,6 @@ export const maxDuration = 30
 const numericId = /^\d{1,40}$/
 const secret = /^[\w|.-]{16,1024}$/
 const testCode = /^[\w-]{1,64}$/
-const graph = `https://graph.facebook.com/${META_GRAPH_VERSION}`
 const messengerPageFields = 'messages,messaging_postbacks,messaging_referrals,leadgen'
 
 type Patch = Record<string, string | boolean | null>
@@ -25,25 +28,6 @@ async function readJson(request: Request) {
   const raw = await readCappedBody(request, 16_384)
   if (raw === null) return undefined
   try { return JSON.parse(raw) as Record<string, unknown> } catch { return undefined }
-}
-
-async function graphCall(path: string, token: string, init?: RequestInit) {
-  const response = await fetch(`${graph}/${path}`, {
-    ...init, headers: { Authorization: `Bearer ${token}`, ...init?.headers }, signal: AbortSignal.timeout(10_000),
-  })
-  const body = await response.json().catch(() => ({})) as
-    { error?: { message?: string; code?: number; error_subcode?: number } } & Record<string, unknown>
-  if (!response.ok || body.error) {
-    const { code, error_subcode: subcode } = body.error ?? {}
-    // Only Meta's numeric code and subcode are kept: they say why without echoing anything the request carried.
-    const name = typeof code === 'number' ? `meta_error_${code}${typeof subcode === 'number' ? `_${subcode}` : ''}` : `meta_http_${response.status}`
-    throw new MetaError(name, body.error?.message)
-  }
-  return body
-}
-
-class MetaError extends Error {
-  constructor(readonly code: string, readonly detail?: string) { super(code) }
 }
 
 function metaFailure(error: unknown) {
@@ -69,6 +53,62 @@ async function save(accountId: string, patch: Patch) {
   const { error } = await supabaseAdmin().from('meta_lead_integrations')
     .upsert({ account_id: accountId, ...patch, updated_at: new Date().toISOString() }, { onConflict: 'account_id' })
   if (error) throw error
+}
+
+/** Read-only checks of every saved Meta credential, each reported on its own. */
+async function runChecks(accountId: string, row: StoredMetaIntegration | null) {
+  const result: Record<string, string> = {}
+  // The app ID and secret are checked together: only the matching secret makes a valid app token.
+  if (!row?.appId || !row.appSecret) result.app = 'missing'
+  else {
+    try {
+      const app = await graphCall(`${row.appId}?fields=id,name`, `${row.appId}|${row.appSecret}`)
+      if (app.id !== row.appId) result.app = 'app_mismatch'
+      else {
+        result.app = 'ok'
+        const name = typeof app.name === 'string' ? app.name.slice(0, 200) : null
+        if (name !== (row.appName ?? null)) await save(accountId, { app_name: name })
+      }
+    } catch (error) { result.app = error instanceof MetaError ? error.code : 'meta_unreachable' }
+  }
+  const probe = async (name: string, path: string, token?: string) => {
+    if (!token) { result[name] = 'missing'; return }
+    try { await graphCall(path, token); result[name] = 'ok' }
+    catch (error) { result[name] = error instanceof MetaError ? error.code : 'meta_unreachable' }
+  }
+  // Events Manager tokens authorize event submission independently of dataset metadata reads.
+  result.crmDataset = row?.crmDatasetId && row.crmAccessToken ? 'configured' : 'missing'
+  // The token the WhatsApp events are sent with. Each read is reported on its own, so a failing dataset
+  // metadata read can be told apart from a token that can't see the business account or its dataset link.
+  const waba = row?.whatsappBusinessAccountId
+  const whatsappToken = row?.whatsappDatasetId && waba && numericId.test(waba)
+    ? row.whatsappAccessToken || await readWhatsAppToken(accountId, waba) : undefined
+  const link = async (name: string, token?: string) => {
+    if (!token) { result[name] = 'missing'; return }
+    try {
+      // Read-only: unlike "Find dataset", this never creates one.
+      const linked = await graphCall(`${waba}/dataset`, token) as { id?: unknown; data?: { id?: unknown }[] }
+      const id = typeof linked.id === 'string' ? linked.id : linked.data?.[0]?.id
+      result[name] = typeof id !== 'string' || !numericId.test(id) ? 'no_dataset'
+        : id === row?.whatsappDatasetId ? 'ok' : `other_dataset_${id}`
+    } catch (error) { result[name] = error instanceof MetaError ? error.code : 'meta_unreachable' }
+  }
+  // With a dedicated token saved, the WhatsApp connection's own token is checked too, so the
+  // fallback can be judged before the dedicated token is removed.
+  const connectionToken = row?.whatsappAccessToken && row.whatsappDatasetId && waba && numericId.test(waba)
+    ? await readWhatsAppToken(accountId, waba) : undefined
+  await Promise.all([
+    probe('page', `${row?.pageId}?fields=id`, row?.pageId ? row.pageAccessToken : undefined),
+    probe('whatsappAccount', `${waba}?fields=id`, whatsappToken),
+    link('whatsappLink', whatsappToken),
+    ...(connectionToken ? [link('whatsappConnectionLink', connectionToken)] : []),
+    probe('whatsappDataset', `${row?.whatsappDatasetId}?fields=id`, whatsappToken),
+    ...([['messengerDataset', 'messenger', row?.messengerDatasetId], ['instagramDataset', 'instagram', row?.instagramDatasetId]] as const)
+      .flatMap(([name, channel, dataset]) => dataset
+        ? [readSocialConnection(accountId, channel).then(connection => probe(name, `${dataset}?fields=id`, connection?.accessToken))]
+        : []),
+  ])
+  return result
 }
 
 export async function GET(request: Request) {
@@ -263,59 +303,17 @@ export async function POST(request: Request) {
       return Response.json({ messengerDatasetId: datasets.messenger, instagramDatasetId: datasets.instagram })
     }
 
-    if (body?.action === 'check') {
-      const result: Record<string, string> = {}
-      // The app ID and secret are checked together: only the matching secret makes a valid app token.
-      if (!row?.appId || !row.appSecret) result.app = 'missing'
-      else {
-        try {
-          const app = await graphCall(`${row.appId}?fields=id,name`, `${row.appId}|${row.appSecret}`)
-          if (app.id !== row.appId) result.app = 'app_mismatch'
-          else {
-            result.app = 'ok'
-            const name = typeof app.name === 'string' ? app.name.slice(0, 200) : null
-            if (name !== (row.appName ?? null)) await save(accountId, { app_name: name })
-          }
-        } catch (error) { result.app = error instanceof MetaError ? error.code : 'meta_unreachable' }
-      }
-      const probe = async (name: string, path: string, token?: string) => {
-        if (!token) { result[name] = 'missing'; return }
-        try { await graphCall(path, token); result[name] = 'ok' }
-        catch (error) { result[name] = error instanceof MetaError ? error.code : 'meta_unreachable' }
-      }
-      // Events Manager tokens authorize event submission independently of dataset metadata reads.
-      result.crmDataset = row?.crmDatasetId && row.crmAccessToken ? 'configured' : 'missing'
-      // The token the WhatsApp events are sent with. Each read is reported on its own, so a failing dataset
-      // metadata read can be told apart from a token that can't see the business account or its dataset link.
-      const waba = row?.whatsappBusinessAccountId
-      const whatsappToken = row?.whatsappDatasetId && waba && numericId.test(waba)
-        ? row.whatsappAccessToken || await readWhatsAppToken(accountId, waba) : undefined
-      const link = async (name: string, token?: string) => {
-        if (!token) { result[name] = 'missing'; return }
-        try {
-          // Read-only: unlike "Find dataset", this never creates one.
-          const linked = await graphCall(`${waba}/dataset`, token) as { id?: unknown; data?: { id?: unknown }[] }
-          const id = typeof linked.id === 'string' ? linked.id : linked.data?.[0]?.id
-          result[name] = typeof id !== 'string' || !numericId.test(id) ? 'no_dataset'
-            : id === row?.whatsappDatasetId ? 'ok' : `other_dataset_${id}`
-        } catch (error) { result[name] = error instanceof MetaError ? error.code : 'meta_unreachable' }
-      }
-      // With a dedicated token saved, the WhatsApp connection's own token is checked too, so the
-      // fallback can be judged before the dedicated token is removed.
-      const connectionToken = row?.whatsappAccessToken && row.whatsappDatasetId && waba && numericId.test(waba)
-        ? await readWhatsAppToken(accountId, waba) : undefined
-      await Promise.all([
-        probe('page', `${row?.pageId}?fields=id`, row?.pageId ? row.pageAccessToken : undefined),
-        probe('whatsappAccount', `${waba}?fields=id`, whatsappToken),
-        link('whatsappLink', whatsappToken),
-        ...(connectionToken ? [link('whatsappConnectionLink', connectionToken)] : []),
-        probe('whatsappDataset', `${row?.whatsappDatasetId}?fields=id`, whatsappToken),
-        ...([['messengerDataset', 'messenger', row?.messengerDatasetId], ['instagramDataset', 'instagram', row?.instagramDatasetId]] as const)
-          .flatMap(([name, channel, dataset]) => dataset
-            ? [readSocialConnection(accountId, channel).then(connection => probe(name, `${dataset}?fields=id`, connection?.accessToken))]
-            : []),
-      ])
-      return Response.json(result)
+    if (body?.action === 'check') return Response.json(await runChecks(accountId, row))
+
+    if (body?.action === 'fix') {
+      // Fixes what the workspace's own saved credentials can fix, then checks again. Whatever is still
+      // broken comes back as a prompt for a person or an agent to work through. Never returns a secret.
+      const webhookUrl = `${new URL(request.url).origin}/api/meta/webhook/${accountId}`
+      const steps = await autoFixMeta(accountId, row, webhookUrl)
+      const fresh = await readMetaIntegration(accountId)
+      const [checks, health] = await Promise.all([runChecks(accountId, fresh), checkWorkspaceHealth(accountId)])
+      const prompt = buildFixPrompt({ accountId, row: fresh, webhookUrl, steps, checks, health })
+      return Response.json({ steps, checks, prompt })
     }
 
     if (body?.action === 'whatsapp_dataset') {

@@ -117,6 +117,23 @@ WhatsApp connection's own token, so you can tell which of the two Meta
 accepts before removing one. It only reads: unlike
 **Find or create WhatsApp dataset**, it never creates a dataset.
 
+## Fix problems
+
+**Fix problems** (next to **Check connection**) repairs what your saved
+credentials can repair, then checks again:
+- points the app's webhooks for the Page (lead forms, and Messenger when
+  connected) and for WhatsApp at this workspace's callback URL, keeping
+  fields that are already subscribed;
+- subscribes the Page and the WhatsApp Business Account to the app, and pins
+  the business account's deliveries to the workspace's callback;
+- removes a dedicated WhatsApp events token that can't reach the business
+  account, but only when the WhatsApp connection's own token reads the saved
+  dataset.
+
+It never subscribes with a token issued by another app, never creates a
+dataset and never shows a secret. Whatever is still broken comes back as a
+prompt with IDs and Meta error codes, ready to copy to an assistant.
+
 ## Daily health check
 
 Once a day WACRM checks your connection with your own app:
