@@ -111,7 +111,10 @@ shows when Meta last accepted an event, which is how you know sending works.
 
 **Check connection** reads, with the token WhatsApp events are sent with,
 the WhatsApp Business Account, the dataset Meta links to it, and the saved
-dataset itself, and shows each result separately. It only reads: unlike
+dataset itself, and shows each result separately. When a dedicated
+WhatsApp events token is saved, it also reads the dataset link with the
+WhatsApp connection's own token, so you can tell which of the two Meta
+accepts before removing one. It only reads: unlike
 **Find or create WhatsApp dataset**, it never creates a dataset.
 
 ## Daily health check
