@@ -204,9 +204,11 @@ function StepDetail({
           type: String(detail.type ?? 'unknown'),
           checked: date(detail.checkedAt),
         })}{' '}
-        {detail.expiresAt
-          ? t('detail.expires', { date: date(detail.expiresAt) })
-          : t('detail.neverExpires')}
+        {!detail.expiryKnown
+          ? t('detail.expiryUnknown')
+          : detail.expiresAt
+            ? t('detail.expires', { date: date(detail.expiresAt) })
+            : t('detail.neverExpires')}
       </p>
     );
   }

@@ -10,10 +10,12 @@ export type TokenInspection = {
   /** null when the token never expires. */
   expiresAt: string | null
   scopes: string[]
+  /** Business assets a scope is limited to, from Meta's granular scopes. A scope without targets covers every asset. */
+  targets?: Record<string, string[]>
   error?: string
 }
 
-export type TokenProblem = 'invalid' | 'expired' | 'expiring' | 'short_lived' | 'other_app' | 'quality_red' | 'no_recent_delivery' | `missing:${string}`
+export type TokenProblem = `inspect:${string}` | `no_asset:${string}` | 'invalid' | 'expired' | 'expiring' | 'short_lived' | 'other_app' | 'quality_red' | 'no_recent_delivery' | `missing:${string}`
 
 export type TokenHealth = { status: 'ok' | 'warning' | 'error'; problems: TokenProblem[] }
 
@@ -33,11 +35,13 @@ export async function inspectToken(appId: string, appSecret: string, token: stri
   })
   const body = await response.json().catch(() => ({})) as {
     data?: { is_valid?: unknown; type?: unknown; app_id?: unknown; expires_at?: unknown; data_access_expires_at?: unknown;
-      scopes?: unknown; error?: { message?: unknown } }
-    error?: { code?: unknown }
+      scopes?: unknown; granular_scopes?: unknown; error?: { message?: unknown } }
+    error?: { code?: unknown; error_subcode?: unknown }
   }
   if (!response.ok || body.error || !body.data) {
-    throw new Error(typeof body.error?.code === 'number' ? `meta_error_${body.error.code}` : `meta_http_${response.status}`)
+    const { code, error_subcode: subcode } = body.error ?? {}
+    throw new Error(typeof code === 'number'
+      ? `meta_error_${code}${typeof subcode === 'number' ? `_${subcode}` : ''}` : `meta_http_${response.status}`)
   }
   const data = body.data
   const expires = typeof data.expires_at === 'number' && data.expires_at > 0 ? new Date(data.expires_at * 1000).toISOString() : null
@@ -47,11 +51,17 @@ export async function inspectToken(appId: string, appSecret: string, token: stri
     appId: typeof data.app_id === 'string' ? data.app_id : undefined,
     expiresAt: expires,
     scopes: Array.isArray(data.scopes) ? data.scopes.filter((scope): scope is string => typeof scope === 'string') : [],
+    targets: Object.fromEntries((Array.isArray(data.granular_scopes) ? data.granular_scopes : []).flatMap(item => {
+      const { scope, target_ids: ids } = (item ?? {}) as { scope?: unknown; target_ids?: unknown }
+      return typeof scope === 'string' && Array.isArray(ids) ? [[scope, ids.filter(id => typeof id === 'string')]] : []
+    })),
     error: typeof data.error?.message === 'string' ? data.error.message.slice(0, 300) : undefined,
   }
 }
 
-export function tokenHealth(token: TokenInspection, required: readonly string[], appId?: string, now = Date.now()): TokenHealth {
+export function tokenHealth(
+  token: TokenInspection, required: readonly string[], appId?: string, now = Date.now(), asset?: string,
+): TokenHealth {
   const expiresIn = token.expiresAt ? Date.parse(token.expiresAt) - now : Infinity
   if (expiresIn <= 0) return { status: 'error', problems: ['expired'] }
   if (!token.valid) return { status: 'error', problems: ['invalid'] }
@@ -60,7 +70,11 @@ export function tokenHealth(token: TokenInspection, required: readonly string[],
   if (expiresIn < 7 * dayMs) problems.push('expiring')
   // A System User token can be set to never expire; a user token from Graph API Explorer lasts hours.
   else if (token.type === 'user' && token.expiresAt) problems.push('short_lived')
-  for (const scope of required) if (!token.scopes.includes(scope)) problems.push(`missing:${scope}`)
+  for (const scope of required) {
+    if (!token.scopes.includes(scope)) problems.push(`missing:${scope}`)
+    // The permission is granted, but only for other business accounts than the one this workspace uses.
+    else if (asset && token.targets?.[scope] && !token.targets[scope].includes(asset)) problems.push(`no_asset:${scope}`)
+  }
   return { status: problems.length ? 'warning' : 'ok', problems }
 }
 

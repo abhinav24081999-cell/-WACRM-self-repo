@@ -243,3 +243,21 @@ it('keeps CRM delivery verification separate from app and dataset metadata check
   expect(body.crmDataset).toBe('configured')
   expect(fetch).not.toHaveBeenCalled()
 })
+
+it('reports the WhatsApp account, its dataset link and the dataset read separately, without creating anything', async () => {
+  read.mockResolvedValue({ accountId: account, whatsappBusinessAccountId: '555', whatsappDatasetId: '999',
+    whatsappAccessToken: 'wa-token', liveEnabled: false })
+  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async url =>
+    url.endsWith('/555?fields=id') ? Response.json({ id: '555' })
+      : url.endsWith('/555/dataset') ? Response.json({ id: '999' })
+        : Response.json({ error: { code: 100, error_subcode: 33, message: 'Unsupported get request' } }, { status: 400 }))
+  vi.stubGlobal('fetch', fetch)
+  const body = await (await POST(json('POST', { action: 'check' }))).json()
+  expect(body).toMatchObject({ whatsappAccount: 'ok', whatsappLink: 'ok', whatsappDataset: 'meta_error_100_33' })
+  expect(fetch.mock.calls.every(call => !call[1]?.method || call[1].method === 'GET')).toBe(true)
+  expect(fetch.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer wa-token' })
+  expect(upsert).not.toHaveBeenCalled()
+
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => Response.json(url.endsWith('/dataset') ? { data: [{ id: '123' }] } : { id: '1' })))
+  expect((await (await POST(json('POST', { action: 'check' }))).json()).whatsappLink).toBe('other_dataset_123')
+})

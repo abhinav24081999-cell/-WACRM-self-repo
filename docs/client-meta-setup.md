@@ -55,6 +55,10 @@ datasets.
 Tokens from Graph API Explorer expire within hours. WACRM warns when a
 token is temporary, expiring, from another app or missing a permission.
 Use **Check tokens** under **Meta app settings → Connection diagnostics** after saving them.
+Each token is inspected on its own: if Meta refuses to inspect one, only that
+token shows the error (Meta's code and subcode) and its expiry shows as
+unknown; the other tokens are still checked. A permission granted only for
+another WhatsApp Business Account is flagged too.
 
 ## 3. WhatsApp
 
@@ -104,6 +108,11 @@ with it show in Events Manager → Test Events, but Meta still counts them for
 your ads, so use a code only with a separate test dataset. The channel line
 shows when Meta last accepted an event, which is how you know sending works.
 **Check tokens** warns when a token is missing an events permission.
+
+**Check connection** reads, with the token WhatsApp events are sent with,
+the WhatsApp Business Account, the dataset Meta links to it, and the saved
+dataset itself, and shows each result separately. It only reads: unlike
+**Find or create WhatsApp dataset**, it never creates a dataset.
 
 ## Daily health check
 

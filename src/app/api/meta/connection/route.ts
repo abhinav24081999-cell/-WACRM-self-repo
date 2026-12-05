@@ -53,7 +53,12 @@ export async function GET(request: Request) {
       },
       {
         id: 'token', fixIn: 'meta',
-        detail: { type: health?.tokenType ?? null, expiresAt: health?.tokenExpiresAt ?? null, checkedAt: health?.checkedAt ?? null },
+        detail: {
+          type: health?.tokenType ?? null, expiresAt: health?.tokenExpiresAt ?? null, checkedAt: health?.checkedAt ?? null,
+          // "Never expires" only when Meta inspected every token. A token it refused to inspect has an unknown expiry.
+          expiryKnown: Boolean(health?.checkedAt && health.tokenType && health.tokenType !== 'unknown'
+            && !tokenProblems.some(problem => problem.includes(':inspect:') || problem.startsWith('app:'))),
+        },
         status: !health?.status ? 'todo' : health.status === 'ok' ? 'done' : 'attention',
         problems: health?.status ? tokenProblems : appSaved ? ['not_checked'] : [],
       },

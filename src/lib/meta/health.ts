@@ -11,7 +11,8 @@ import {
 
 const silentWindowMs = 7 * 24 * 60 * 60 * 1000
 
-export type TokenDetail = { health: TokenHealth; type?: string; expiresAt: string | null }
+/** expiresAt is null both for a token that never expires and for one Meta could not inspect; expiryKnown tells them apart. */
+export type TokenDetail = { health: TokenHealth; type?: string; appId?: string; expiresAt: string | null; expiryKnown: boolean }
 export type WorkspaceHealth =
   | { ok: true; status: TokenHealth['status']; problems: string[]; tokens: Record<string, TokenDetail> }
   | { ok: false; error: string }
@@ -47,7 +48,7 @@ export async function checkWorkspaceHealth(accountId: string, now = Date.now()):
 
   const checks = [
     // Meta accepts Click-to-WhatsApp conversion events only with the manage-events permission.
-    { name: 'whatsapp', token: whatsappToken, required: [
+    { name: 'whatsapp', token: whatsappToken, asset: whatsapp?.waba_id ?? row.whatsappBusinessAccountId, required: [
       ...WHATSAPP_SCOPES, ...(row.whatsappDatasetId ? ['whatsapp_business_manage_events'] : []),
     ] },
     {
@@ -60,24 +61,27 @@ export async function checkWorkspaceHealth(accountId: string, now = Date.now()):
   ]
   const tokens: Record<string, TokenDetail> = {}
   const inspected: TokenInspection[] = []
+  let attempted = 0
   for (const check of checks) {
     if (!check.token) continue
+    attempted++
     try {
       const token = await inspectToken(row.appId, row.appSecret, check.token)
       inspected.push(token)
-      tokens[check.name] = { health: tokenHealth(token, check.required, row.appId, now), type: token.type, expiresAt: token.expiresAt }
+      tokens[check.name] = {
+        health: tokenHealth(token, check.required, row.appId, now, check.asset ?? undefined),
+        type: token.type, appId: token.appId, expiresAt: token.expiresAt, expiryKnown: true,
+      }
     } catch (error) {
       const code = error instanceof Error ? error.message : 'meta_unreachable'
-      // Meta answering with an error means it refused the saved App ID or secret, which breaks every
-      // webhook too. An outage or timeout says nothing about the workspace, so nothing is saved.
-      if (code.startsWith('meta_error_')) {
-        await saveMetaHealth(accountId, { tokenExpiresAt: null, tokenScopes: [], status: 'error', error: 'app:rejected' })
-        return { ok: false, error: code }
-      }
-      return { ok: false, error: 'meta_unreachable' }
+      // An outage or timeout says nothing about the workspace, so nothing is saved.
+      if (!code.startsWith('meta_error_')) return { ok: false, error: 'meta_unreachable' }
+      // Meta refusing to inspect one token says nothing about the others, or about the app itself:
+      // "Check connection" verifies the App ID and secret separately.
+      tokens[check.name] = { health: { status: 'error', problems: [`inspect:${code}`] }, expiresAt: null, expiryKnown: false }
     }
   }
-  if (!inspected.length) return { ok: false, error: 'no_tokens' }
+  if (!attempted) return { ok: false, error: 'no_tokens' }
 
   const extra: TokenHealth[] = []
   const connected = whatsapp?.status === 'connected' && whatsapp.phone_number_id && whatsappToken
@@ -93,13 +97,13 @@ export async function checkWorkspaceHealth(accountId: string, now = Date.now()):
   if (extra.length) {
     tokens.whatsapp = tokens.whatsapp
       ? { ...tokens.whatsapp, health: combineHealth([tokens.whatsapp.health, quality]) }
-      : { health: quality, expiresAt: null }
+      : { health: quality, expiresAt: null, expiryKnown: false }
   }
 
   const since = new Date(now - silentWindowMs).toISOString()
   const lastDelivery = row.health.whatsappWebhookAt
   if (connected && (!lastDelivery || lastDelivery < since) && await repliedSince(accountId, since)) {
-    tokens.webhook = { health: { status: 'warning', problems: ['no_recent_delivery'] }, expiresAt: null }
+    tokens.webhook = { health: { status: 'warning', problems: ['no_recent_delivery'] }, expiresAt: null, expiryKnown: false }
   }
 
   const combined = combineHealth(Object.values(tokens).map(item => item.health))

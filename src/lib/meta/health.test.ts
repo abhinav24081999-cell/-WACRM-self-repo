@@ -66,14 +66,37 @@ it('reports an expired token as an error', async () => {
   expect(m.phone).not.toHaveBeenCalled()
 })
 
-it('saves a rejected app secret as an error, but not a Meta outage', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: { code: 190 } }, { status: 400 })))
-  expect(await checkWorkspaceHealth(account, now)).toEqual({ ok: false, error: 'meta_error_190' })
-  expect(m.save).toHaveBeenCalledWith(account, expect.objectContaining({ status: 'error', error: 'app:rejected' }))
-  m.save.mockClear()
+it('keeps each token inspection separate and never blames the app for one refused token', async () => {
+  m.read.mockResolvedValue({ accountId: account, appId: '123', appSecret: 'secret', pageAccessToken: 'page-token', liveEnabled: false,
+    health: { tokenScopes: [], whatsappWebhookAt: '2026-12-03T00:00:00Z' } })
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => url.includes('wa-token')
+    ? Response.json({ error: { code: 100, error_subcode: 33, message: 'leaks wa-token?' } }, { status: 400 })
+    : Response.json({ data: { is_valid: true, type: 'PAGE', app_id: '123', expires_at: 0,
+      scopes: ['pages_show_list', 'pages_manage_metadata', 'leads_retrieval', 'pages_messaging'] } })))
+  const result = await checkWorkspaceHealth(account, now)
+  expect(result).toMatchObject({ ok: true, status: 'error', problems: ['whatsapp:inspect:meta_error_100_33'],
+    tokens: { whatsapp: { expiryKnown: false }, page: { health: { status: 'ok' }, appId: '123', expiryKnown: true } } })
+  expect(JSON.stringify(result)).not.toContain('wa-token')
+  expect(m.save).toHaveBeenCalledWith(account, expect.objectContaining({ status: 'error', error: 'whatsapp:inspect:meta_error_100_33' }))
+  expect(m.save).not.toHaveBeenCalledWith(account, expect.objectContaining({ error: 'app:rejected' }))
+  expect(m.phone).not.toHaveBeenCalled()
+})
+
+it('saves nothing during a Meta outage', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed') }))
   expect(await checkWorkspaceHealth(account, now)).toEqual({ ok: false, error: 'meta_unreachable' })
   expect(m.save).not.toHaveBeenCalled()
+})
+
+it('flags a permission granted only for another business account', async () => {
+  m.read.mockResolvedValue({ accountId: account, appId: '123', appSecret: 'secret', whatsappDatasetId: '77', liveEnabled: false,
+    health: { tokenScopes: [], whatsappWebhookAt: '2026-12-03T00:00:00Z' } })
+  vi.stubGlobal('fetch', debug({ scopes: [...allScopes, 'whatsapp_business_manage_events'], granular_scopes: [
+    { scope: 'whatsapp_business_management', target_ids: ['999'] },
+    { scope: 'whatsapp_business_manage_events', target_ids: ['888'] },
+  ] }))
+  expect(await checkWorkspaceHealth(account, now)).toMatchObject({
+    status: 'warning', problems: ['whatsapp:no_asset:whatsapp_business_manage_events'] })
 })
 
 it('needs the workspace app', async () => {

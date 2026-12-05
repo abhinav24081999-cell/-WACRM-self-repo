@@ -13,7 +13,7 @@ it('reads type, expiry and permissions from debug_token with the app token', asy
   } }))
   vi.stubGlobal('fetch', fetch)
   expect(await inspectToken('123', 'secret', 'EAAB token')).toEqual({
-    valid: true, type: 'system_user', appId: '123', expiresAt: null, scopes: ['whatsapp_business_messaging'], error: undefined,
+    valid: true, type: 'system_user', appId: '123', expiresAt: null, scopes: ['whatsapp_business_messaging'], targets: {}, error: undefined,
   })
   expect(fetch.mock.calls[0][0]).toContain('debug_token?input_token=EAAB%20token')
   expect(new Headers(fetch.mock.calls[0][1]?.headers).get('authorization')).toBe('Bearer 123|secret')

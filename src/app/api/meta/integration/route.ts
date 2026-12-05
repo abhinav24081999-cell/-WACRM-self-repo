@@ -31,9 +31,13 @@ async function graphCall(path: string, token: string, init?: RequestInit) {
   const response = await fetch(`${graph}/${path}`, {
     ...init, headers: { Authorization: `Bearer ${token}`, ...init?.headers }, signal: AbortSignal.timeout(10_000),
   })
-  const body = await response.json().catch(() => ({})) as { error?: { message?: string; code?: number } } & Record<string, unknown>
+  const body = await response.json().catch(() => ({})) as
+    { error?: { message?: string; code?: number; error_subcode?: number } } & Record<string, unknown>
   if (!response.ok || body.error) {
-    throw new MetaError(body.error?.code ? `meta_error_${body.error.code}` : `meta_http_${response.status}`, body.error?.message)
+    const { code, error_subcode: subcode } = body.error ?? {}
+    // Only Meta's numeric code and subcode are kept: they say why without echoing anything the request carried.
+    const name = typeof code === 'number' ? `meta_error_${code}${typeof subcode === 'number' ? `_${subcode}` : ''}` : `meta_http_${response.status}`
+    throw new MetaError(name, body.error?.message)
   }
   return body
 }
@@ -281,10 +285,26 @@ export async function POST(request: Request) {
       }
       // Events Manager tokens authorize event submission independently of dataset metadata reads.
       result.crmDataset = row?.crmDatasetId && row.crmAccessToken ? 'configured' : 'missing'
+      // The token the WhatsApp events are sent with. Each read is reported on its own, so a failing dataset
+      // metadata read can be told apart from a token that can't see the business account or its dataset link.
+      const waba = row?.whatsappBusinessAccountId
+      const whatsappToken = row?.whatsappDatasetId && waba && numericId.test(waba)
+        ? row.whatsappAccessToken || await readWhatsAppToken(accountId, waba) : undefined
+      const link = async () => {
+        if (!whatsappToken) { result.whatsappLink = 'missing'; return }
+        try {
+          // Read-only: unlike "Find dataset", this never creates one.
+          const linked = await graphCall(`${waba}/dataset`, whatsappToken) as { id?: unknown; data?: { id?: unknown }[] }
+          const id = typeof linked.id === 'string' ? linked.id : linked.data?.[0]?.id
+          result.whatsappLink = typeof id !== 'string' || !numericId.test(id) ? 'no_dataset'
+            : id === row?.whatsappDatasetId ? 'ok' : `other_dataset_${id}`
+        } catch (error) { result.whatsappLink = error instanceof MetaError ? error.code : 'meta_unreachable' }
+      }
       await Promise.all([
         probe('page', `${row?.pageId}?fields=id`, row?.pageId ? row.pageAccessToken : undefined),
-        probe('whatsappDataset', `${row?.whatsappDatasetId}?fields=id`, row?.whatsappDatasetId
-          ? row.whatsappAccessToken || await readWhatsAppToken(accountId, row.whatsappBusinessAccountId ?? '') : undefined),
+        probe('whatsappAccount', `${waba}?fields=id`, whatsappToken),
+        link(),
+        probe('whatsappDataset', `${row?.whatsappDatasetId}?fields=id`, whatsappToken),
         ...([['messengerDataset', 'messenger', row?.messengerDatasetId], ['instagramDataset', 'instagram', row?.instagramDatasetId]] as const)
           .flatMap(([name, channel, dataset]) => dataset
             ? [readSocialConnection(accountId, channel).then(connection => probe(name, `${dataset}?fields=id`, connection?.accessToken))]
