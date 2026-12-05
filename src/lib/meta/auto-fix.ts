@@ -8,13 +8,28 @@ import { inspectToken } from './token-check'
 // subscriptions and a dedicated WhatsApp token that can't reach the business account), and turns
 // whatever is still broken into a prompt for a person or an agent. Never returns or logs a secret.
 
-export type FixStepId = 'app' | 'whatsappToken' | 'whatsappWebhook' | 'wabaSubscription' | 'pageWebhook' | 'pageSubscription'
+export type FixStepId = 'app' | 'callback' | 'whatsappToken' | 'whatsappWebhook' | 'wabaSubscription' | 'pageWebhook' | 'pageSubscription'
 export type FixStep = { id: FixStepId; status: 'ok' | 'fixed' | 'failed'; code?: string }
 
 const numericId = /^\d{1,40}$/
 const messengerFields = ['messages', 'messaging_postbacks', 'messaging_referrals']
 
 type AppSubscription = { object?: unknown; callback_url?: unknown; active?: unknown; fields?: { name?: unknown }[] }
+
+/**
+ * Calls the workspace's own callback with a random, wrong verify token, so an unreachable or protected
+ * URL is caught before Meta is asked. WACRM's callback refuses a wrong token with 403; a protected
+ * deployment answers 401, a wrong domain fails or answers 404. The real verify token is never sent,
+ * so it can't end up in request logs.
+ */
+async function verifyCallback(callbackUrl: string): Promise<FixStep['status']> {
+  const url = new URL(callbackUrl)
+  url.search = new URLSearchParams({ 'hub.mode': 'subscribe', 'hub.verify_token': crypto.randomUUID(), 'hub.challenge': '1' }).toString()
+  const response = await fetch(url, { cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(10_000) })
+    .catch(() => { throw new Error('callback_unreachable') })
+  if (response.status !== 403) throw new Error(`callback_http_${response.status}`)
+  return 'ok'
+}
 
 const names = (fields: { name?: unknown }[] | undefined) =>
   (fields ?? []).flatMap(field => typeof field.name === 'string' ? [field.name] : [])
@@ -43,7 +58,8 @@ async function ensureAppSubscription(
 async function step(id: FixStepId, run: () => Promise<FixStep['status']>): Promise<FixStep> {
   try { return { id, status: await run() } }
   catch (error) {
-    const own = error instanceof Error && ['other_app', 'verify_token_missing'].includes(error.message) ? error.message : undefined
+    const own = error instanceof Error && /^(other_app|verify_token_missing|callback_[a-z_]+\d*)$/.test(error.message)
+      ? error.message : undefined
     return { id, status: 'failed', code: own ?? metaCode(error) }
   }
 }
@@ -88,7 +104,11 @@ export async function autoFixMeta(accountId: string, row: StoredMetaIntegration 
   }
 
   const verifyToken = row.verifyToken
-  const subscriptions = verifyToken
+  // Meta saves a webhook subscription only after it reaches the callback, so that is checked first.
+  const callback = verifyToken ? await step('callback', () => verifyCallback(callbackUrl)) : null
+  if (callback) steps.push(callback)
+  const reachable = callback?.status === 'ok'
+  const subscriptions = reachable
     ? (await graphCall(`${row.appId}/subscriptions`, appToken).catch(() => ({ data: [] })) as { data?: AppSubscription[] }).data ?? []
     : []
   const messenger = row.pageId ? await readSocialConnection(accountId, 'messenger') : null
@@ -97,6 +117,7 @@ export async function autoFixMeta(accountId: string, row: StoredMetaIntegration 
   if (waba && numericId.test(waba)) {
     steps.push(await step('whatsappWebhook', async () => {
       if (!verifyToken) throw new Error('verify_token_missing')
+      if (!reachable) throw new Error('callback_not_verified')
       return ensureAppSubscription(row.appId!, appToken, subscriptions, 'whatsapp_business_account', ['messages'], callbackUrl, verifyToken)
     }))
     if (connectionToken) {
@@ -106,6 +127,7 @@ export async function autoFixMeta(accountId: string, row: StoredMetaIntegration 
           { data?: { whatsapp_business_api_data?: { id?: unknown }; override_callback_uri?: unknown }[] }
         const mine = data?.find(item => item.whatsapp_business_api_data?.id === row.appId)
         if (mine && (!mine.override_callback_uri || mine.override_callback_uri === callbackUrl)) return 'ok'
+        if (!reachable) throw new Error('callback_not_verified')
         await requireOwnApp(app, connectionToken)
         // Pins this business account's deliveries to the workspace's own callback.
         await graphCall(`${waba}/subscribed_apps`, connectionToken, {
@@ -121,6 +143,7 @@ export async function autoFixMeta(accountId: string, row: StoredMetaIntegration 
     const pageToken = row.pageAccessToken
     steps.push(await step('pageWebhook', async () => {
       if (!verifyToken) throw new Error('verify_token_missing')
+      if (!reachable) throw new Error('callback_not_verified')
       return ensureAppSubscription(row.appId!, appToken, subscriptions, 'page', pageFields, callbackUrl, verifyToken)
     }))
     steps.push(await step('pageSubscription', async () => {
@@ -143,6 +166,10 @@ const meanings: Record<string, string> = {
   meta_error_100: 'unsupported request or object not visible to this token',
   meta_error_200: 'the token lacks the permission for this object',
   meta_error_190: 'the token is invalid or expired',
+  meta_error_2200: 'Meta could not reach the callback URL to verify it',
+  callback_unreachable: 'WACRM could not reach its own callback URL: wrong domain or DNS',
+  callback_http: 'the callback URL did not answer like the WACRM webhook route (401 usually means Vercel Deployment Protection, 404 a wrong domain or path)',
+  callback_not_verified: 'skipped because the callback URL check failed',
   meta_error_2201: 'Meta could not verify the callback URL: it was unreachable, protected, or answered with a different verify token',
   meta_error_10: 'the app lacks the permission (App Review or business verification)',
   other_app: 'the saved token was issued by a different Meta app than this workspace\'s app',
@@ -160,10 +187,10 @@ const fine = new Set(['ok', 'missing', 'configured'])
 
 /** A standalone troubleshooting prompt for what is still broken, or null when nothing is. Holds IDs and Meta codes only. */
 export function buildFixPrompt(input: {
-  accountId: string; row: StoredMetaIntegration | null; webhookUrl: string
+  accountId: string; row: StoredMetaIntegration | null; webhookUrl: string; webhookUrlSource?: string
   steps: FixStep[]; checks: Record<string, string>; health: WorkspaceHealth
 }) {
-  const { accountId, row, webhookUrl, steps, checks, health } = input
+  const { accountId, row, webhookUrl, webhookUrlSource, steps, checks, health } = input
   const failedSteps = steps.filter(item => item.status === 'failed')
   const failedChecks = Object.entries(checks).filter(([, value]) => !fine.has(value))
   const healthProblems = health.ok ? health.problems : [`check_tokens:${health.error}`]
@@ -176,6 +203,10 @@ export function buildFixPrompt(input: {
     '',
     'Workspace',
     ...line('Production callback URL', webhookUrl),
+    ...line('Callback URL taken from', webhookUrlSource && {
+      vercel_production: 'Vercel production domain (VERCEL_PROJECT_PRODUCTION_URL)',
+      site_url: 'NEXT_PUBLIC_SITE_URL', request: 'the address the settings page was opened on',
+    }[webhookUrlSource]),
     ...line('Workspace ID', accountId),
     ...line('Meta app ID', row?.appId),
     ...line('Facebook Page ID', row?.pageId),

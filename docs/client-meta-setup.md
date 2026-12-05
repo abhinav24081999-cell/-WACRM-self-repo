@@ -130,9 +130,12 @@ credentials can repair, then checks again:
   account, but only when the WhatsApp connection's own token reads the saved
   dataset.
 
-The callback URL is always the production address (`NEXT_PUBLIC_SITE_URL`,
-else Vercel's production domain), even when settings were opened on a
-per-deployment URL: Meta can't verify a protected preview URL (error 2201).
+The callback URL is the production address: Vercel's production domain,
+else `NEXT_PUBLIC_SITE_URL`, even when settings were opened on a
+per-deployment URL (Meta can't verify a protected preview URL, error 2201).
+Placeholder hosts such as `crm.example.com` are ignored. Before asking Meta,
+Fix calls the callback itself with a random verify token (never the real
+one) and stops if WACRM's webhook route doesn't answer.
 
 It never subscribes with a token issued by another app, never creates a
 dataset and never shows a secret. Whatever is still broken comes back as a
