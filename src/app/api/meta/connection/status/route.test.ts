@@ -95,6 +95,7 @@ it.each([
     );
     expect(await (await check(channel)).json()).toEqual({
       status: 'verificationFailed',
+      reason: 'missingSubscription',
     });
   }
 );
@@ -103,6 +104,7 @@ it('reports invalid credentials and allows a subsequent check', async () => {
   mocks.inspect.mockRejectedValueOnce(new Error('Meta unavailable'));
   expect(await (await check('leads')).json()).toEqual({
     status: 'verificationFailed',
+    reason: 'providerError',
   });
   expect(graph).not.toHaveBeenCalled();
   graph.mockResolvedValueOnce(
@@ -120,4 +122,25 @@ it('does not contact Meta when no credentials are configured or the caller is de
   expect((await check('messenger')).status).toBe(403);
   expect(graph).not.toHaveBeenCalled();
   expect(mocks.inspect).not.toHaveBeenCalled();
+});
+
+it('distinguishes missing permissions from expired credentials', async () => {
+  mocks.inspect.mockResolvedValueOnce({
+    appId: '123',
+    valid: true,
+    scopes: [],
+  });
+  mocks.inspect.mockResolvedValueOnce({
+    appId: '123',
+    valid: false,
+    scopes: [],
+  });
+
+  expect(await (await check('leads')).json()).toMatchObject({
+    reason: 'missingPermissions',
+  });
+  expect(await (await check('leads')).json()).toMatchObject({
+    reason: 'invalidToken',
+  });
+  expect(graph).not.toHaveBeenCalled();
 });

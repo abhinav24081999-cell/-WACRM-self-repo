@@ -58,14 +58,18 @@ Immediate runs share a per-workspace budget (`RATE_LIMITS.capiDispatch`); the
 scheduled run picks up anything it defers. Suspended or expired workspaces, and
 those without the Conversions API feature, send nothing.
 
-Only **Qualified** and **Converted** are sent to the ad platforms. Every other
-stage (New, Interested, Junk and the rest) stays in the CRM. Marking a lead
-Converted also queues its Qualified event first, with the time it was
-qualified, so Meta receives the stages in order.
+Instant Forms can share **New Lead**, **Interested**, **Qualified**, **In Process**,
+**Converted**, **Junk** and **Not Interested**. The first event is queued for
+eligible submissions using their original Meta lead ID and submission time.
+Qualified and Converted are the recommended optimization signals. Operational
+statuses (**Busy**, **No Response** and **Follow-up**) have independent history
+and never queue events. A direct move to Converted records the actual
+transition without creating a Qualified transition.
+
 
 | Source | Milestones | Destination |
 | --- | --- | --- |
-| Meta Instant Forms | Qualified, Converted | Meta CRM dataset with the event names mapped to the advertiser's funnel |
+| Meta Instant Forms | Configured lifecycle stages | Meta CRM dataset with the event names mapped to the advertiser's funnel |
 | WhatsApp (Click-to-WhatsApp), Instagram Direct, Messenger | Qualified, Converted | Channel-specific Meta dataset using `QualifiedLead` and, for Converted, `Purchase` with the lead's deal value |
 | Google Lead Forms and Google-attributed website forms | Qualified, Converted | Google Ads conversion action IDs through Data Manager |
 
@@ -120,7 +124,7 @@ again after saving.
    The `SOCIAL_*` environment variables and the `instagram-inbox` edge
    function remain only for the older single-workspace setup.
 3. For Instant Form conversions, save the CRM dataset ID and its Conversions
-   API token. WACRM adds automatic Qualified and Converted rules.
+   API token. WACRM adds the recommended Instant Form lifecycle rules without replacing saved rules.
 4. For Click-to-WhatsApp, connect WhatsApp first, then click **Find WhatsApp
    dataset**. WACRM finds or creates the WhatsApp Business Account's dataset,
    uses the WhatsApp token unless another one is saved, and adds automatic

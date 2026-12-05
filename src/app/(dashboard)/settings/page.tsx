@@ -98,7 +98,7 @@ function SettingsPageInner() {
     members: <MembersTab />,
     api: <ApiKeysSettings />,
     webhooks: <WebhookManager />,
-    'conversion-feedback': <ConversionFeedbackSettings onSelect={go} />,
+    'conversion-feedback': <ConversionFeedbackSettings key={accountId} />,
     plan: <PlanPanel />,
   };
 

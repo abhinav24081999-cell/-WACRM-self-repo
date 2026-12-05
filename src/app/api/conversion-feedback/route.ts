@@ -1,5 +1,6 @@
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { configuredSources, liveFeedbackEnabled, metaTestCode } from '@/lib/conversions/providers'
+import { instantFormEventDefaults, metaDefaultRules } from '@/lib/conversions/meta-defaults'
 import { drainConversionQueue } from '@/lib/conversions/worker'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { formConnectionFor, formVerifyTokenFor, loadConversionSettings } from '@/lib/meta/integration'
@@ -14,15 +15,16 @@ export async function GET() {
     const settings = await loadConversionSettings(accountId)
     const sources = configuredSources(settings)
     const available = sources.length > 0
-    // The newest event Meta accepted per source: proof of delivery, unlike a saved setup.
-    const lastAccepted = Object.fromEntries((await Promise.all(sources.map(async source => {
+    const latestBySource = async (state: 'accepted' | 'tested') => Object.fromEntries((await Promise.all(sources.map(async source => {
       const { data } = await supabaseAdmin().from('conversion_feedback_events').select('sent_at')
-        .eq('account_id', accountId).eq('source', source).eq('state', 'accepted').not('sent_at', 'is', null)
+        .eq('account_id', accountId).eq('source', source).eq('state', state).not('sent_at', 'is', null)
         .order('sent_at', { ascending: false }).limit(1).maybeSingle<{ sent_at: string }>()
       return data ? [[source, data.sent_at]] : []
     }))).flat())
+    const [lastAccepted, lastTested] = await Promise.all([latestBySource('accepted'), latestBySource('tested')]);
     return Response.json({
       lastAccepted,
+      lastTested,
       // `sendEnabled` is the workspace's "Send to Meta" switch; `live` is whether events actually go live here.
       available, sources, live: available && liveFeedbackEnabled(settings), sendEnabled: settings.live,
       metaTestSources: sources.filter(source => Boolean(metaTestCode(source, settings))),
@@ -50,10 +52,20 @@ export async function POST(request: Request) {
     let body
     try { body = JSON.parse(raw) } catch { return new Response(null, { status: 400 }) }
     if (body?.action === 'run') return Response.json(await drainConversionQueue(accountId))
+    if (body?.action === 'restore_meta_defaults') {
+      const rules = metaDefaultRules(accountId, configuredSources(settings))
+      if (!rules.length || process.env.VERCEL_ENV === 'preview') return new Response(null, { status: 409 })
+      const { error } = await supabaseAdmin().from('conversion_feedback_rules')
+        .upsert(rules, { onConflict: 'account_id,source,stage' })
+      return new Response(null, { status: error ? 503 : 204 })
+    }
     if (body?.action === 'save') {
       // Rules are always live; a channel's Test Events code decides whether its events are tests.
       const { source, stage, destination, delivery } = body.rule ?? {}
-      if (typeof source !== 'string' || !['qualified', 'converted'].includes(stage) ||
+      const stages = source === 'meta_instant_form'
+        ? Object.keys(instantFormEventDefaults)
+        : ['qualified', 'converted']
+      if (typeof source !== 'string' || !stages.includes(stage) ||
         typeof destination !== 'string' || !/^[a-z\d_ ]{1,80}$/i.test(destination) ||
         !['manual', 'automatic', 'off'].includes(delivery)) {
         return new Response(null, { status: 400 })

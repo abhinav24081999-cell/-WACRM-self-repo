@@ -12,9 +12,18 @@ import { META_GRAPH_VERSION } from '../../../../../../supabase/functions/_shared
 
 export const maxDuration = 30;
 
-function result(status: 'connected' | 'notConfigured' | 'verificationFailed') {
+function result(
+  status: 'connected' | 'notConfigured' | 'verificationFailed',
+  reason?:
+    | 'missingCredentials'
+    | 'invalidToken'
+    | 'wrongApp'
+    | 'missingPermissions'
+    | 'missingSubscription'
+    | 'providerError'
+) {
   return Response.json(
-    { status },
+    { status, reason },
     { headers: { 'Cache-Control': 'private, no-store' } }
   );
 }
@@ -46,12 +55,14 @@ export async function GET(request: Request) {
       return result(
         row?.pageId || row?.pageAccessToken
           ? 'verificationFailed'
-          : 'notConfigured'
+          : 'notConfigured',
+        row?.pageId || row?.pageAccessToken ? 'missingCredentials' : undefined
       );
     }
 
     const appId = row?.appId ?? (await metaAppIdFor(accountId));
-    if (!appId || !appSecret) return result('verificationFailed');
+    if (!appId || !appSecret)
+      return result('verificationFailed', 'missingCredentials');
     const field = channel === 'leads' ? 'leadgen' : 'messages';
     const required = [
       channel === 'leads' ? 'leads_retrieval' : 'pages_messaging',
@@ -64,12 +75,13 @@ export async function GET(request: Request) {
 
     try {
       const token = await inspectToken(appId, appSecret, accessToken);
-      if (
-        token.appId !== appId ||
-        tokenHealth(token, []).status === 'error' ||
-        !required.every((scope) => token.scopes.includes(scope))
-      ) {
-        return result('verificationFailed');
+      if (tokenHealth(token, []).status === 'error') {
+        return result('verificationFailed', 'invalidToken');
+      }
+      if (token.appId !== appId)
+        return result('verificationFailed', 'wrongApp');
+      if (!required.every((scope) => token.scopes.includes(scope))) {
+        return result('verificationFailed', 'missingPermissions');
       }
 
       while (true) {
@@ -79,18 +91,16 @@ export async function GET(request: Request) {
           redirect: 'error',
           signal,
         });
-        if (!response.ok) return result('verificationFailed');
+        if (!response.ok) return result('verificationFailed', 'providerError');
         const apps = (await response.json()) as {
           data?: { id: string; subscribed_fields?: string[] }[];
           paging?: { next?: string; cursors?: { after?: string } };
         };
         const subscription = apps.data?.find((app) => app.id === appId);
         if (subscription) {
-          return result(
-            subscription.subscribed_fields?.includes(field)
-              ? 'connected'
-              : 'verificationFailed'
-          );
+          return subscription.subscribed_fields?.includes(field)
+            ? result('connected')
+            : result('verificationFailed', 'missingSubscription');
         }
         const cursor = apps.paging?.cursors?.after;
         if (
@@ -98,12 +108,12 @@ export async function GET(request: Request) {
           !cursor ||
           cursor === subscriptionUrl.searchParams.get('after')
         ) {
-          return result('verificationFailed');
+          return result('verificationFailed', 'missingSubscription');
         }
         subscriptionUrl.searchParams.set('after', cursor);
       }
     } catch {
-      return result('verificationFailed');
+      return result('verificationFailed', 'providerError');
     }
   } catch (error) {
     return toErrorResponse(error);

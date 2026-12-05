@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ChevronDown,
   ClipboardList,
+  ChartNoAxesCombined,
   MessageCircle,
   MessagesSquare,
   Settings2,
@@ -21,6 +22,7 @@ import {
   whatsappVerification,
   type Verification,
 } from './meta-verification';
+import { ConversionFeedbackSettings } from './conversion-feedback-settings';
 import { WhatsAppConfig } from './whatsapp-config';
 import type { SettingsSection } from './settings-sections';
 
@@ -49,6 +51,7 @@ const sharedGuide = [
   'paste',
 ] as const;
 const overviewHref = '/settings?tab=meta';
+const conversionsHref = `${overviewHref}&setup=conversions`;
 const sharedHref = `${overviewHref}&setup=app`;
 
 function ServiceVerification({
@@ -64,6 +67,7 @@ function ServiceVerification({
     revision: number;
     attempt: number;
     status: Verification;
+    reason?: string;
   }>();
   const status =
     result?.revision === revision && result.attempt === attempt
@@ -74,6 +78,7 @@ function ServiceVerification({
     const controller = new AbortController();
     async function verify() {
       let status: Verification = 'verificationFailed';
+      let reason: string | undefined;
       try {
         const endpoint =
           channel === 'whatsapp'
@@ -85,6 +90,7 @@ function ServiceVerification({
         });
         if (response.ok) {
           const payload = await response.json();
+          if (typeof payload.reason === 'string') reason = payload.reason;
           if (channel === 'whatsapp') status = whatsappVerification(payload);
           else if (
             payload.status === 'connected' ||
@@ -95,7 +101,8 @@ function ServiceVerification({
       } catch {
         // The retry control handles transport failures as well as failed Meta checks.
       }
-      if (!controller.signal.aborted) setResult({ revision, attempt, status });
+      if (!controller.signal.aborted)
+        setResult({ revision, attempt, status, reason });
     }
     void verify();
     return () => controller.abort();
@@ -104,6 +111,13 @@ function ServiceVerification({
   return (
     <div className="flex flex-wrap items-center gap-1">
       <MetaVerification status={status} />
+      {status === 'verificationFailed' &&
+        result?.reason &&
+        t.has(`recovery.${result.reason}`) && (
+          <p className="text-muted-foreground basis-full text-xs">
+            {t(`recovery.${result.reason}`)}
+          </p>
+        )}
       {status === 'verificationFailed' && (
         <Button
           type="button"
@@ -144,7 +158,7 @@ export function MetaConnection({
   const refresh = () => setRevision((value) => value + 1);
   const channel = serviceIds.find((id) => id === setup);
 
-  if (!channel && setup !== 'app') {
+  if (!channel && setup !== 'app' && setup !== 'conversions') {
     return (
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{t('title')}</h2>
@@ -173,6 +187,24 @@ export function MetaConnection({
               </Link>
             </article>
           ))}
+          <article className="bg-card flex min-w-0 flex-col gap-3 rounded-xl border p-4">
+            <div className="flex items-center gap-3">
+              <ChartNoAxesCombined aria-hidden className="size-5" />
+              <h3 className="font-semibold">{t('workspace.conversions')}</h3>
+            </div>
+            <Link
+              href={conversionsHref}
+              className={buttonVariants({
+                variant: 'outline',
+                className: 'mt-auto justify-between',
+              })}
+              aria-label={t('workspace.openService', {
+                service: t('workspace.conversions'),
+              })}
+            >
+              {t('open')} <ArrowRight aria-hidden />
+            </Link>
+          </article>
         </div>
         <Link
           href={sharedHref}
@@ -193,7 +225,9 @@ export function MetaConnection({
       >
         <ArrowLeft aria-hidden /> {t('workspace.back')}
       </Link>
-      {channel === 'whatsapp' ? (
+      {setup === 'conversions' ? (
+        <ConversionFeedbackSettings />
+      ) : channel === 'whatsapp' ? (
         <WhatsAppConfig />
       ) : channel ? (
         <>
@@ -207,7 +241,6 @@ export function MetaConnection({
           <MetaAppSettings channel={channel} onChanged={refresh} />
           <Link
             href={sharedHref}
-            replace
             className={buttonVariants({ variant: 'ghost' })}
           >
             <Settings2 aria-hidden /> {t('workspace.shared')}
