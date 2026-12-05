@@ -5,9 +5,10 @@ your Facebook Page and Instagram account, and what Meta charges for messages
 all belong to your business. WACRM is the software you use with them.
 
 In WACRM, **Settings → Meta Connections** has separate setup cards for
-Meta Lead Forms, Facebook Messenger and WhatsApp. Each setup has an optional
-**Setup Guide**, and shared app credentials and datasets are under **Meta app
-settings**. Lead Forms and Messenger share the Facebook Page credentials.
+Meta Lead Forms, Facebook Messenger, WhatsApp and Conversions API. Expand
+**Setup Guide** for service instructions or **Where do I find this?** beneath
+a credential field. Shared credentials, webhooks and dataset setup are under
+**Meta app settings**. Lead Forms and Messenger share the Facebook Page credentials.
 
 The green **Connected** check appears after a live verification. WACRM checks
 the Page token and the app's webhook fields for Lead Forms and Messenger. For

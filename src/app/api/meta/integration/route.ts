@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
+import { metaDefaultRules } from '@/lib/conversions/meta-defaults'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { readMetaIntegration, readSocialConnection, readWhatsAppToken } from '@/lib/meta/integration-store'
 import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
@@ -48,19 +49,12 @@ function metaFailure(error: unknown) {
 
 /** Creates the recommended rules once the matching destination exists. Rules the workspace already has are kept. */
 async function ensureDefaultRules(accountId: string, sources: { forms?: boolean; whatsapp?: boolean; messenger?: boolean; instagram?: boolean }) {
-  const messaging = (source: string) => [
-    { source, stage: 'qualified', destination: 'QualifiedLead' },
-    { source, stage: 'converted', destination: 'Purchase' },
-  ]
-  const rows = [
-    ...(sources.forms ? [
-      { source: 'meta_instant_form', stage: 'qualified', destination: 'Qualified Lead' },
-      { source: 'meta_instant_form', stage: 'converted', destination: 'Converted' },
-    ] : []),
-    ...(sources.whatsapp ? messaging('whatsapp') : []),
-    ...(sources.messenger ? messaging('messenger') : []),
-    ...(sources.instagram ? messaging('instagram_dm') : []),
-  ].map(rule => ({ ...rule, account_id: accountId, delivery: 'automatic', test_mode: false }))
+  const rows = metaDefaultRules(accountId, [
+    ...(sources.forms ? ['meta_instant_form'] : []),
+    ...(sources.whatsapp ? ['whatsapp'] : []),
+    ...(sources.messenger ? ['messenger'] : []),
+    ...(sources.instagram ? ['instagram_dm'] : []),
+  ])
   if (!rows.length) return
   const { error } = await supabaseAdmin().from('conversion_feedback_rules')
     .upsert(rows, { onConflict: 'account_id,source,stage', ignoreDuplicates: true })

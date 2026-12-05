@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useId, useRef, useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import {
   Eye,
@@ -37,6 +37,16 @@ import type { WhatsAppConfig as WhatsAppConfigType } from '@/types';
 const MASKED_TOKEN = '••••••••••••••••';
 
 type ConnectionStatus = 'connected' | 'disconnected' | 'unknown';
+function CredentialHelp({ children }: { children: React.ReactNode }) {
+  const t = useTranslations('MetaApp');
+  return (
+    <details className="text-xs text-muted-foreground">
+      <summary className="cursor-pointer">{t('fieldHelpLabel')}</summary>
+      <div className="mt-1">{children}</div>
+    </details>
+  );
+}
+
 type ResetReason = 'token_corrupted' | 'meta_api_error' | null;
 
 // Meta ids are decimal digit strings — mirrors the server-side check in
@@ -64,6 +74,7 @@ type WabaSubscription = {
 
 export function WhatsAppConfig() {
   const t = useTranslations('Settings.whatsapp');
+  const fieldId = useId();
   const supabase = createClient();
   // After multi-user, whatsapp_config is one-row-per-account, not
   // one-row-per-user. We pull `accountId` straight off the auth
@@ -781,30 +792,41 @@ export function WhatsAppConfig() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('phoneNumberId')}</Label>
+              <Label htmlFor={`${fieldId}-phoneNumberId`} className="text-muted-foreground">{t('phoneNumberId')}</Label>
               <Input
+                id={`${fieldId}-phoneNumberId`}
                 placeholder={t('phoneNumberIdPlaceholder')}
                 value={phoneNumberId}
                 onChange={(e) => setPhoneNumberId(e.target.value)}
                 className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
               />
+              <CredentialHelp>
+                <p>{t('step3_1')}</p>
+                <p dangerouslySetInnerHTML={{ __html: t.raw('step3_2') }} />
+              </CredentialHelp>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('wabaId')}</Label>
+              <Label htmlFor={`${fieldId}-wabaId`} className="text-muted-foreground">{t('wabaId')}</Label>
               <Input
+                id={`${fieldId}-wabaId`}
                 placeholder={t('wabaIdPlaceholder')}
                 value={wabaId}
                 onChange={(e) => setWabaId(e.target.value)}
                 className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
               />
+              <CredentialHelp>
+                <p>{t('step3_1')}</p>
+                <p dangerouslySetInnerHTML={{ __html: t.raw('step3_3') }} />
+              </CredentialHelp>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('accessToken')}</Label>
+              <Label htmlFor={`${fieldId}-accessToken`} className="text-muted-foreground">{t('accessToken')}</Label>
               <div className="relative">
                 <Input
                   type={showToken ? 'text' : 'password'}
+                  id={`${fieldId}-accessToken`}
                   placeholder={t('accessTokenPlaceholder')}
                   value={accessToken}
                   onChange={(e) => {
@@ -827,6 +849,9 @@ export function WhatsAppConfig() {
                   {showToken ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
+              <CredentialHelp>
+                <p dangerouslySetInnerHTML={{ __html: t.raw('step3_4') }} />
+              </CredentialHelp>
               {config && !tokenEdited && (
                 <p className="text-xs text-muted-foreground">
                   {t('tokenHidden')}
@@ -835,8 +860,9 @@ export function WhatsAppConfig() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('webhookVerifyToken')}</Label>
+              <Label htmlFor={`${fieldId}-webhookVerifyToken`} className="text-muted-foreground">{t('webhookVerifyToken')}</Label>
               <Input
+                id={`${fieldId}-webhookVerifyToken`}
                 placeholder={t('webhookVerifyTokenPlaceholder')}
                 value={verifyToken}
                 onChange={(e) => {
@@ -851,15 +877,14 @@ export function WhatsAppConfig() {
                 }}
                 className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
               />
-              <p className="text-xs text-muted-foreground">
-                {config?.verify_token && !verifyEdited
-                  ? t('webhookVerifyTokenSaved')
-                  : t('webhookVerifyTokenHint')}
-              </p>
+              {config?.verify_token && !verifyEdited && (
+                <p className="text-xs text-muted-foreground">{t('webhookVerifyTokenSaved')}</p>
+              )}
+              <CredentialHelp>{t('webhookVerifyTokenHint')}</CredentialHelp>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">
+              <Label htmlFor={`${fieldId}-twoStepPin`} className="text-muted-foreground">
                 {t('twoStepPin')}
                 <span className="ml-1 text-muted-foreground">{t('optional')}</span>
               </Label>
@@ -867,6 +892,7 @@ export function WhatsAppConfig() {
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
+                id={`${fieldId}-twoStepPin`}
                 placeholder={t('pinPlaceholder')}
                 value={pin}
                 onChange={(e) =>
@@ -874,9 +900,9 @@ export function WhatsAppConfig() {
                 }
                 className="bg-muted border-border text-foreground placeholder:text-muted-foreground tracking-widest"
               />
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <CredentialHelp>
                 <span dangerouslySetInnerHTML={{ __html: t('pinHint') }} />
-              </p>
+              </CredentialHelp>
             </div>
           </CardContent>
         </Card>

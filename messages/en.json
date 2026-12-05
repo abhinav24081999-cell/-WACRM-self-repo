@@ -695,6 +695,9 @@
       "notLinkedToAccount": "Your profile is not linked to an account."
     },
     "leads": {
+      "operationalStatus": "Operational status",
+      "noOperationalStatus": "None",
+      "operationalTransition": "Operational status changed from {from} to {to}",
       "add": "Add lead",
       "back": "Back to leads",
       "loading": "Loading…",
@@ -723,6 +726,7 @@
       "previous": "Previous",
       "next": "Next",
       "statuses": {
+        "follow_up": "Follow-up",
         "new": "New",
         "interested": "Interested",
         "not_interested": "Not interested",
@@ -1766,6 +1770,13 @@
     }
   },
   "ConversionFeedback": {
+    "verifyDatasets": "Verify dataset access",
+    "checkingDatasets": "Verifying datasets…",
+    "datasetVerified": "Meta confirmed dataset access.",
+    "datasetMissing": "No dataset credentials saved for this channel.",
+    "datasetCheckFailed": "Could not verify dataset access. Check the dataset and token in Meta app settings.",
+    "restoreMetaDefaults": "Restore recommended Meta rules",
+    "restoreMetaDefaultsConfirm": "Replace the current Meta event names and delivery options with the defaults?",
     "title": "Send Qualified and Converted to Meta",
     "loadError": "Could not load conversion rules or history.",
     "adminOnly": "Only workspace admins can manage conversion feedback.",
@@ -1804,14 +1815,14 @@
     "sendingOn": "Sending to Meta is on.",
     "sendingOff": "Sending to Meta is paused. New events wait until you turn it back on.",
     "channel": {
-      "working": "Ready: Qualified and Converted go to Meta automatically.",
+      "working": "Configured for sending. Check the latest API acceptance below.",
       "testing": "Test code saved: these events show in Test Events but still count for ads. Use a code only with a test dataset.",
       "paused": "Paused: turn on Send to Meta.",
       "setup": "Needs setup: connect its dataset on the Meta connection page."
     },
     "setUp": "Set up",
     "goLive": "Go live",
-    "stagesHelp": "Only Qualified and Converted are sent. A converted chat is sent as a Purchase, so add the deal value when you mark it Converted.",
+    "stagesHelp": "Instant Forms can share configured lifecycle stages. Qualified and Converted are the recommended optimization signals. Messaging purchases require a deal value.",
     "testEvent": "Test event",
     "reason": "Reason: {reason}",
     "retried": "Sent again.",
@@ -1830,6 +1841,7 @@
       "end": "All leads from this form are done.",
       "failed": "Could not import leads from Meta."
     },
+    "lastTested": "Last test accepted by API: {date}",
     "lastAccepted": "Last accepted by Meta: {date}",
     "noneAccepted": "Meta has not accepted an event yet.",
     "requeued": "Queued again. It will be sent at the next run."
@@ -3455,6 +3467,21 @@
     }
   },
   "MetaApp": {
+    "fieldHelpLabel": "Where do I find this?",
+    "fieldHelp": {
+      "appId": "Meta for Developers → My Apps → select your app → App Settings → Basic. Copy the App ID.",
+      "appSecret": "Meta for Developers → App Settings → Basic → App Secret. Choose Show and copy the secret.",
+      "pageId": "Open the Facebook Page → About → Page transparency. Copy its Page ID.",
+      "pageAccessToken": "Meta for Developers → Tools → Graph API Explorer. Select this app and the Page, then obtain a Page access token with the permissions in the service guide.",
+      "crmDatasetId": "Events Manager → Data Sources → select the CRM dataset → Settings. Copy the Dataset ID.",
+      "crmAccessToken": "Events Manager → your CRM dataset → Settings → Conversions API. Generate or obtain the token authorized for this dataset.",
+      "whatsappAccessToken": "Business Settings → Users → System users. Generate a token for this app with access to the WhatsApp account and the required WhatsApp permissions.",
+      "adsAccessToken": "Business Settings → Users → System users. Select a user with access to the ad account and generate a token with ads_read.",
+      "crmTestCode": "Events Manager → Data Sources → select the matching dataset → Test Events. Copy the server test event code. Use a dedicated test dataset.",
+      "whatsappTestCode": "Events Manager → Data Sources → select the matching dataset → Test Events. Copy the server test event code. Use a dedicated test dataset.",
+      "messengerTestCode": "Events Manager → Data Sources → select the matching dataset → Test Events. Copy the server test event code. Use a dedicated test dataset.",
+      "instagramTestCode": "Events Manager → Data Sources → select the matching dataset → Test Events. Copy the server test event code. Use a dedicated test dataset."
+    },
     "title": "Your Meta app",
     "description": "Connect your own Meta app. WACRM receives your Instant Form and Click-to-WhatsApp leads and sends Qualified and Converted back to Meta.",
     "webhookTitle": "Meta webhook",
@@ -3516,7 +3543,7 @@
       "page_mismatch": "Meta returned a different Page. Check the Page ID and token.",
       "social_not_connected": "Connect Instagram & Messenger first."
     },
-    "stagesHelp": "Only Qualified and Converted are sent to Meta. A converted chat lead is sent as a Purchase with its deal value. Every other stage stays in the CRM.",
+    "stagesHelp": "Instant Forms can share configured lifecycle stages. Qualified and Converted are the recommended optimization signals. Messaging purchases require a deal value.",
     "appTitle": "Meta app",
     "appHelp": "Your app's ID and secret, from App settings → Basic in Meta for Developers. Use Check connection to confirm them.",
     "appConnected": "Connected to the Meta app {name}.",
@@ -3533,8 +3560,17 @@
     "testHelp": "Leave these empty for normal sending. A Test Events code makes this channel's events show in Events Manager → Test Events, but Meta still counts them for ads, so use one only with a separate test dataset."
   },
   "MetaConnection": {
+    "recovery": {
+      "missingCredentials": "Save the missing Meta app or Page credentials, then verify again.",
+      "invalidToken": "Replace the invalid or expired Page token, then verify again.",
+      "wrongApp": "Use a Page token issued for this Meta app.",
+      "missingPermissions": "Grant the Page token the permissions listed in the setup guide.",
+      "missingSubscription": "Connect the Page to subscribe the required webhook.",
+      "providerError": "Meta could not complete this check. Try verifying again."
+    },
     "title": "Meta Connections",
     "workspace": {
+      "conversions": "Conversions API",
       "leads": "Meta Lead Forms",
       "messenger": "Facebook Messenger",
       "whatsapp": "WhatsApp",

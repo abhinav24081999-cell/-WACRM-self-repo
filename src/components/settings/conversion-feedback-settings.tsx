@@ -3,15 +3,16 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/use-auth';
 import { useCan } from '@/hooks/use-can';
 import { createClient } from '@/lib/supabase/client';
+import { instantFormEventDefaults } from '@/lib/conversions/meta-defaults';
 import { cn } from '@/lib/utils';
-import type { SettingsSection } from './settings-sections';
 
 const sources = [
   'meta_instant_form',
@@ -28,7 +29,15 @@ const metaChannels = [
   'messenger',
 ] as const;
 type Source = (typeof sources)[number];
-type Stage = 'qualified' | 'converted';
+const datasetCheckKey: Partial<Record<Source, string>> = {
+  meta_instant_form: 'crmDataset',
+  whatsapp: 'whatsappDataset',
+  instagram_dm: 'instagramDataset',
+  messenger: 'messengerDataset',
+};
+const standardStages = ['qualified', 'converted'] as const;
+type Stage = keyof typeof instantFormEventDefaults;
+const instantFormStages = Object.keys(instantFormEventDefaults) as Stage[];
 type Delivery = 'manual' | 'automatic' | 'off';
 type Rule = {
   source: Source;
@@ -51,6 +60,7 @@ type Connection = {
   sendEnabled: boolean;
   metaTestSources: Source[];
   /** When Meta last accepted an event from each source. Setup alone is not proof of delivery. */
+  lastTested?: Partial<Record<Source, string>>;
   lastAccepted: Partial<Record<Source, string>>;
 };
 type ChannelStatus = 'working' | 'testing' | 'paused' | 'setup';
@@ -79,11 +89,7 @@ function isGoogle(source: Source) {
  * which channels work, holds the one "Send to Meta" switch and lists recent events. Keys live on the
  * Meta connection page; rule tweaks and the Instant Form import sit under Advanced.
  */
-export function ConversionFeedbackSettings({
-  onSelect,
-}: {
-  onSelect: (section: SettingsSection) => void;
-}) {
+export function ConversionFeedbackSettings() {
   const t = useTranslations('ConversionFeedback');
   const lead = useTranslations('Contacts.leads');
   const format = useFormatter();
@@ -95,6 +101,11 @@ export function ConversionFeedbackSettings({
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [datasetChecks, setDatasetChecks] = useState<Record<
+    string,
+    string
+  > | null>(null);
+  const [checkingDatasets, setCheckingDatasets] = useState(false);
 
   useEffect(() => {
     if (!accountId || !canEdit) return;
@@ -132,6 +143,24 @@ export function ConversionFeedbackSettings({
       active = false;
     };
   }, [accountId, canEdit, revision]);
+
+  async function verifyDatasets() {
+    setCheckingDatasets(true);
+    setDatasetChecks(null);
+    try {
+      const response = await fetch('/api/meta/integration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'check' }),
+      });
+      if (!response.ok) throw new Error();
+      setDatasetChecks(await response.json());
+    } catch {
+      toast.error(t('datasetCheckFailed'));
+    } finally {
+      setCheckingDatasets(false);
+    }
+  }
 
   async function setSending(enabled: boolean) {
     setBusy(true);
@@ -222,9 +251,23 @@ export function ConversionFeedbackSettings({
             {t('loadError')}
           </p>
         )}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={checkingDatasets}
+          onClick={() => void verifyDatasets()}
+        >
+          {t(checkingDatasets ? 'checkingDatasets' : 'verifyDatasets')}
+        </Button>
         <ul className="divide-y rounded-lg border">
           {channels.map((source) => {
             const status = statusOf(source);
+            const checkKey = datasetCheckKey[source];
+            const datasetCheck =
+              checkKey && datasetChecks
+                ? (datasetChecks[checkKey] ?? 'missing')
+                : null;
             return (
               <li
                 key={source}
@@ -244,6 +287,17 @@ export function ConversionFeedbackSettings({
                   <p className="text-muted-foreground text-xs">
                     {t(`channel.${status}`)}
                   </p>
+                  {datasetCheck && (
+                    <p role="status" className="text-muted-foreground text-xs">
+                      {t(
+                        datasetCheck === 'ok'
+                          ? 'datasetVerified'
+                          : datasetCheck === 'missing'
+                            ? 'datasetMissing'
+                            : 'datasetCheckFailed'
+                      )}
+                    </p>
+                  )}
                   {status !== 'setup' && (
                     <p className="text-muted-foreground text-xs">
                       {connection?.lastAccepted?.[source]
@@ -256,26 +310,35 @@ export function ConversionFeedbackSettings({
                         : t('noneAccepted')}
                     </p>
                   )}
+                  {connection?.lastTested?.[source] && (
+                    <p className="text-muted-foreground text-xs">
+                      {t('lastTested', {
+                        date: format.dateTime(
+                          new Date(connection.lastTested[source]!),
+                          'short'
+                        ),
+                      })}
+                    </p>
+                  )}
                 </div>
                 {status === 'setup' && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onSelect('meta')}
+                  <Link
+                    href="/settings?tab=meta&setup=app"
+                    className={buttonVariants({
+                      size: 'sm',
+                      variant: 'outline',
+                    })}
                   >
                     {t('setUp')}
-                  </Button>
+                  </Link>
                 )}
                 {status === 'testing' && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => onSelect('meta')}
+                  <Link
+                    href="/settings?tab=meta&setup=app"
+                    className={buttonVariants({ size: 'sm', variant: 'ghost' })}
                   >
                     {t('goLive')}
-                  </Button>
+                  </Link>
                 )}
               </li>
             );
@@ -389,21 +452,26 @@ function RuleEditor({
   const messagingEvent =
     rule.stage === 'converted' ? 'Purchase' : 'QualifiedLead';
 
-  async function save(event: FormEvent) {
-    event.preventDefault();
+  async function saveRule(restore = false) {
     if (busy) return;
     setBusy(true);
     try {
       const response = await fetch('/api/conversion-feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'save',
-          rule: {
-            ...rule,
-            destination: messaging ? messagingEvent : rule.destination.trim(),
-          },
-        }),
+        body: JSON.stringify(
+          restore
+            ? { action: 'restore_meta_defaults' }
+            : {
+                action: 'save',
+                rule: {
+                  ...rule,
+                  destination: messaging
+                    ? messagingEvent
+                    : rule.destination.trim(),
+                },
+              }
+        ),
       });
       if (!response.ok) throw new Error();
       toast.success(t('saved'));
@@ -417,7 +485,21 @@ function RuleEditor({
 
   return (
     <div className="space-y-3">
-      <h3 className="font-medium">{t('rulesTitle')}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-medium">{t('rulesTitle')}</h3>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={!available || busy}
+          onClick={() => {
+            if (window.confirm(t('restoreMetaDefaultsConfirm')))
+              void saveRule(true);
+          }}
+        >
+          {t('restoreMetaDefaults')}
+        </Button>
+      </div>
       {!!rules.length && (
         <ul className="grid gap-2 sm:grid-cols-2">
           {rules.map((item) => (
@@ -437,7 +519,13 @@ function RuleEditor({
           ))}
         </ul>
       )}
-      <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void saveRule();
+        }}
+        className="grid gap-3 sm:grid-cols-2"
+      >
         <div className="space-y-1">
           <Label htmlFor={`${id}-source`}>{t('source')}</Label>
           <select
@@ -470,7 +558,10 @@ function RuleEditor({
               setRule({ ...rule, stage: event.target.value as Stage })
             }
           >
-            {(['qualified', 'converted'] as const).map((value) => (
+            {(rule.source === 'meta_instant_form'
+              ? instantFormStages
+              : standardStages
+            ).map((value) => (
               <option key={value} value={value}>
                 {lead(`statuses.${value}`)}
               </option>

@@ -12,9 +12,10 @@ import { MetaStatusBadge } from '@/components/inbox/conversation-labels';
 import { LeadMetaStatus, META_LEAD_SOURCES, useLeadMetaStatus } from './lead-meta-status';
 
 const statuses = [
-  'new', 'interested', 'not_interested', 'busy', 'no_response',
+  'new', 'interested', 'not_interested',
   'in_process', 'qualified', 'converted', 'completed', 'junk',
 ] as const;
+const operationalStatuses = ['busy', 'no_response', 'follow_up'] as const;
 const sources = [
   'manual', 'whatsapp', 'instagram_dm', 'messenger', 'meta_instant_form',
   'google_lead_form', 'website_form', 'other',
@@ -28,11 +29,13 @@ const attributionFields = [
 ] as const;
 
 type Status = (typeof statuses)[number];
+type OperationalStatus = (typeof operationalStatuses)[number];
 
 interface Lead {
   id: string;
   title: string;
   status: Status;
+  operational_status: OperationalStatus | null;
   source: (typeof sources)[number];
   source_detail: string | null;
   ads_platform: 'meta' | 'google' | null;
@@ -46,8 +49,11 @@ interface Lead {
 
 interface StatusChange {
   id: number;
-  previous_status: Status | null;
-  status: Status;
+  previous_status: Status | OperationalStatus | null;
+  status: Status | OperationalStatus;
+  is_operational: boolean;
+  previous_operational_status: OperationalStatus | null;
+  operational_status: OperationalStatus | null;
   changed_by_name: string | null;
   changed_at: string;
 }
@@ -59,7 +65,7 @@ interface ContactScope {
 
 const listPageSize = 25;
 const selectClass = 'h-8 w-full rounded-lg border border-input bg-background px-2 text-sm focus-visible:outline-ring';
-const leadColumns = 'id,title,status,source,source_detail,ads_platform,attribution,form_answers,meta_event_key,deal_value,deal_currency,updated_at';
+const leadColumns = 'id,title,status,operational_status,source,source_detail,ads_platform,attribution,form_answers,meta_event_key,deal_value,deal_currency,updated_at';
 const messagingSources: readonly string[] = ['whatsapp', 'instagram_dm', 'messenger'];
 
 export function ContactLeads({ accountId, contactId }: ContactScope) {
@@ -167,6 +173,7 @@ export function ContactLeads({ accountId, contactId }: ContactScope) {
                     {lead.source === 'meta_instant_form' && lead.source_detail
                       ? lead.source_detail
                       : t(`sources.${lead.source}`)} · {t(`statuses.${lead.status}`)}
+                    {lead.operational_status && <> · {t(`statuses.${lead.operational_status}`)}</>}
                   </span>
                 </button>
                 {capi && <div className="flex min-w-0 max-w-[55%] shrink p-2"><MetaStatusBadge capi={capi} /></div>}
@@ -267,6 +274,7 @@ function LeadForm({ accountId, contactId, lead, canEdit, onSaved, onDelivered, o
       deal_value: dealValue ? Number(dealValue) : null,
       deal_currency: dealCurrency || null,
       status: value('status'),
+      operational_status: value('operational_status') || null,
       source: value('source'),
       source_detail: value('source_detail') || null,
       ads_platform: value('ads_platform') || null,
@@ -311,6 +319,13 @@ function LeadForm({ accountId, contactId, lead, canEdit, onSaved, onDelivered, o
               {sources.map((source) => <option key={source} value={source}>{t(`sources.${source}`)}</option>)}
             </select>
           </div>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor={`${fieldId}-operational-status`}>{t('operationalStatus')}</Label>
+          <select id={`${fieldId}-operational-status`} name="operational_status" className={selectClass} defaultValue={lead?.operational_status ?? ''}>
+            <option value="">{t('noOperationalStatus')}</option>
+            {operationalStatuses.map((status) => <option key={status} value={status}>{t(`statuses.${status}`)}</option>)}
+          </select>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="min-w-0 space-y-1">
@@ -376,7 +391,7 @@ function LeadHistory({ leadId }: { leadId: string }) {
     let active = true;
     const start = page * listPageSize;
     void createClient().from('lead_status_history')
-      .select('id,previous_status,status,changed_by_name,changed_at')
+      .select('id,previous_status,status,is_operational,previous_operational_status,operational_status,changed_by_name,changed_at')
       .eq('lead_id', leadId)
       .order('id', { ascending: false })
       .range(start, start + listPageSize)
@@ -399,7 +414,10 @@ function LeadHistory({ leadId }: { leadId: string }) {
             {history.slice(0, listPageSize).map((change) => (
               <li key={change.id} className="rounded-lg border p-2">
                 <p>
-                  {change.previous_status ? t('transition', {
+                  {change.is_operational ? t('operationalTransition', {
+                    from: change.previous_operational_status ? t(`statuses.${change.previous_operational_status}`) : t('noOperationalStatus'),
+                    to: change.operational_status ? t(`statuses.${change.operational_status}`) : t('noOperationalStatus'),
+                  }) : change.previous_status ? t('transition', {
                     from: t(`statuses.${change.previous_status}`),
                     to: t(`statuses.${change.status}`),
                   }) : t('initialStatus', { status: t(`statuses.${change.status}`) })}

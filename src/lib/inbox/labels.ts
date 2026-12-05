@@ -104,8 +104,8 @@ export function inboxCapiLabel(lead: InboxMetaLead, rule: InboxMetaRule | undefi
       : Boolean(rule?.messagingAccount) && lead.meta_event_key.split(":", 3)[1] === rule?.messagingAccount;
 
   // Opening a thread is not a submitted lead. Only a reached Qualified or Converted stage with a rule is unsent.
-  const reached = (stage: MetaStage) => lead.status === stage || lead.status === "converted" && stage === "qualified" ||
-    lead.lead_status_history.some(entry => entry.status === stage || entry.status === "converted" && stage === "qualified");
+  const reached = (stage: MetaStage) => lead.status === stage ||
+    lead.lead_status_history.some(entry => entry.status === stage);
   const unsent = (["converted", "qualified"] as const).find(stage => {
     const stageRule = rule?.stages[stage];
     return stageRule && attributable && reached(stage) && (!newest || stageRank[newest.stage] <= stageRank[stage]) &&

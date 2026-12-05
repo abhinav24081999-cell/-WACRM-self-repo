@@ -68,9 +68,17 @@ it('encrypts secrets, creates a verify token, and adds the recommended form rule
   expect(saved.verify_token).toMatch(/^enc\(/)
   expect(saved).not.toHaveProperty('page_access_token')
   expect(upsert.mock.calls[1][0]).toEqual([
-    expect.objectContaining({ source: 'meta_instant_form', stage: 'qualified', delivery: 'automatic', test_mode: false }),
-    expect.objectContaining({ source: 'meta_instant_form', stage: 'converted', delivery: 'automatic', test_mode: false }),
-  ])
+    ['new', 'Lead'],
+    ['interested', 'Interested'],
+    ['qualified', 'Qualified Lead'],
+    ['in_process', 'InProcess'],
+    ['converted', 'Converted'],
+    ['junk', 'JunkLead'],
+    ['not_interested', 'NotInterested'],
+  ].map(([stage, destination]) => ({
+    account_id: account, source: 'meta_instant_form', stage, destination,
+    delivery: 'automatic', test_mode: false,
+  })))
   expect(upsert.mock.calls[1][1]).toMatchObject({ ignoreDuplicates: true })
 })
 

@@ -282,6 +282,12 @@ export function MetaAppSettings({
                   setValues({ ...values, [field]: event.target.value })
                 }
               />
+              <details className="text-muted-foreground text-xs">
+                <summary className="cursor-pointer">
+                  {t('fieldHelpLabel')}
+                </summary>
+                <p className="mt-1">{t(`fieldHelp.${field}`)}</p>
+              </details>
             </div>
           );
         })}
@@ -330,8 +336,10 @@ export function MetaAppSettings({
         <p className="text-muted-foreground text-sm">{t('description')}</p>
       </div>
 
-      <div className="bg-muted space-y-2 rounded-lg p-3 text-sm">
-        <p className="font-medium">{t('webhookTitle')}</p>
+      <details className="bg-muted space-y-2 rounded-lg p-3 text-sm">
+        <summary className="cursor-pointer font-medium">
+          {t('webhookTitle')}
+        </summary>
         <p className="text-muted-foreground">{t('webhookHelp')}</p>
         <dl className="grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-3">
           <dt className="text-muted-foreground">{t('callbackUrl')}</dt>
@@ -351,7 +359,7 @@ export function MetaAppSettings({
             ))}
           </dd>
         </dl>
-      </div>
+      </details>
 
       <form onSubmit={save} className="space-y-4">
         {groups.map((group) => (

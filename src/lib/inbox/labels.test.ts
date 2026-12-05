@@ -56,9 +56,9 @@ it("labels unsent Instant Form and WhatsApp conversions, and explains a missing 
     .toEqual({status: "skipped", test: false, stage: "converted", issue: "value"});
   expect(inboxCapiLabel({...converted, conversion_feedback_events: [event, purchase]}, whatsappRule, false)?.latest)
     .toEqual({status: "accepted", test: false, stage: "converted"});
-  // Without a Converted rule, a converted chat only reports Qualified.
-  expect(inboxCapiLabel(converted, {messagingAccount: "123", stages: {qualified: {test_mode: false}}}, false)?.latest)
-    .toEqual({status: "not_sent", test: false, stage: "qualified"});
+  // A direct conversion has no qualification to report.
+  expect(inboxCapiLabel(converted, {messagingAccount: "123", stages: {qualified: {test_mode: false}}}, false))
+    .toBeUndefined();
 });
 
 it.each(["pending", "sending", "retrying", "failed", "skipped", "needs_review", "accepted"] as const)

@@ -695,6 +695,9 @@
       "notLinkedToAccount": "Tu perfil no está vinculado a una cuenta."
     },
     "leads": {
+      "operationalStatus": "Estado operativo",
+      "noOperationalStatus": "Ninguno",
+      "operationalTransition": "El estado operativo cambió de {from} a {to}",
       "formAnswers": "Respuestas del formulario",
       "unknownAttribution": "Desconocida",
       "add": "Añadir lead",
@@ -723,6 +726,7 @@
       "previous": "Anterior",
       "next": "Siguiente",
       "statuses": {
+        "follow_up": "Seguimiento",
         "new": "Nuevo",
         "interested": "Interesado",
         "not_interested": "No interesado",
@@ -1766,6 +1770,13 @@
     }
   },
   "ConversionFeedback": {
+    "verifyDatasets": "Verificar acceso a los datos",
+    "checkingDatasets": "Verificando conjuntos de datos…",
+    "datasetVerified": "Meta confirmó el acceso al conjunto.",
+    "datasetMissing": "Este canal no tiene credenciales del conjunto guardadas.",
+    "datasetCheckFailed": "No se pudo verificar el acceso. Revisa el conjunto y el token en la configuración de Meta.",
+    "restoreMetaDefaults": "Restaurar reglas recomendadas de Meta",
+    "restoreMetaDefaultsConfirm": "¿Reemplazar los nombres de eventos y las opciones de envío de Meta por los valores predeterminados?",
     "title": "Enviar Calificado y Convertido a Meta",
     "loadError": "No se pudieron cargar las reglas o el historial.",
     "adminOnly": "Solo los administradores pueden gestionar las conversiones.",
@@ -1804,14 +1815,14 @@
     "sendingOn": "El envío a Meta está activado.",
     "sendingOff": "El envío a Meta está en pausa. Los nuevos eventos esperan hasta que lo vuelvas a activar.",
     "channel": {
-      "working": "Listo: Calificado y Convertido se envían a Meta automáticamente.",
+      "working": "Envío configurado. Consulta abajo la última aceptación de la API.",
       "testing": "Código de prueba guardado: estos eventos aparecen en Test Events, pero siguen contando para los anuncios. Usa un código solo con un conjunto de datos de prueba.",
       "paused": "En pausa: activa Enviar a Meta.",
       "setup": "Falta configurar: conecta su conjunto de datos en la página de conexión con Meta."
     },
     "setUp": "Configurar",
     "goLive": "Pasar a real",
-    "stagesHelp": "Solo se envían Calificado y Convertido. Un chat convertido se envía como Purchase, así que añade el valor del trato al marcarlo como Convertido.",
+    "stagesHelp": "Los formularios instantáneos pueden compartir las etapas configuradas. Calificado y Convertido son las señales de optimización recomendadas. Las compras por mensaje requieren un importe.",
     "testEvent": "Evento de prueba",
     "reason": "Motivo: {reason}",
     "retried": "Enviado de nuevo.",
@@ -1830,6 +1841,7 @@
       "end": "Se procesaron todos los leads de este formulario.",
       "failed": "No se pudieron importar los leads de Meta."
     },
+    "lastTested": "Última prueba aceptada por la API: {date}",
     "lastAccepted": "Último aceptado por Meta: {date}",
     "noneAccepted": "Meta aún no ha aceptado ningún evento.",
     "requeued": "En cola de nuevo. Se enviará en la próxima ejecución."
@@ -3455,6 +3467,21 @@
     }
   },
   "MetaApp": {
+    "fieldHelpLabel": "¿Dónde encuentro este dato?",
+    "fieldHelp": {
+      "appId": "Meta for Developers → Mis apps → selecciona tu app → Configuración → Básica. Copia el identificador de la app.",
+      "appSecret": "Meta for Developers → Configuración → Básica → Clave secreta de la app. Pulsa Mostrar y copia la clave.",
+      "pageId": "Abre la página de Facebook → Información → Transparencia de la página. Copia el identificador de la página.",
+      "pageAccessToken": "Meta for Developers → Herramientas → Explorador de la API Graph. Selecciona la app y la página y obtén un token con los permisos de la guía.",
+      "crmDatasetId": "Administrador de eventos → Orígenes de datos → conjunto de datos del CRM → Configuración. Copia su identificador.",
+      "crmAccessToken": "Administrador de eventos → conjunto de datos del CRM → Configuración → API de conversiones. Obtén un token autorizado para el conjunto.",
+      "whatsappAccessToken": "Configuración del negocio → Usuarios → Usuarios del sistema. Genera un token de la app con acceso a la cuenta y los permisos de WhatsApp.",
+      "adsAccessToken": "Configuración del negocio → Usuarios → Usuarios del sistema. Elige un usuario con acceso a la cuenta publicitaria y genera un token con ads_read.",
+      "crmTestCode": "Administrador de eventos → Orígenes de datos → conjunto correspondiente → Probar eventos. Copia el código de prueba del servidor. Usa un conjunto de pruebas.",
+      "whatsappTestCode": "Administrador de eventos → Orígenes de datos → conjunto correspondiente → Probar eventos. Copia el código de prueba del servidor. Usa un conjunto de pruebas.",
+      "messengerTestCode": "Administrador de eventos → Orígenes de datos → conjunto correspondiente → Probar eventos. Copia el código de prueba del servidor. Usa un conjunto de pruebas.",
+      "instagramTestCode": "Administrador de eventos → Orígenes de datos → conjunto correspondiente → Probar eventos. Copia el código de prueba del servidor. Usa un conjunto de pruebas."
+    },
     "title": "Tu app de Meta",
     "description": "Conecta tu propia app de Meta. WACRM recibe tus leads de formularios instantáneos y de clic a WhatsApp, y envía Calificado y Convertido de vuelta a Meta.",
     "webhookTitle": "Webhook de Meta",
@@ -3516,7 +3543,7 @@
       "page_mismatch": "Meta devolvió otra página. Revisa el ID de página y el token.",
       "social_not_connected": "Primero conecta Instagram y Messenger."
     },
-    "stagesHelp": "Solo se envían a Meta Calificado y Convertido. Un lead de chat convertido se envía como compra con su valor. Las demás etapas se quedan en el CRM.",
+    "stagesHelp": "Los formularios instantáneos pueden compartir las etapas configuradas. Calificado y Convertido son las señales de optimización recomendadas. Las compras por mensaje requieren un importe.",
     "appTitle": "App de Meta",
     "appHelp": "El ID y la clave secreta de tu app, en Configuración de la app → Básica en Meta for Developers. Usa Comprobar conexión para confirmarlos.",
     "appConnected": "Conectado a la app de Meta {name}.",
@@ -3533,8 +3560,17 @@
     "testHelp": "Déjalos vacíos para el envío normal. Un código de Test Events hace que los eventos de este canal aparezcan en Administrador de eventos → Test Events, pero Meta los sigue contando para los anuncios, así que úsalo solo con un conjunto de datos de prueba aparte."
   },
   "MetaConnection": {
+    "recovery": {
+      "missingCredentials": "Guarda las credenciales faltantes de la app o página de Meta y vuelve a verificar.",
+      "invalidToken": "Reemplaza el token de página inválido o vencido y vuelve a verificar.",
+      "wrongApp": "Usa un token de página emitido para esta app de Meta.",
+      "missingPermissions": "Concede al token los permisos indicados en la guía.",
+      "missingSubscription": "Conecta la página para suscribir el webhook requerido.",
+      "providerError": "Meta no pudo completar la verificación. Inténtalo de nuevo."
+    },
     "title": "Conexiones de Meta",
     "workspace": {
+      "conversions": "API de conversiones",
       "leads": "Formularios de Meta",
       "messenger": "Facebook Messenger",
       "whatsapp": "WhatsApp",
