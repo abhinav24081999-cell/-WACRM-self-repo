@@ -11,6 +11,7 @@ import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit
 import { encrypt } from '@/lib/whatsapp/encryption'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { graphCall, MetaError } from '@/lib/meta/graph'
+import { metaWebhookUrl } from '@/lib/meta/webhook-url'
 
 // Each workspace connects its own Meta app here. Secrets are write-only: the page shows whether
 // one is saved, never its value.
@@ -120,7 +121,7 @@ export async function GET(request: Request) {
     const { data: social } = await supabaseAdmin().from('social_connections').select('channel, label')
       .eq('account_id', accountId).returns<{ channel: 'instagram' | 'messenger'; label: string }[]>()
     return Response.json({
-      webhookUrl: `${new URL(request.url).origin}/api/meta/webhook/${accountId}`,
+      webhookUrl: metaWebhookUrl(request, accountId),
       verifyToken: row?.verifyToken ?? null,
       appId: row?.appId ?? null,
       appName: row?.appName ?? null,
@@ -308,7 +309,7 @@ export async function POST(request: Request) {
     if (body?.action === 'fix') {
       // Fixes what the workspace's own saved credentials can fix, then checks again. Whatever is still
       // broken comes back as a prompt for a person or an agent to work through. Never returns a secret.
-      const webhookUrl = `${new URL(request.url).origin}/api/meta/webhook/${accountId}`
+      const webhookUrl = metaWebhookUrl(request, accountId)
       const steps = await autoFixMeta(accountId, row, webhookUrl)
       const fresh = await readMetaIntegration(accountId)
       const [checks, health] = await Promise.all([runChecks(accountId, fresh), checkWorkspaceHealth(accountId)])

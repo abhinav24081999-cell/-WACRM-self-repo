@@ -130,6 +130,10 @@ credentials can repair, then checks again:
   account, but only when the WhatsApp connection's own token reads the saved
   dataset.
 
+The callback URL is always the production address (`NEXT_PUBLIC_SITE_URL`,
+else Vercel's production domain), even when settings were opened on a
+per-deployment URL: Meta can't verify a protected preview URL (error 2201).
+
 It never subscribes with a token issued by another app, never creates a
 dataset and never shows a secret. Whatever is still broken comes back as a
 prompt with IDs and Meta error codes, ready to copy to an assistant.

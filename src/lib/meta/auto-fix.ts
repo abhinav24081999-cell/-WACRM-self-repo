@@ -143,6 +143,7 @@ const meanings: Record<string, string> = {
   meta_error_100: 'unsupported request or object not visible to this token',
   meta_error_200: 'the token lacks the permission for this object',
   meta_error_190: 'the token is invalid or expired',
+  meta_error_2201: 'Meta could not verify the callback URL: it was unreachable, protected, or answered with a different verify token',
   meta_error_10: 'the app lacks the permission (App Review or business verification)',
   other_app: 'the saved token was issued by a different Meta app than this workspace\'s app',
   verify_token_missing: 'the workspace has no webhook verify token yet (save the Meta app once)',

@@ -2,6 +2,7 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { checkWorkspaceHealth } from '@/lib/meta/health'
 import { readMetaIntegration } from '@/lib/meta/integration-store'
+import { metaWebhookUrl } from '@/lib/meta/webhook-url'
 import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
 
 // The client's Meta setup as one checklist: what is done, what needs attention, and where to fix it.
@@ -69,7 +70,7 @@ export async function GET(request: Request) {
       },
       {
         id: 'webhook', fixIn: 'meta',
-        detail: { url: `${new URL(request.url).origin}/api/meta/webhook/${accountId}`, verifyToken: row?.verifyToken ?? null, deliveries },
+        detail: { url: metaWebhookUrl(request, accountId), verifyToken: row?.verifyToken ?? null, deliveries },
         status: Object.values(deliveries).some(Boolean) ? 'done' : row?.verifyToken ? 'attention' : 'todo',
         problems: row?.verifyToken && !Object.values(deliveries).some(Boolean) ? ['no_delivery'] : [],
       },
